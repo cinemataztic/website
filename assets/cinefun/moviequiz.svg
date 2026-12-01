@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 700" preserveAspectRatio="xMinYMid slice">
-  <!-- MovieQuiz illustration: an ad for VOLTRA, a made-up energy drink, fills the background and plays as the
+  <!-- In App Quiz illustration: an ad for VOLTRA, a made-up energy drink, fills the background and plays as the
        video on the phone, above a quiz question about it. Vector, so it stays sharp at any size. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
@@ -109,7 +109,7 @@
       <rect width="300" height="600" fill="#111513"/>
       <!-- Status bar and app header -->
       <rect x="110" y="14" width="80" height="22" rx="11" fill="#07090a"/>
-      <text x="150" y="74" fill="#ffffff" font-family="'General Sans', system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="4" text-anchor="middle">MOVIEQUIZ</text>
+      <text x="150" y="74" fill="#ffffff" font-family="'General Sans', system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="4" text-anchor="middle">IN APP QUIZ</text>
       <!-- Video: the same ad, zoomed in on the can -->
       <g clip-path="url(#videoClip)">
         <g transform="translate(20 96) scale(0.42) translate(-250 -110)">
