@@ -130,6 +130,10 @@
         .group:hover .news-card__img img { transform: scale(1.05); }
         .news-card__title { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
         .news-card__more { margin-top: auto; }
+        /* Titles run to 4 lines here, so they need more room between lines than the 0.76 of leading-none, at every width */
+        #newsGrid h3 { line-height: 1.05 !important; }
+        /* Case titles wrap to two lines, so they need more room between lines than the 0.76 of leading-none, at every width */
+        #casesGrid h3 { line-height: 1.05 !important; }
         /* A story without a picture: the source name in black on a brand colour */
         .news-card__img { container-type: inline-size; }
         /* Try-out: the media's logo over the picture, in the brand wall's grey (white at 55%); the picture shows on mouse over. The top padding is the
