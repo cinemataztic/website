@@ -109,6 +109,19 @@
            so it doesn't look tiny on big screens. The small second paragraph keeps its size relative to it */
         .hero-copy.text-base { font-size: clamp(1.0625rem, 0.45rem + 0.7vw, 1.7rem); }
         .hero-copy .text-sm { font-size: 0.875em; }
+        /* "Try a real lead site": on big screens the lead site opens in a phone-shaped overlay; on phones the button is a plain link */
+        .ls-try { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; background: #fff; color: #000; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; transition: background-color 150ms; }
+        .ls-try:hover { background: #3dc0c8; }
+        .ls-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); opacity: 0; transition: opacity 200ms; }
+        .ls-overlay[hidden] { display: none; }
+        .ls-overlay.is-open { opacity: 1; }
+        /* The phone: an iPhone-sized screen (390 x 844), scaled down to fit the window height */
+        .ls-phone { position: relative; height: min(844px, calc(100vh - 48px)); aspect-ratio: 390 / 844; padding: 12px; background: #0a0a0c; border: 2px solid #3A3A3A; border-radius: 52px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+        .ls-phone iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 40px; background: #fff; }
+        .ls-phone::before { content: ''; position: absolute; top: 22px; left: 50%; z-index: 1; width: 90px; height: 24px; transform: translateX(-50%); background: #0a0a0c; border-radius: 12px; }
+        .ls-close { position: absolute; top: 0; right: -64px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 50%; color: #fff; font-size: 18px; transition: background-color 150ms, color 150ms; }
+        .ls-close:hover { background: #fff; color: #000; }
+
     </style>
     <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
     <link rel="preconnect" href="https://api.fontshare.com">
@@ -188,6 +201,7 @@
                         <p class="text-sm text-gray-400 leading-relaxed">
                             The leadsite turns the excitement of the cinema game into leads for the advertiser: an extra chance to win a prize, in return for permission to send news.
                         </p>
+                        <a id="lsTry" class="ls-try" href="https://nobrand.cinema-ad.com" target="_blank" rel="noopener">Try a real lead site<i class="fa-solid fa-arrow-right fa-rotate-by" style="--fa-rotate-angle: -45deg" aria-hidden="true"></i></a>
                     </aside>
 
                     <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -616,5 +630,38 @@
     <script src="assets/js/more-products.js?v=8" data-current="leadsite"></script>
     <!-- Hero heading fades in line by line -->
     <script src="assets/js/hero-fade.js?v=4"></script>
+    <!-- "Try a real lead site": the overlay with the lead site in a phone (big screens only) -->
+    <div id="lsOverlay" class="ls-overlay" role="dialog" aria-modal="true" aria-label="A real lead site" hidden>
+        <div class="ls-phone">
+            <iframe id="lsFrame" title="A real lead site" src="about:blank"></iframe>
+            <button type="button" id="lsClose" class="ls-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <script>
+        // On big screens the button opens the lead site in the phone overlay; on phones (and touch tablets) it stays a normal link
+        (() => {
+            const btn = document.getElementById('lsTry'), overlay = document.getElementById('lsOverlay');
+            const frame = document.getElementById('lsFrame'), close = document.getElementById('lsClose');
+            const big = window.matchMedia('(min-width: 768px) and (hover: hover)');
+            const shut = () => {
+                overlay.classList.remove('is-open');
+                document.documentElement.style.overflow = '';
+                setTimeout(() => { overlay.hidden = true; frame.src = 'about:blank'; }, 200);
+                btn.focus();
+            };
+            btn.addEventListener('click', e => {
+                if (!big.matches) return;
+                e.preventDefault();
+                frame.src = btn.href;
+                overlay.hidden = false;
+                document.documentElement.style.overflow = 'hidden';
+                requestAnimationFrame(() => overlay.classList.add('is-open'));
+                close.focus();
+            });
+            close.addEventListener('click', shut);
+            overlay.addEventListener('click', e => { if (e.target === overlay) shut(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) shut(); });
+        })();
+    </script>
 </body>
 </html>
