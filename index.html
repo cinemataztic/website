@@ -132,6 +132,14 @@
         .news-card__more { margin-top: auto; }
         /* A story without a picture: the source name in black on a brand colour */
         .news-card__img { container-type: inline-size; }
+        /* Try-out: the media's logo over the picture, in the brand wall's grey (white at 55%); the picture shows on mouse over. The top padding is the
+           height of the tags, so the logo sits in the middle between the tags and the text */
+        .news-card__logo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 34px 16cqw 0; background: #111; transition: opacity 300ms; }
+        .news-card__logo img { display: block; max-width: 100%; max-height: 26cqw; width: auto; height: auto; filter: brightness(0) invert(1); opacity: 0.55; }
+        /* Tall logos (big letters for their width) are drawn smaller, so all logos look the same size */
+        .news-card__logo--small img { max-height: 17cqw; max-width: 70%; }
+        .news-card__logo span { color: rgba(255, 255, 255, 0.55); font-weight: 900; text-transform: uppercase; text-align: center; font-size: 11cqw; line-height: 0.9; letter-spacing: -0.0525em; }
+        .group:hover .news-card__logo, .group:focus-visible .news-card__logo { opacity: 0; }
         /* One row of the newest stories until "See all news" is pressed: 2 on phones, 4 from 768px */
         #newsGrid:not(.is-open) > a:nth-child(n+3) { display: none; }
         @media (min-width: 768px) { #newsGrid:not(.is-open) > a:nth-child(n+3) { display: block; } #newsGrid:not(.is-open) > a:nth-child(n+5) { display: none; } }
@@ -1242,13 +1250,29 @@ const desktopQuery = window.matchMedia('(min-width: 1280px)');
               title: '“People are sick and tired of ads”',
               image: 'assets/news/bureaubiz-tired-of-ads.jpg', url: 'https://bureaubiz.dk/folk-er-roevtraette-af-reklamer/' }
         ];
+        // TRY-OUT: the card shows the media's logo and the picture only on mouse over. Set to false to go back to pictures
+        const NEWS_LOGO_FIRST = true;
+        // Media logos for the cards (kept in assets/news/logos, apart from the brand wall). A source without one gets its name.
+        // NEWS_LOGOS_SMALL: logos that look too big at the normal size
+        const NEWS_LOGOS = {
+            'Digiday': 'assets/news/logos/digiday.svg',
+            'Mediawatch': 'assets/news/logos/mediawatch.svg',
+            'Briefing': 'assets/news/logos/briefing.svg',
+            'Markedsføring': 'assets/news/logos/markedsforing.svg',
+            'Celluloid Junkie': 'assets/news/logos/celluloidjunkie.svg',
+            'IAB Finland': 'assets/news/logos/iab-finland.png',
+            'Bureaubiz': 'assets/news/logos/bureaubiz.svg',
+            'Magazine HD': 'assets/news/logos/magazinehd.png'
+        };
+        const NEWS_LOGOS_SMALL = ['Briefing', 'Magazine HD'];
         // Fields: source, date (YYYY-MM-DD), title in English, url. Optional: image (else a coloured cover with the
         // source name, in the colour 'cover'), language (not English), paywall: true, podcast: true
         function renderNews() {
             const grid = document.getElementById('newsGrid');
             if (!grid) return;
             const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-            const badge = (icon, text) => `<div class="px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-white" style="background-color: rgba(0, 0, 0, 0.6)"><i class="fa-solid ${icon} mr-1" aria-hidden="true"></i> ${text}</div>`;
+            // Tags in the style of the source tag: tinted background and coloured text, on a dark base so they read on the picture too
+            const badge = (icon, text, color) => `<div class="px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider" style="color: ${color}; background: linear-gradient(${color}40, ${color}40), rgba(0, 0, 0, 0.75)"><i class="fa-solid ${icon} mr-1" aria-hidden="true"></i> ${text}</div>`;
             const items = [...NEWS_ITEMS].sort((x, y) => y.date.localeCompare(x.date));
             grid.innerHTML = items.map(n => `
                 <a href="${n.url}" target="_blank" rel="noopener" class="group block">
@@ -1257,10 +1281,11 @@ const desktopQuery = window.matchMedia('(min-width: 1280px)');
                             ${n.image
                                 ? `<img src="${n.image}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">`
                                 : `<div class="news-card__cover absolute inset-0" style="background-color: ${n.cover || '#3dc0c8'}"><span>${n.source}</span></div>`}
+                            ${NEWS_LOGO_FIRST ? `<div class="news-card__logo${NEWS_LOGOS_SMALL.includes(n.source) ? ' news-card__logo--small' : ''}">${NEWS_LOGOS[n.source] ? `<img src="${NEWS_LOGOS[n.source]}" alt="${n.source}">` : `<span>${n.source}</span>`}</div>` : ''}
                             ${n.language || n.paywall || n.podcast ? `<div class="news-card__badges absolute top-3 right-3 flex flex-wrap gap-2">
-                                ${n.podcast ? badge('fa-microphone', 'Podcast') : ''}
-                                ${n.language ? badge('fa-language', 'In ' + n.language) : ''}
-                                ${n.paywall ? badge('fa-lock', 'Paywall') : ''}
+                                ${n.podcast ? badge('fa-microphone', 'Podcast', '#6ceec4') : ''}
+                                ${n.language ? badge('fa-language', 'In ' + n.language, '#fece00') : ''}
+                                ${n.paywall ? badge('fa-lock', 'Paywall', '#fea917') : ''}
                             </div>` : ''}
                         </div>
                         <div class="flex flex-col flex-1 p-5 gap-3">
