@@ -1274,9 +1274,17 @@ const desktopQuery = window.matchMedia('(min-width: 1280px)');
                     </article>
                 </a>
             `).join('');
-            const count = document.getElementById('newsCount');
-            if (count) count.textContent = NEWS_ITEMS.length;
+            updateNewsCount();
         }
+        // The number shows the cards in view, like Featured Cases: one row (2 on phones, 4 from 768px), all when open
+        const newsWide = window.matchMedia('(min-width: 768px)');
+        function updateNewsCount() {
+            const grid = document.getElementById('newsGrid'), count = document.getElementById('newsCount');
+            if (!grid || !count) return;
+            const shown = grid.classList.contains('is-open') ? NEWS_ITEMS.length : Math.min(NEWS_ITEMS.length, newsWide.matches ? 4 : 2);
+            if (typeof rollNumber === 'function') rollNumber(count, shown); else count.textContent = shown;
+        }
+        newsWide.addEventListener('change', updateNewsCount);
         // "See all news" shows the rest of the cards; pressed again, it folds back to one row
         document.getElementById('newsMore')?.addEventListener('click', e => {
             const btn = e.currentTarget, grid = document.getElementById('newsGrid');
@@ -1284,6 +1292,7 @@ const desktopQuery = window.matchMedia('(min-width: 1280px)');
             btn.setAttribute('aria-expanded', open);
             btn.querySelector('span').textContent = open ? 'Show less' : 'See all news';
             btn.querySelector('i').className = `fa-solid fa-arrow-${open ? 'up' : 'down'} ml-2`;
+            updateNewsCount();
             if (!open) document.getElementById('news').scrollIntoView({ behavior: 'smooth' });
         });
         renderNews();
