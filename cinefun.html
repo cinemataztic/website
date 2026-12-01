@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CineFun — Cinemataztic</title>
-    <meta name="description" content="CineFun: casual in-app games and trailer quizzes, played anytime and anywhere. Players win prizes to redeem at the cinema concession.">
+    <meta name="description" content="CineFun: casual in-app games and movie quizzes, played anytime and anywhere. Players win prizes to redeem at the cinema concession.">
     <!-- The one address search engines should use for this page (same as in sitemap.xml) -->
     <link rel="canonical" href="https://www.cinemataztic.com/cinefun.html">
     <!-- Favicon: the Cinemataztic mark (SVG for modern browsers, ICO as fallback, PNG for the iPhone home screen) -->
@@ -133,7 +133,7 @@
             #gameCasesGrid .top-3.flex { padding: 0; }
             #gameCasesGrid .top-3 i { font-size: 10px; margin: 0; }
         }
-        /* CineGame+ phones: same frame as the TrailerQuiz illustration (dark body, thin edge, rounded screen, island) */
+        /* CineGame+ phones: same frame as the MovieQuiz illustration (dark body, thin edge, rounded screen, island) */
         .game-phone {
             position: relative;
             width: 31%;
@@ -224,7 +224,7 @@
                     </div>
                     <div class="hero-copy lg:col-span-4 space-y-5 text-brand-dark text-base leading-relaxed lg:pb-3">
                         <p>
-                            In-app casual games, trailer quizzes and much more to be played wherever and whenever.
+                            In-app casual games, movie quizzes and much more to be played wherever and whenever.
                         </p>
                         <p class="text-sm text-brand-dark/70">
                             Users win prizes to redeem in the cinema concession, which increases footfall and cinema loyalty.
@@ -262,7 +262,7 @@
                                 <span class="absolute top-6 right-8 text-6xl font-black text-white/10 tabular-nums">01</span>
                                 <i class="fa-solid fa-bell text-2xl text-brand-mint"></i>
                                 <h3 class="text-xl font-black uppercase !leading-none">A new game arrives</h3>
-                                <p class="text-sm text-gray-400 leading-relaxed">Users get a notification when a new sponsored game or TrailerQuiz lands in the Game Center of their CineGame app.</p>
+                                <p class="text-sm text-gray-400 leading-relaxed">Users get a notification when a new sponsored game or MovieQuiz lands in the Game Center of their CineGame app.</p>
                             </li>
                             <li class="relative p-8 rounded-2xl bg-brand-card border border-brand-border space-y-3">
                                 <span class="absolute top-6 right-8 text-6xl font-black text-white/10 tabular-nums">02</span>
@@ -407,7 +407,7 @@
         </section>
 
         <!-- MOVIEQUIZ: full-width image section, same look as Who we are on the front page; the image is an ad for VOLTRA, a made-up energy drink -->
-        <section id="trailerquiz" class="relative overflow-hidden border-b border-brand-border scroll-mt-20">
+        <section id="moviequiz" class="relative overflow-hidden border-b border-brand-border scroll-mt-20">
             <img src="assets/cinefun/moviequiz.svg" alt="The MovieQuiz in the CineGame app: an ad for an energy drink plays as the video on the phone, above a quiz question about it" class="absolute inset-0 w-full h-full object-cover object-left">
             <!-- The phone sits on the left of the image, so the text and the dark fade go on the right -->
             <div class="absolute inset-0 bg-gradient-to-l from-brand-dark via-brand-dark/85 to-brand-dark/20"></div>
@@ -741,7 +741,7 @@
         // --- HOW ADVERTISERS BUY: 6-STEP RING ---
 
 
-        // --- TRAILERQUIZ: arrow buttons step through the texts (same as Who we are on the front page) ---
+        // --- MOVIEQUIZ: arrow buttons step through the texts (same as Who we are on the front page) ---
         (function initQuizSlides() {
             const slides = [...document.querySelectorAll('#quizSlides .quiz-slide')];
             if (slides.length < 2) return;
