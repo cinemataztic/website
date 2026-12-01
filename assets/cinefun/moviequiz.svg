@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 700" preserveAspectRatio="xMinYMid slice">
+  <!-- MovieQuiz illustration: an ad for VOLTRA, a made-up energy drink, fills the background and plays as the
+       video on the phone, above a quiz question about it. Vector, so it stays sharp at any size. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#07090a"/>
+      <stop offset="0.3" stop-color="#0d2a12"/>
+      <stop offset="0.5" stop-color="#08110a"/>
+      <stop offset="0.78" stop-color="#0b2a2c" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#07090a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#c8ff2e" stop-opacity="0.75"/>
+      <stop offset="0.4" stop-color="#7dff3a" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#7dff3a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="can" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0c0f0d"/>
+      <stop offset="0.18" stop-color="#2a3330"/>
+      <stop offset="0.32" stop-color="#151a17"/>
+      <stop offset="0.7" stop-color="#0c0f0d"/>
+      <stop offset="0.88" stop-color="#232b27"/>
+      <stop offset="1" stop-color="#080a09"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b726e"/>
+      <stop offset="0.35" stop-color="#d7dcd9"/>
+      <stop offset="0.7" stop-color="#8b928e"/>
+      <stop offset="1" stop-color="#4a504c"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8ff2e"/>
+      <stop offset="1" stop-color="#5fe03a"/>
+    </linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07090a" stop-opacity="0.4"/>
+      <stop offset="0.55" stop-color="#07090a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#07090a" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c8ff2e" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#c8ff2e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="screenFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.55" stop-color="#07090a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#07090a" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- The ad, drawn once and used both as background and on the phone -->
+    <g id="scene">
+      <rect width="1800" height="700" fill="#07090a"/>
+      <rect width="1800" height="700" fill="url(#bg)"/>
+      <!-- Rays behind the can -->
+      <g fill="#c8ff2e" opacity="0.07">
+        <path d="M560 330 L330 -20 L430 -20 Z"/><path d="M560 330 L640 -20 L760 -20 Z"/><path d="M560 330 L980 0 L1060 80 Z"/>
+        <path d="M560 330 L1100 330 L1100 420 Z"/><path d="M560 330 L1000 760 L880 760 Z"/><path d="M560 330 L120 760 L0 640 Z"/>
+      </g>
+      <circle cx="560" cy="330" r="330" fill="url(#glow)"/>
+      <!-- Lightning bolts -->
+      <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M1180 40 L1120 200 L1175 205 L1090 390" stroke="#c8ff2e" stroke-width="10" opacity="0.2"/>
+        <path d="M1180 40 L1120 200 L1175 205 L1090 390" stroke="#eaffb0" stroke-width="3" opacity="0.8"/>
+        <path d="M1560 90 L1515 210 L1555 214 L1490 350" stroke="#3dc0c8" stroke-width="9" opacity="0.2"/>
+        <path d="M1560 90 L1515 210 L1555 214 L1490 350" stroke="#bff6f9" stroke-width="2.5" opacity="0.7"/>
+        <path d="M860 30 L830 120 L858 122 L815 220" stroke="#c8ff2e" stroke-width="7" opacity="0.15"/>
+        <path d="M860 30 L830 120 L858 122 L815 220" stroke="#eaffb0" stroke-width="2" opacity="0.55"/>
+      </g>
+      <!-- Splash drops flying out from the can -->
+      <g fill="#c8ff2e" opacity="0.85">
+        <circle cx="430" cy="150" r="9"/><circle cx="395" cy="205" r="5"/><circle cx="700" cy="140" r="11"/><circle cx="745" cy="200" r="6"/>
+        <circle cx="365" cy="300" r="7"/><circle cx="770" cy="290" r="8"/><circle cx="470" cy="110" r="4"/><circle cx="660" cy="100" r="5"/>
+      </g>
+      <!-- The can -->
+      <ellipse cx="560" cy="625" rx="150" ry="16" fill="#000" opacity="0.6"/>
+      <g>
+        <rect x="470" y="170" width="180" height="440" rx="18" fill="url(#can)"/>
+        <ellipse cx="560" cy="172" rx="90" ry="18" fill="url(#lid)"/>
+        <ellipse cx="560" cy="172" rx="72" ry="12" fill="#3b413e"/>
+        <rect x="540" y="164" width="40" height="10" rx="5" fill="#a9b0ac"/>
+        <!-- Lime band with the bolt logo -->
+        <rect x="470" y="300" width="180" height="16" fill="url(#band)"/>
+        <rect x="470" y="520" width="180" height="10" fill="url(#band)"/>
+        <path d="M575 340 L535 420 L563 420 L545 480 L595 395 L566 395 L585 340 Z" fill="#c8ff2e"/>
+        <text x="560" y="250" fill="#ffffff" font-family="'General Sans', system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="2" text-anchor="middle">VOLTRA</text>
+        <text x="560" y="280" fill="#c8ff2e" font-family="'General Sans', system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="6" text-anchor="middle">ENERGY</text>
+        <text x="560" y="508" fill="#ffffff" fill-opacity="0.7" font-family="'General Sans', system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="4" text-anchor="middle">ARCTIC LIME</text>
+        <rect x="490" y="180" width="14" height="420" rx="7" fill="#ffffff" opacity="0.08"/>
+      </g>
+      <!-- Slogan on the right of the ad -->
+      <text x="1250" y="560" fill="#ffffff" fill-opacity="0.12" font-family="'General Sans', system-ui, sans-serif" font-size="120" font-weight="800" letter-spacing="4">CHARGE UP</text>
+      <rect width="1800" height="700" fill="url(#haze)"/>
+    </g>
+
+    <clipPath id="screenClip"><rect x="0" y="0" width="300" height="600" rx="34"/></clipPath>
+    <clipPath id="videoClip"><rect x="20" y="96" width="260" height="196" rx="14"/></clipPath>
+  </defs>
+
+  <!-- Background: the ad -->
+  <use href="#scene"/>
+
+  <!-- Light from the phone into the scene: the video on the screen is this ad -->
+  <path d="M333 215 L470 222 L470 370 L333 345 Z" fill="url(#beam)" opacity="0.3"/>
+
+  <!-- Phone: the same size and place as before, so the whole phone stays in view when the section crops the image -->
+  <g transform="translate(120 150) scale(0.68)">
+    <rect x="-14" y="-14" width="328" height="628" rx="46" fill="#07090a"/>
+    <rect x="-14" y="-14" width="328" height="628" rx="46" fill="none" stroke="#1f2622" stroke-width="2"/>
+    <g clip-path="url(#screenClip)">
+      <rect width="300" height="600" fill="#111513"/>
+      <!-- Status bar and app header -->
+      <rect x="110" y="14" width="80" height="22" rx="11" fill="#07090a"/>
+      <text x="150" y="74" fill="#ffffff" font-family="'General Sans', system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="4" text-anchor="middle">MOVIEQUIZ</text>
+      <!-- Video: the same ad, zoomed in on the can -->
+      <g clip-path="url(#videoClip)">
+        <g transform="translate(20 96) scale(0.42) translate(-250 -110)">
+          <use href="#scene"/>
+        </g>
+        <rect x="20" y="96" width="260" height="196" fill="url(#screenFade)"/>
+      </g>
+      <rect x="20" y="96" width="260" height="196" rx="14" fill="none" stroke="#c8ff2e" stroke-opacity="0.6" stroke-width="2"/>
+      <!-- Play button and progress -->
+      <circle cx="150" cy="194" r="26" fill="#07090a" fill-opacity="0.55" stroke="#ffffff" stroke-width="2.5"/>
+      <path d="M142 181 L164 194 L142 207 Z" fill="#ffffff"/>
+      <rect x="36" y="274" width="228" height="4" rx="2" fill="#ffffff" fill-opacity="0.25"/>
+      <rect x="36" y="274" width="150" height="4" rx="2" fill="#c8ff2e"/>
+      <!-- Quiz question about the ad -->
+      <text x="20" y="328" fill="#ffffff" fill-opacity="0.6" font-family="'General Sans', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="2">QUESTION 1 OF 3</text>
+      <text x="20" y="356" fill="#ffffff" font-family="'General Sans', system-ui, sans-serif" font-size="17" font-weight="700">Which flavour is new</text>
+      <text x="20" y="378" fill="#ffffff" font-family="'General Sans', system-ui, sans-serif" font-size="17" font-weight="700">from VOLTRA?</text>
+      <g font-family="'General Sans', system-ui, sans-serif" font-size="14" font-weight="600">
+        <rect x="20" y="398" width="260" height="44" rx="12" fill="#1f2622"/>
+        <text x="40" y="425" fill="#ffffff" fill-opacity="0.85">Midnight Berry</text>
+        <rect x="20" y="452" width="260" height="44" rx="12" fill="#c8ff2e"/>
+        <text x="40" y="479" fill="#07090a" font-weight="700">Arctic Lime</text>
+        <circle cx="256" cy="474" r="9" fill="#07090a"/>
+        <path d="M251 474 l4 4 7 -8" stroke="#c8ff2e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="20" y="506" width="260" height="44" rx="12" fill="#1f2622"/>
+        <text x="40" y="533" fill="#ffffff" fill-opacity="0.85">Solar Mango</text>
+      </g>
+    </g>
+  </g>
+</svg>
