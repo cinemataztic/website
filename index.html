@@ -124,6 +124,33 @@
             #casesGrid .top-3.flex { padding: 0; }
             #casesGrid .top-3 i { font-size: 10px; margin: 0; }
         }
+        /* News and articles cards: picture on top, text below */
+        .news-card__img { aspect-ratio: 16 / 10; }
+        .news-card__img img { transition: transform 500ms; }
+        .group:hover .news-card__img img { transform: scale(1.05); }
+        .news-card__title { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+        .news-card__more { margin-top: auto; }
+        /* A story without a picture: the source name in black on a brand colour */
+        .news-card__img { container-type: inline-size; }
+        /* One row of the newest stories until "See all news" is pressed: 2 on phones, 4 from 768px */
+        #newsGrid:not(.is-open) > a:nth-child(n+3) { display: none; }
+        @media (min-width: 768px) { #newsGrid:not(.is-open) > a:nth-child(n+3) { display: block; } #newsGrid:not(.is-open) > a:nth-child(n+5) { display: none; } }
+        .news-card__badges { left: 12px; justify-content: flex-end; }
+        .news-card__cover { display: flex; align-items: center; justify-content: center; padding: 8cqw; color: #000; font-weight: 900; text-transform: uppercase; text-align: center; font-size: 13cqw; line-height: 0.9; letter-spacing: -0.0525em; }
+        /* The same card sizes as Featured Cases: 2 across on phones, 4 across from 768px, 5 from 2300px */
+        @media (max-width: 639px) {
+            #newsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 16px; }
+            #newsGrid h3 { font-size: 0.95rem; line-height: 1.05 !important; }
+            #newsGrid article > div + div { padding: 12px; gap: 8px; }
+            #newsGrid article > div + div > div:first-child { flex-wrap: wrap; gap: 4px; font-size: 8px; letter-spacing: 0.05em; }
+            #newsGrid .news-card__more { font-size: 8px; }
+        }
+        @media (min-width: 768px) { .grid#newsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; row-gap: 24px; } }
+        @media (min-width: 768px) and (max-width: 1699px) {
+            #newsGrid h3 { font-size: 1.1rem; line-height: 1.05 !important; }
+            #newsGrid article > div + div { padding: 14px; gap: 10px; }
+            #newsGrid article > div + div > div:first-child { flex-wrap: wrap; gap: 4px; }
+        }
     </style>
     <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
     <link rel="preconnect" href="https://api.fontshare.com">
@@ -677,6 +704,30 @@
                 </div>
             </div>
         </section>
+        <!-- NEWS AND ARTICLES: sticky sidebar + cards, same look as Featured Cases. Add a story at the top of NEWS_ITEMS in the script below -->
+        <section id="news" class="border-b border-brand-border scroll-mt-20">
+            <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                    <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">In the press</span>
+                        <h2 class="section-title font-black uppercase !leading-none">News and<br>articles</h2>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            We make ads for the big screen. Sometimes we make the headlines too.
+                        </p>
+                        <span id="newsCount" class="hidden lg:block text-6xl font-black text-brand-pink">0</span>
+                        <button type="button" id="newsMore" aria-controls="newsGrid" aria-expanded="false" class="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">
+                            <span>See all news</span> <i class="fa-solid fa-arrow-down ml-2" aria-hidden="true"></i>
+                        </button>
+                    </aside>
+
+                    <div class="lg:col-span-9">
+                        <div class="grid card-grid card-grid--wide grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-12" id="newsGrid">
+                            <!-- Cards from NEWS_ITEMS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- CASE PUBLIC DETAIL MODAL -->
@@ -709,6 +760,10 @@
            <a href="LINK"><b>News</b><span class="news-pill__grow"><span><span class="news-pill__text">TEXT</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></span></a>
            <button type="button" aria-label="Close news"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
          </div></div> -->
+    <!-- SAVED AS A MODEL (switched off 2026-12-01): the Digiday news picture in the corner and the overlay it opens.
+         A <template> is not shown and its ids are not found by the script, so nothing runs. To use it again for another
+         story, move the two blocks out of the template and change the text, picture and links. -->
+    <template id="newsPillModel">
     <div id="newsPill" class="news-pill news-pill--picture">
       <a class="news-pill__card" href="https://digiday.com/marketing/future-of-marketing-briefing-consulting-firms-revive-their-marketing-ambitions-in-the-c-suite-the-holdcos-covet/#h-cinema-advertising-is-still-sold-the-old-fashioned-way-a-danish-ad-tech-firm-wants-to-change-that" target="_blank" rel="noopener">
         <span class="news-front">
@@ -740,6 +795,7 @@
         </div>
       </div>
     </div>
+    </template>
 
     <footer class="bg-black border-t border-brand-border text-sm text-gray-500">
         <!-- LET'S TALK: same sidebar layout as the page sections -->
@@ -1140,6 +1196,97 @@ const desktopQuery = window.matchMedia('(min-width: 1280px)');
                 </article>
             `).join('');
         }
+
+        // --- NEWS AND ARTICLES: newest first. Each card links to the original story in a new tab.
+        // A story that is not in English gets language: 'Danish' (or another), shown as an "In Danish" tag on the picture ---
+        const NEWS_ITEMS = [
+            { source: 'Mediawatch', date: '2026-11-23', language: 'Danish', paywall: true,
+              title: 'Danish adtech company wants to make cinema advertising technology-driven',
+              image: 'assets/news/mediawatch-adtech-technology.jpg', url: 'https://mediawatch.dk/article19858082.ece' },
+            { source: 'Digiday', date: '2026-11-20',
+              title: 'Cinema advertising is still sold the old-fashioned way. A Danish ad tech firm wants to change that',
+              image: 'assets/news/digiday-cinema-advertising-illustration.jpg',
+              url: 'https://digiday.com/marketing/future-of-marketing-briefing-consulting-firms-revive-their-marketing-ambitions-in-the-c-suite-the-holdcos-covet/#h-cinema-advertising-is-still-sold-the-old-fashioned-way-a-danish-ad-tech-firm-wants-to-change-that' },
+            { source: 'Briefing', date: '2026-08-04', language: 'Portuguese',
+              title: 'UCI Cinemas turns advertising into a (Cine)Game',
+              image: 'assets/news/briefing-uci-cinegame.jpg', url: 'https://www.briefing.pt/noticias/a-uci-cinemas-transforma-a-publicidade-num-cinegame/' },
+            { source: 'Boxoffice Pro', date: '2025-04-03', cover: '#fea917',
+              title: 'The programmatic future: will cinema advertising share the fate of linear TV?',
+              url: 'https://www.boxofficepro.com/the-programmatic-future-will-cinema-advertising-share-the-fate-of-linear-tv-advertising/' },
+            { source: 'Mediawatch', date: '2025-02-03', language: 'Danish', paywall: true,
+              title: 'New platform digitises advertising sales in cinemas',
+              image: 'assets/news/mediawatch-new-platform.jpg', url: 'https://mediawatch.dk/Medienyt/article17860218.ece' },
+            { source: 'Markedsføring', date: '2025-01-31', language: 'Danish',
+              title: 'Partnership behind programmatic cinema advertising: “A revolution”',
+              image: 'assets/news/markedsforing-programmatic-cinema.jpg',
+              url: 'https://markedsforing.dk/artikler/nyheder/partnerskab-bag-programmatiske-biografreklamer-en-revolution/' },
+            { source: 'Celluloid Junkie', date: '2024-12-09',
+              title: 'Cinemataztic launches programmatic advertising platform in the Nordics',
+              image: 'assets/news/celluloid-programmatic-nordics.jpg', url: 'https://celluloidjunkie.com/wire/cinemataztic-launches-programmatic-advertising-platform-in-the-nordics/' },
+            { source: 'IAB Finland', date: '2024-10-10', language: 'Finnish', podcast: true, cover: '#3dc0c8',
+              title: 'KonversiO Optimists: Finnkino’s Leffapeli – entertainment and effective marketing',
+              url: 'https://www.iab.fi/uutiset-blogi/podcast/konversio-optimistit-finnkinon-leffapeli-viihdetta-ja-vaikuttavaa-markkinointia.html' },
+            { source: 'Markedsføring', date: '2023-12-14', language: 'Danish',
+              title: 'Danish adtech company lands deal with major cinema chain',
+              image: 'assets/news/markedsforing-filmstaden.jpg', url: 'https://markedsforing.dk/artikler/note/dansk-adtech-selskab-lander-aftale-med-stor-biografkaede/' },
+            { source: 'Bureaubiz', date: '2023-11-30', language: 'Danish',
+              title: 'Danish format changes the cinema medium – and is now exported to eight countries',
+              image: 'assets/news/bureaubiz-eight-countries.jpg', url: 'https://bureaubiz.dk/dansk-format-aendrer-biografmediet-og-eksporteres-til-nu-otte-lande/' },
+            { source: 'Magazine HD', date: '2023-03-04', language: 'Portuguese',
+              title: 'Cinemataztic: in conversation with founder Mikkel Hagedorn',
+              image: 'assets/news/magazinehd-cinegame-phone.jpg', url: 'https://www.magazine-hd.com/apps/wp/cinemataztic-a-conversa-com-o-criador-mikkel-hagedorn/' },
+            { source: 'Celluloid Junkie', date: '2023-01-03',
+              title: '‘Addressable Cinema’ – a new programmatic advertising format for cinemas',
+              image: 'assets/news/celluloid-addressable-cinema.jpg', url: 'https://celluloidjunkie.com/wire/addressable-cinema-a-new-programmatic-advertising-format-for-cinemas/' },
+            { source: 'Bureaubiz', date: '2021-08-18', language: 'Danish',
+              title: '“People are sick and tired of ads”',
+              image: 'assets/news/bureaubiz-tired-of-ads.jpg', url: 'https://bureaubiz.dk/folk-er-roevtraette-af-reklamer/' }
+        ];
+        // Fields: source, date (YYYY-MM-DD), title in English, url. Optional: image (else a coloured cover with the
+        // source name, in the colour 'cover'), language (not English), paywall: true, podcast: true
+        function renderNews() {
+            const grid = document.getElementById('newsGrid');
+            if (!grid) return;
+            const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            const badge = (icon, text) => `<div class="px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-white" style="background-color: rgba(0, 0, 0, 0.6)"><i class="fa-solid ${icon} mr-1" aria-hidden="true"></i> ${text}</div>`;
+            const items = [...NEWS_ITEMS].sort((x, y) => y.date.localeCompare(x.date));
+            grid.innerHTML = items.map(n => `
+                <a href="${n.url}" target="_blank" rel="noopener" class="group block">
+                    <article class="flex flex-col aspect-[4/5] overflow-hidden rounded-2xl bg-brand-card border border-brand-border group-hover:border-white transition-colors">
+                        <div class="news-card__img relative overflow-hidden bg-white shrink-0">
+                            ${n.image
+                                ? `<img src="${n.image}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">`
+                                : `<div class="news-card__cover absolute inset-0" style="background-color: ${n.cover || '#3dc0c8'}"><span>${n.source}</span></div>`}
+                            ${n.language || n.paywall || n.podcast ? `<div class="news-card__badges absolute top-3 right-3 flex flex-wrap gap-2">
+                                ${n.podcast ? badge('fa-microphone', 'Podcast') : ''}
+                                ${n.language ? badge('fa-language', 'In ' + n.language) : ''}
+                                ${n.paywall ? badge('fa-lock', 'Paywall') : ''}
+                            </div>` : ''}
+                        </div>
+                        <div class="flex flex-col flex-1 p-5 gap-3">
+                            <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+                                <span class="px-2 py-0.5 rounded" style="background-color: #3dc0c840; color: #3dc0c8">${n.source}</span>
+                                <span class="text-gray-400">${fmt(n.date)}</span>
+                            </div>
+                            <h3 class="text-xl font-black uppercase !leading-none text-white news-card__title">${n.title}</h3>
+                            <span class="news-card__more block text-[10px] font-bold uppercase tracking-widest text-white/80 group-hover:text-brand-cyan transition">${n.podcast ? 'Listen' : 'Read'} on ${n.source} <i class="fa-solid fa-arrow-right fa-rotate-by ml-1" style="--fa-rotate-angle: -45deg" aria-hidden="true"></i></span>
+                        </div>
+                    </article>
+                </a>
+            `).join('');
+            const count = document.getElementById('newsCount');
+            if (count) count.textContent = NEWS_ITEMS.length;
+        }
+        // "See all news" shows the rest of the cards; pressed again, it folds back to one row
+        document.getElementById('newsMore')?.addEventListener('click', e => {
+            const btn = e.currentTarget, grid = document.getElementById('newsGrid');
+            const open = grid.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open);
+            btn.querySelector('span').textContent = open ? 'Show less' : 'See all news';
+            btn.querySelector('i').className = `fa-solid fa-arrow-${open ? 'up' : 'down'} ml-2`;
+            if (!open) document.getElementById('news').scrollIntoView({ behavior: 'smooth' });
+        });
+        renderNews();
 
         // --- CASE DETAIL MODAL ---
         function openCaseDetailModal(caseId) {
