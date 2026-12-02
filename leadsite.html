@@ -202,6 +202,9 @@
                             The leadsite turns the excitement of the cinema game into leads for the advertiser: an extra chance to win a prize, in return for permission to send news.
                         </p>
                         <a id="lsTry" class="ls-try" href="https://nobrand.cinema-ad.com" target="_blank" rel="noopener">Try a real lead site<i class="fa-solid fa-arrow-right fa-rotate-by" style="--fa-rotate-angle: -45deg" aria-hidden="true"></i></a>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Naturally, we can also direct users to other lead-generation pages from different providers, or to clients' own sign-up forms.
+                        </p>
                     </aside>
 
                     <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -658,6 +661,8 @@
         // --- LEADSITE CARD: WHEEL OF FORTUNE ---
         // An orange wheel spins, slows down and lands on a segment that lights up; then it waits and
         // spins again. Pointing at the card starts a spin straight away.
+        // It only spins by itself while the card is in view and the hero is scrolled away, so the hero's wheel
+        // and this one never turn at the same time.
         (function initLeadsiteWheel() {
             const svg = document.getElementById('lsWheel');
             if (!svg) return;
@@ -692,7 +697,8 @@
             svg.append(el('circle', { r: 16, fill: '#0a0a0c', stroke: ORANGE, 'stroke-width': 3 }));
             svg.append(el('path', { d: 'M-11,-116 L11,-116 L0,-94 Z', fill: '#ffffff' }));
 
-            let angle = 0, spinning = false, waitTimer = null;
+            let angle = 0, spinning = false, waitTimer = null, cardInView = false, heroInView = true;
+            const canAuto = () => cardInView && !heroInView && !reduceMotion;
             const draw = () => wheel.setAttribute('transform', `rotate(${angle})`);
             const ease = t => 1 - Math.pow(1 - t, 3);
             function highlight(index) {
@@ -702,6 +708,7 @@
             function spin() {
                 if (spinning) return;
                 clearTimeout(waitTimer);
+                waitTimer = null;
                 spinning = true;
                 const target = Math.floor(Math.random() * SEGMENTS);
                 // Land with the middle of the target segment under the pointer at the top
@@ -716,7 +723,7 @@
                     angle %= 360;
                     spinning = false;
                     highlight(target);
-                    waitTimer = setTimeout(spin, 2600);
+                    if (canAuto()) waitTimer = setTimeout(spin, 2600);
                 })(start);
             }
             draw();
@@ -742,8 +749,17 @@
                 });
             });
             if (reduceMotion) return;
-            document.getElementById('lsViz').closest('.group').addEventListener('pointerenter', spin);
-            waitTimer = setTimeout(spin, 800);
+            const card = document.getElementById('lsViz').closest('.group');
+            card.addEventListener('pointerenter', spin);
+            // Start when the card comes into view with the hero gone, stop spinning by itself when either changes
+            const update = () => {
+                if (canAuto()) { if (!spinning && !waitTimer) waitTimer = setTimeout(spin, 400); }
+                else { clearTimeout(waitTimer); waitTimer = null; }
+            };
+            new IntersectionObserver(([e]) => { cardInView = e.intersectionRatio >= 0.4; update(); }, { threshold: [0, 0.4] }).observe(card);
+            const hero = document.getElementById('hero');
+            if (hero) new IntersectionObserver(([e]) => { heroInView = e.intersectionRatio > 0.1; update(); }, { threshold: [0, 0.1] }).observe(hero);
+            else heroInView = false;
         })();
     </script>
     <!-- More products: the three other product cards, as the last section above the footer -->
