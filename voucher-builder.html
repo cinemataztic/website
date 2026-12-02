@@ -171,9 +171,11 @@
         .vb-field > span { font-size: 12px; font-weight: 600; color: #d1d5db; display: flex; justify-content: space-between; gap: 12px; }
         .vb-field > span small { font-weight: 500; color: #6b7280; }
         .vb-field > span small.over { color: #fea917; }
-        .vb-field input, .vb-field textarea { width: 100%; background: #1a1a1a; border: 1px solid #3a3a3a; border-radius: 10px; padding: 11px 13px; color: #fff; font: inherit; font-size: 15px; line-height: 1.45; resize: none; transition: border-color .15s; color-scheme: dark; }
+        .vb-field select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 40px;
+            background: #1a1a1a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239ca3af' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center / 12px 8px no-repeat !important; }
+        .vb-field input, .vb-field textarea, .vb-field select { width: 100%; background: #1a1a1a; border: 1px solid #3a3a3a; border-radius: 10px; padding: 11px 13px; color: #fff; font: inherit; font-size: 15px; line-height: 1.45; resize: none; transition: border-color .15s; color-scheme: dark; }
         .vb-field textarea { resize: vertical; }
-        .vb-field input:focus, .vb-field textarea:focus { outline: none; border-color: #3dc0c8; }
+        .vb-field input:focus, .vb-field textarea:focus, .vb-field select:focus { outline: none; border-color: #3dc0c8; }
 
         .vb-toggle { display: inline-flex; flex-wrap: wrap; gap: 6px; }
         .vb-toggle[hidden] { display: none; }
@@ -492,12 +494,23 @@
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>02</span> Voucher type</legend>
+                            <legend><span>02</span> Prize recipient</legend>
+                            <label class="vb-field"><span>Who is the prize for?</span>
+                                <select id="vbRecipient">
+                                    <option value="winner">The winner of the game</option>
+                                    <option value="all">All participants</option>
+                                </select>
+                            </label>
+                            <p class="vb-note">If you want different prizes for winners and participants, you need to create 2 prizes.</p>
+                        </fieldset>
+
+                        <fieldset class="vb-step">
+                            <legend><span>03</span> Voucher type</legend>
                             <div class="vb-types" id="vbTypes"></div>
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>03</span> Image</legend>
+                            <legend><span>04</span> Image</legend>
                             <!-- The app uses one image for the prize, the home screen and the wallet -->
                             <div class="vb-uploads">
                                 <label class="vb-upload">
@@ -510,14 +523,14 @@
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>04</span> Texts</legend>
+                            <legend><span>05</span> Texts</legend>
                             <label class="vb-field"><span>Headline <small id="vbTitleCount"></small></span><input type="text" id="vbTitle" maxlength="60"></label>
                             <label class="vb-field"><span>What is the prize?</span><textarea id="vbDesc" rows="3"></textarea></label>
                             <label class="vb-field"><span>Information and conditions <small>optional</small></span><textarea id="vbInfo" rows="3"></textarea></label>
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>05</span> Expiry</legend>
+                            <legend><span>06</span> Expiry</legend>
                             <div class="vb-toggle" role="radiogroup">
                                 <label><input type="radio" name="vbExp" value="date" checked> <span>A fixed date</span></label>
                                 <label><input type="radio" name="vbExp" value="days"> <span>Days after it's won</span></label>
@@ -528,7 +541,7 @@
                         </fieldset>
 
                         <fieldset class="vb-step js-code-step">
-                            <legend><span>06</span> Code</legend>
+                            <legend><span>07</span> Code</legend>
                             <!-- No code, a code or a QR code (the QR types always have a QR code) -->
                             <div class="vb-toggle js-format" role="radiogroup" aria-label="Shown as">
                                 <label><input type="radio" name="vbCodeFormat" value="none"> <span>No code</span></label>
@@ -545,7 +558,7 @@
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span class="js-link-no">07</span> Website button</legend>
+                            <legend><span class="js-link-no">08</span> Website button</legend>
                             <label class="vb-check"><input type="checkbox" id="vbLinkOn" checked> <span>Show a button that opens a website</span></label>
                             <label class="vb-field js-link-url"><span>Web address</span><input type="url" id="vbUrl" placeholder="https://"></label>
                         </fieldset>
@@ -772,7 +785,7 @@
             const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
             const state = {
-                app: 'dk', type: 'code',
+                app: 'dk', recipient: 'winner', type: 'code',
                 prizeImg: EXAMPLE_PRIZE,
                 title: '', desc: '', info: '', edited: { title: false, desc: false, info: false },
                 expMode: 'date', date: iso(plus(60)), days: 30,
@@ -821,6 +834,7 @@
 
             // ---------- Form: code ----------
             $$('input[name="vbCodeKind"]').forEach(r => r.addEventListener('change', () => { state.codeKind = r.value; render(); }));
+            $('#vbRecipient').addEventListener('change', e => { state.recipient = e.target.value; render(); });
             $$('input[name="vbCodeFormat"]').forEach(r => r.addEventListener('change', () => { state.codeFormat = r.value; closeSheet(); resetSwipe(); render(); }));
             // A QR code: the two QR types always, the code types when the customer picks QR
             // Whether the prize has a code at all: the code types can be set to "No code"
@@ -837,7 +851,7 @@
             // The texts and choices go in localStorage, the image (too big for that) in IndexedDB.
             // Either can be missing or blocked (private windows), so the page works without them.
             const DRAFT_KEY = 'vb-draft-v1';
-            const SAVED = ['app', 'type', 'title', 'desc', 'info', 'edited', 'expMode', 'date', 'days', 'codeKind', 'codeFormat', 'code', 'linkOn', 'url'];
+            const SAVED = ['app', 'recipient', 'type', 'title', 'desc', 'info', 'edited', 'expMode', 'date', 'days', 'codeKind', 'codeFormat', 'code', 'linkOn', 'url'];
             let saveTimer = null;
             function saveDraft() {
                 clearTimeout(saveTimer);
@@ -1092,7 +1106,7 @@
                 $$('.js-has-code').forEach(el => { el.hidden = !hasCode(type); });
                 $('.js-no-code').hidden = hasCode(type);
                 $('.js-unique-note').hidden = !hasCode(type) || state.codeKind !== 'unique';
-                $('.js-link-no').textContent = type.code ? '07' : '06';
+                $('.js-link-no').textContent = type.code ? '08' : '07';
                 $$('.js-exp-date').forEach(el => { el.hidden = state.expMode !== 'date'; });
                 $$('.js-exp-days').forEach(el => { el.hidden = state.expMode !== 'days'; });
                 $('.js-link-url').hidden = !state.linkOn;
@@ -1109,6 +1123,7 @@
                 const d = expiryDate();
                 return [
                     `App: ${app.name} (${app.market})`,
+                    `Prize recipient: ${state.recipient === 'all' ? 'All participants' : 'The winner of the game'}`,
                     `Voucher type: ${type.name}`,
                     `Headline: ${state.title.trim() || app.sample.title}`,
                     `Description: ${state.desc.trim()}`,
@@ -1254,6 +1269,7 @@
                 const check = (name, v) => { const r = $(`input[name="${name}"][value="${v}"]`); if (r) r.checked = true; };
                 check('vbExp', state.expMode); check('vbCodeKind', state.codeKind); check('vbCodeFormat', state.codeFormat);
                 $('#vbDate').value = state.date; $('#vbDays').value = state.days; $('#vbCode').value = state.code;
+                $('#vbRecipient').value = state.recipient === 'all' ? 'all' : 'winner';
                 $('#vbLinkOn').checked = state.linkOn; $('#vbUrl').value = state.url;
             }
             const draft = loadDraft();
