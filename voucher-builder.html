@@ -545,7 +545,6 @@
                             <p class="text-sm text-gray-400 leading-relaxed">Download your voucher as one ZIP file, with your texts, your image and pictures of the prize, the home screen and the wallet in the app, and send it to us. We set up the prize and send you a picture of it for approval.</p>
                             <div class="flex flex-wrap gap-3">
                                 <button type="button" id="vbDownload" class="btn-shine px-6 py-3 bg-white text-black font-bold uppercase tracking-wider text-xs hover:bg-brand-cyan transition"><i class="fa-solid fa-download mr-2"></i><span>Download voucher</span></button>
-                                <button type="button" id="vbCopy" class="btn-shine px-6 py-3 bg-white text-black font-bold uppercase tracking-wider text-xs hover:bg-brand-cyan transition"><i class="fa-regular fa-copy mr-2"></i><span>Copy texts</span></button>
                             </div>
                             <p class="vb-saved"><i class="fa-solid fa-floppy-disk"></i> Your work is saved in this browser, so you can come back to it later. <span id="vbSavedNote" hidden>We picked up where you left off.</span> <button type="button" id="vbStartOver" class="vb-link">Start over</button></p>
                         </div>
@@ -1075,7 +1074,7 @@
                 saveDraft();
             }
 
-            // ---------- The texts, for copying and for the download ----------
+            // ---------- The texts, for the download ----------
             function summary() {
                 const app = APPS[state.app]; const type = TYPES.find(x => x.id === state.type);
                 const d = expiryDate();
@@ -1090,11 +1089,6 @@
                     state.linkOn ? `Website button: ${state.url || '(address to follow)'}` : 'Website button: none',
                 ].filter(Boolean).join('\n');
             }
-            $('#vbCopy').addEventListener('click', () => {
-                const label = $('#vbCopy span');
-                const done = ok => { label.textContent = ok ? 'Copied' : 'Could not copy'; setTimeout(() => { label.textContent = 'Copy texts'; }, 1600); };
-                if (navigator.clipboard) navigator.clipboard.writeText(summary()).then(() => done(true), () => done(false)); else done(false);
-            });
 
             // ---------- Download: one ZIP with the texts, the image and a picture of the prize in the app ----------
             // The two libraries are only fetched when someone downloads
