@@ -154,6 +154,10 @@
         .vb-upload__text em { font-style: normal; font-size: 12px; line-height: 1.45; }
         .vb-upload__text em.ok { color: #6ceec4; }
         .vb-upload__text em.warn { color: #fea917; }
+        /* Looks like a button so it is clear you can upload; the whole box is the file picker (a label) */
+        .vb-upload__btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 8px 14px; border-radius: 8px; background: #3dc0c8; color: #111; font-size: 13px; font-weight: 700; transition: filter .15s; }
+        .vb-upload:hover .vb-upload__btn { filter: brightness(1.08); }
+        .vb-upload:focus-within .vb-upload__btn { outline: 2px solid #fff; outline-offset: 2px; }
         .vb-link { align-self: flex-start; font-size: 12px; color: #9ca3af; text-decoration: underline; text-underline-offset: 3px; }
         .vb-link:hover { color: #fff; }
         .vb-link[hidden] { display: none; }
@@ -494,7 +498,7 @@
                                 <label class="vb-upload">
                                     <input type="file" accept="image/*" id="vbPrizeFile">
                                     <span class="vb-upload__thumb vb-upload__thumb--prize"><img id="vbPrizeThumb" alt=""></span>
-                                    <span class="vb-upload__text"><b>Prize image</b><small>1080 × 673 px. Other sizes are scaled and cropped to fit. Used everywhere in the app: on the prize, on the home screen and in the wallet.</small><em id="vbPrizeMsg"></em></span>
+                                    <span class="vb-upload__text"><b>Prize image</b><small>1080 × 673 px. Other sizes are scaled and cropped to fit. Used everywhere in the app: on the prize, on the home screen and in the wallet.</small><span class="vb-upload__btn"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Upload image</span><em id="vbPrizeMsg"></em></span>
                                 </label>
                             </div>
                             <button type="button" class="vb-link" id="vbResetImgs" hidden>Use the example image again</button>
