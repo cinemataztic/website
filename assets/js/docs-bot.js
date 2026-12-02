@@ -62,7 +62,17 @@
         .dbot-typing i { width: 6px; height: 6px; border-radius: 50%; background: #9ca3af; animation: dbot-dot 1s infinite; }
         .dbot-typing i:nth-child(2) { animation-delay: 150ms; } .dbot-typing i:nth-child(3) { animation-delay: 300ms; }
         @keyframes dbot-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
-        @media (max-width: 480px) { .dbot { right: 16px; bottom: 16px; height: calc(100vh - 32px); } .dbot-btn { right: 16px; bottom: 16px; } }
+        /* Phones: the chat fills the visible screen (dvh leaves out the browser's toolbars, which 100vh counts on iPhone),
+           clear of the notch and the home bar; the input is 16px so iPhone doesn't zoom in on it */
+        @media (max-width: 640px) {
+            .dbot { inset: 0; width: 100%; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+            .dbot-head { padding-top: calc(14px + env(safe-area-inset-top)); }
+            .dbot-form { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+            .dbot-form input { font-size: 16px; }
+            .dbot-msg { max-width: 92%; }
+            .dbot-btn { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+        }
+        html.dbot-lock, html.dbot-lock body { overflow: hidden; }
     `;
     document.head.appendChild(style);
 
@@ -217,12 +227,17 @@
             });
             buildIndex().catch(() => { searchReady = null; });
         }
-        input.focus();
+        // On phones the chat covers the page, so the page behind must not scroll; and the keyboard only opens
+        // when the field is tapped (opening it straight away would hide the example questions)
+        if (phone.matches) document.documentElement.classList.add('dbot-lock');
+        if (window.matchMedia('(hover: hover)').matches) input.focus();
     }
     function close() {
         box.classList.remove('is-open');
+        document.documentElement.classList.remove('dbot-lock');
         setTimeout(() => { box.hidden = true; btn.hidden = false; }, 200);
     }
+    const phone = window.matchMedia('(max-width: 640px)');
     btn.addEventListener('click', open);
     box.querySelector('.dbot-close').addEventListener('click', close);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
