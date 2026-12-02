@@ -219,7 +219,7 @@
                             <span>CineFun</span>
                         </span>
                         <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tighter !leading-none text-black">
-                            Casual fun
+                            In-app<br>casual fun
                         </h1>
                     </div>
                     <div class="hero-copy lg:col-span-4 space-y-5 text-brand-dark text-base leading-relaxed lg:pb-3">
@@ -599,11 +599,14 @@
         })();
     </script>
     <script>
-        // --- INTERACTIVE HERO CANVAS CONSTELLATION MESH ---
+        // TRY-OUT: on desktop the hero shows rising bubbles (below) instead of the drifting dots. False goes back to the dots everywhere
+        const CINEFUN_HERO_TRY = true;
+        // --- INTERACTIVE HERO CANVAS CONSTELLATION MESH --- (phones and tablets, or everywhere when the try-out is off)
         (function initHeroCanvas() {
             const canvas = document.getElementById('heroCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
+            const mine = () => !CINEFUN_HERO_TRY || window.matchMedia('(max-width: 1023px)').matches;
 
             let width, height;
             let particles = [];
@@ -613,8 +616,9 @@
             const mouse = { x: null, y: null, radius: 180 };
 
             function resize() {
-                width = canvas.width = canvas.parentElement.offsetWidth;
-                height = canvas.height = canvas.parentElement.offsetHeight;
+                width = canvas.parentElement.offsetWidth;
+                height = canvas.parentElement.offsetHeight;
+                if (mine()) { canvas.width = width; canvas.height = height; }
             }
 
             window.addEventListener('resize', resize);
@@ -680,6 +684,8 @@
             }
 
             function animate() {
+                if (!mine()) { requestAnimationFrame(animate); return; }
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.clearRect(0, 0, width, height);
 
                 // Draw connecting lines between particles
@@ -724,6 +730,116 @@
             }
 
             animate();
+        })();
+
+        // --- HERO: CINEFUN BUBBLES (a try-out since 2026-12-02; set CINEFUN_HERO_TRY to false to go back to the dots) ---
+        // Casual fun: bubbles of different sizes rise slowly left of the text, swaying a little, and pop somewhere on
+        // the way up with a small ring. About one in eight is a prize (yellow) and pops with a
+        // bigger burst. With the mouse over the hero, a bubble under the cursor pops, like in a casual game.
+        // Desktop only (1024px and up); phones and tablets keep the drifting dots above. Reduced motion: the bubbles, still.
+        (function initHeroCineFun() {
+            if (!CINEFUN_HERO_TRY) return;
+            const canvas = document.getElementById('heroCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const onPhone = window.matchMedia('(max-width: 1023px)');
+            const INK = '26, 26, 26';
+            // Bubble colours: cyan, pink, orange, white, and some only drawn as a ring (no mint: it is the background).
+            // Yellow is kept for the prizes. The fill lets a little of the mint through
+            const COLOURS = [[61, 192, 200], [248, 105, 185], [254, 169, 23], [255, 255, 255], null];
+            const PRIZE = [254, 206, 0], FILL = 0.75, COUNT = 18;
+
+            let width = 0, height = 0, dpr = 1, box = null, last = 0;
+            let bubbles = [], pops = [];
+            const mouse = { x: null, y: null };
+            const rand = (a, b) => a + Math.random() * (b - a);
+            const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
+
+            function bubble(anywhere) {
+                const prize = Math.random() < 0.125;
+                const r = prize ? rand(13, 18) : rand(6, 20);
+                return { r, prize, colour: prize ? PRIZE : COLOURS[Math.floor(Math.random() * COLOURS.length)],
+                    x0: rand(box.l + r, box.r - r), y: anywhere ? rand(box.t, box.b) : box.b + r + rand(0, 80),
+                    speed: rand(0.35, 0.75) * (1.2 - r / 40), sway: rand(6, 16), phase: rand(0, Math.PI * 2),
+                    // Where on the way up it pops (a share of the box height from the top)
+                    popAt: box.t + (box.b - box.t) * rand(0.05, 0.55), grow: anywhere ? 1 : 0 };
+            }
+
+            function layout() {
+                if (onPhone.matches) return;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = canvas.parentElement.offsetWidth;
+                height = canvas.parentElement.offsetHeight;
+                canvas.width = width * dpr; canvas.height = height * dpr;
+                // The space left of the info text, 24px before it
+                const copy = canvas.parentElement.querySelector('.hero-copy');
+                const right = copy ? copy.getBoundingClientRect().left - canvas.parentElement.getBoundingClientRect().left - 24 : width * 0.64;
+                box = { l: 32, r: right, t: height * 0.06, b: height * 0.96 };
+                if (!bubbles.length) bubbles = Array.from({ length: COUNT }, () => bubble(true));
+            }
+
+            const xOf = (b, now) => b.x0 + Math.sin(now * 0.0012 + b.phase) * b.sway;
+
+            function pop(b, now) {
+                pops.push({ x: xOf(b, now), y: b.y, r: b.r, colour: b.colour || [255, 255, 255], prize: b.prize, start: now });
+                Object.assign(b, bubble(false));
+            }
+
+            function update(now, dt) {
+                const k = dt / 16.7;
+                bubbles.forEach(b => {
+                    b.y -= b.speed * k;
+                    b.grow = Math.min(1, b.grow + 0.04 * k);
+                    const x = xOf(b, now);
+                    const hit = mouse.x !== null && Math.hypot(mouse.x - x, mouse.y - b.y) < b.r + 4;
+                    if (hit || b.y < b.popAt) pop(b, now);
+                });
+                pops = pops.filter(p => now - p.start < (p.prize ? 1000 : 600));
+            }
+
+            function draw(now) {
+                if (onPhone.matches || !width || !box) return;
+                const dt = last ? Math.max(0, Math.min(50, now - last)) : 16.7;
+                last = now;
+                if (!still) update(now, dt);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+
+                bubbles.forEach(b => {
+                    const x = xOf(b, still ? 0 : now), r = Math.max(0, b.r * b.grow);
+                    ctx.beginPath(); ctx.arc(x, b.y, r, 0, Math.PI * 2);
+                    if (b.colour) { ctx.fillStyle = rgba(b.colour, FILL); ctx.fill(); }
+                    ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${INK}, ${b.colour ? 0.55 : 0.7})`; ctx.stroke();
+                    // A small highlight, so they read as bubbles
+                    ctx.beginPath(); ctx.arc(x - r * 0.35, b.y - r * 0.35, Math.max(1, r * 0.18), 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'; ctx.fill();
+                });
+
+                // Pops: a ring that widens and fades; a prize also bursts with short lines
+                pops.forEach(p => {
+                    const dur = p.prize ? 1000 : 600, k = (now - p.start) / dur, e = 1 - (1 - k) ** 3;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r + e * (p.prize ? 30 : 14), 0, Math.PI * 2);
+                    ctx.lineWidth = p.prize ? 2.5 : 1.6; ctx.strokeStyle = rgba(p.colour, 1 - k); ctx.stroke();
+                    const rays = p.prize ? 10 : 6;
+                    for (let i = 0; i < rays; i++) {
+                        const a = i / rays * Math.PI * 2 + 0.3, d = p.r + 4 + e * (p.prize ? 26 : 10);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d);
+                        ctx.lineTo(p.x + Math.cos(a) * (d + (p.prize ? 8 : 4)), p.y + Math.sin(a) * (d + (p.prize ? 8 : 4)));
+                        ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${INK}, ${0.6 * (1 - k)})`; ctx.stroke();
+                    }
+                });
+            }
+
+            const hero = document.getElementById('hero');
+            hero.addEventListener('mousemove', e => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+            hero.addEventListener('mouseleave', () => { mouse.x = mouse.y = null; });
+            window.addEventListener('resize', layout);
+            onPhone.addEventListener('change', layout);
+            layout();
+            if (still) { draw(0); return; }
+            (function frame(now) { draw(now); requestAnimationFrame(frame); })(performance.now());
         })();
 
         // --- MENU ON THE HERO ---

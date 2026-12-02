@@ -361,11 +361,14 @@
     </footer>
 
     <script>
-        // --- INTERACTIVE HERO CANVAS CONSTELLATION MESH ---
+        // TRY-OUT: on desktop the hero shows a wheel that turns people into leads (below) instead of the drifting dots. False goes back to the dots everywhere
+        const LEADSITE_HERO_TRY = true;
+        // --- INTERACTIVE HERO CANVAS CONSTELLATION MESH --- (phones and tablets, or everywhere when the try-out is off)
         (function initHeroCanvas() {
             const canvas = document.getElementById('heroCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
+            const mine = () => !LEADSITE_HERO_TRY || window.matchMedia('(max-width: 1023px)').matches;
 
             let width, height;
             let particles = [];
@@ -375,8 +378,9 @@
             const mouse = { x: null, y: null, radius: 180 };
 
             function resize() {
-                width = canvas.width = canvas.parentElement.offsetWidth;
-                height = canvas.height = canvas.parentElement.offsetHeight;
+                width = canvas.parentElement.offsetWidth;
+                height = canvas.parentElement.offsetHeight;
+                if (mine()) { canvas.width = width; canvas.height = height; }
             }
 
             window.addEventListener('resize', resize);
@@ -442,6 +446,8 @@
             }
 
             function animate() {
+                if (!mine()) { requestAnimationFrame(animate); return; }
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.clearRect(0, 0, width, height);
 
                 // Draw connecting lines between particles
@@ -486,6 +492,120 @@
             }
 
             animate();
+        })();
+
+        // --- HERO: LEADSITE WHEEL (a try-out since 2026-12-02; set LEADSITE_HERO_TRY to false to go back to the dots) ---
+        // Thin lines, like the other product heroes. A ring of eight segments is the wheel; it turns slowly.
+        // Every few seconds it spins fast and stops, and the segment at the top lights up in a colour.
+        // With the mouse over the wheel, it spins more often. Desktop only (1024px and up); phones and tablets keep the
+        // drifting dots above. Reduced motion: the wheel, still.
+        (function initHeroLeadsite() {
+            if (!LEADSITE_HERO_TRY) return;
+            const canvas = document.getElementById('heroCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const onPhone = window.matchMedia('(max-width: 1023px)');
+            const INK = '26, 26, 26';
+            // Colours for the lit segment: cyan, yellow, pink, mint and white (no orange: it is the background)
+            const COLOURS = [[61, 192, 200], [254, 206, 0], [248, 105, 185], [108, 238, 196], [255, 255, 255]];
+            const SEGMENTS = 8;
+            const SPIN_EVERY = [2600, 3600], SPIN_MS = 1500;
+
+            let width = 0, height = 0, dpr = 1, last = 0;
+            let wheel = null, lit = null;
+            let angle = 0, speed = 0.0015, spinStart = -1, spinFrom = 0, spinTo = 0, nextSpin = 0;
+            const mouse = { x: null, y: null };
+            const rand = (a, b) => a + Math.random() * (b - a);
+            const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
+            const SEG = Math.PI * 2 / SEGMENTS;
+
+            function layout() {
+                if (onPhone.matches) return;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = canvas.parentElement.offsetWidth;
+                height = canvas.parentElement.offsetHeight;
+                canvas.width = width * dpr; canvas.height = height * dpr;
+                // Left of the info text, 24px before it, in the middle of the height
+                const copy = canvas.parentElement.querySelector('.hero-copy');
+                const right = copy ? copy.getBoundingClientRect().left - canvas.parentElement.getBoundingClientRect().left - 24 : width * 0.64;
+                const R = Math.min(height * 0.34, (right - 32) / 2.4);
+                wheel = { cx: right - R * 1.25, cy: height * 0.5, R };
+            }
+
+            function startSpin(now) {
+                spinStart = now; spinFrom = angle;
+                // Two to three turns, ending with a segment centred at the top
+                const turns = Math.PI * 2 * Math.round(rand(2, 3));
+                const base = angle + turns;
+                const target = -Math.PI / 2 - SEG / 2;
+                spinTo = base + (((target - base) % SEG) + SEG) % SEG;
+                lit = null;
+            }
+
+            function endSpin(now) {
+                spinStart = -1;
+                lit = { colour: COLOURS[Math.floor(Math.random() * COLOURS.length)], at: now };
+                nextSpin = now + rand(...SPIN_EVERY) * (overWheel() ? 0.45 : 1);
+            }
+
+            const overWheel = () => mouse.x !== null && Math.hypot(mouse.x - wheel.cx, mouse.y - wheel.cy) < wheel.R * 1.2;
+
+            function update(now, dt) {
+                if (spinStart < 0) {
+                    angle += speed * dt;
+                    if (now > nextSpin) startSpin(now);
+                } else {
+                    const t = Math.min(1, (now - spinStart) / SPIN_MS), e = 1 - (1 - t) ** 4;
+                    angle = spinFrom + (spinTo - spinFrom) * e;
+                    if (t >= 1) endSpin(now);
+                }
+            }
+
+            function draw(now) {
+                if (onPhone.matches || !width || !wheel) return;
+                const dt = last ? Math.max(0, Math.min(50, now - last)) : 16.7;
+                last = now;
+                if (!still) update(now, dt);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+                ctx.lineCap = 'round';
+                const { cx, cy, R } = wheel;
+
+                // The lit segment, faintly filled, then the ring: segments with small gaps, and pegs between them
+                for (let i = 0; i < SEGMENTS; i++) {
+                    const a0 = angle + i * SEG + 0.04, a1 = angle + (i + 1) * SEG - 0.04;
+                    const mid = angle + (i + 0.5) * SEG;
+                    const isLit = lit && spinStart < 0 && Math.abs(Math.atan2(Math.sin(mid + Math.PI / 2), Math.cos(mid + Math.PI / 2))) < SEG / 2;
+                    if (isLit) {
+                        const fade = Math.min(1, (now - lit.at) / 250);
+                        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath();
+                        ctx.fillStyle = rgba(lit.colour, 0.35 * fade); ctx.fill();
+                    }
+                    ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1);
+                    ctx.lineWidth = isLit ? 4 : 2; ctx.strokeStyle = isLit ? rgba(lit.colour, 1) : `rgba(${INK}, 0.55)`; ctx.stroke();
+                    // Spokes, faint
+                    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0 - 0.04) * R * 0.18, cy + Math.sin(a0 - 0.04) * R * 0.18);
+                    ctx.lineTo(cx + Math.cos(a0 - 0.04) * R * 0.94, cy + Math.sin(a0 - 0.04) * R * 0.94);
+                    ctx.lineWidth = 0.9; ctx.strokeStyle = `rgba(${INK}, 0.18)`; ctx.stroke();
+                    // Peg
+                    ctx.beginPath(); ctx.arc(cx + Math.cos(a0 - 0.04) * R, cy + Math.sin(a0 - 0.04) * R, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${INK}, 0.6)`; ctx.fill();
+                }
+                // Hub
+                ctx.beginPath(); ctx.arc(cx, cy, R * 0.08, 0, Math.PI * 2);
+                ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${INK}, 0.55)`; ctx.stroke();
+            }
+
+            const hero = document.getElementById('hero');
+            hero.addEventListener('mousemove', e => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+            hero.addEventListener('mouseleave', () => { mouse.x = mouse.y = null; });
+            window.addEventListener('resize', layout);
+            onPhone.addEventListener('change', layout);
+            layout();
+            nextSpin = performance.now() + 1500;
+            if (still) { draw(0); return; }
+            (function frame(now) { draw(now); requestAnimationFrame(frame); })(performance.now());
         })();
 
         // --- MENU ON THE HERO ---
