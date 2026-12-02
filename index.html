@@ -1322,7 +1322,8 @@ const desktopQuery = window.matchMedia('(min-width: 1280px)');
             btn.querySelector('span').textContent = open ? 'Show less' : 'See all news';
             btn.querySelector('i').className = `fa-solid fa-arrow-${open ? 'up' : 'down'} ml-2`;
             updateNewsCount();
-            if (!open) document.getElementById('news').scrollIntoView({ behavior: 'smooth' });
+            // Both ways, go to the top of the section, so the first cards are in view (scrolled to the bottom, only the last showed)
+            document.getElementById('news').scrollIntoView({ behavior: 'smooth' });
         });
         renderNews();
 
