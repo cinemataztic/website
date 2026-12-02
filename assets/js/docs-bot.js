@@ -8,7 +8,9 @@
 (function docsBot() {
     const me = document.currentScript;
     const BASE = (me && me.dataset.docsBase) || '';
-    const PAGES = ['index', 'products', 'support', 'dch', 'dch-troubleshooting', 'dch-change-unit', 'dch-doremi', 'dch-gdc',
+    // The pages to read come from the Docs menu (docs/docs-nav.js), so a new Docs page is found as soon as it is in
+    // the menu. This list is only used if the menu can't be read
+    const FALLBACK_PAGES = ['index', 'products', 'support', 'dch', 'dch-troubleshooting', 'dch-change-unit', 'dch-doremi', 'dch-gdc',
         'dch-p-settings', 'dch-internal-settings', 'cloud', 'cloud-how', 'cinegame', 'cinefun', 'programmatic', 'rewards',
         'rewards-pick-a-winner', 'commercial-qa', 'app', 'app-messages', 'app-legal'];
     const MINISEARCH = 'https://cdn.jsdelivr.net/npm/minisearch@7.1.0/dist/umd/index.min.js';
@@ -98,7 +100,7 @@
         return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
     }
     async function readPage(name) {
-        const html = await (await fetch(`${BASE}${name}.html`)).text();
+        const html = await (await fetch(`${BASE}${name}.html`, { cache: 'no-cache' })).text();
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const article = doc.querySelector('.docs-content') || doc.body;
         const pageTitle = (doc.title || name).replace(/\s*—\s*Cinemataztic Docs\s*$/, '');
@@ -133,11 +135,20 @@
             text: s.parts.join(' ').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
         })).filter(s => s.text.length > 20 || s.anchor);
     }
+    // Every `file: "name.html"` in the Docs menu, in menu order
+    async function pageList() {
+        try {
+            const menu = await (await fetch(`${BASE}docs-nav.js`, { cache: 'no-cache' })).text();
+            const files = [...menu.matchAll(/file:\s*["']([\w-]+)\.html["']/g)].map(m => m[1]);
+            if (files.length) return [...new Set(files)];
+        } catch (e) { /* use the list below */ }
+        return FALLBACK_PAGES;
+    }
     function buildIndex() {
         if (searchReady) return searchReady;
         searchReady = (async () => {
             if (!window.MiniSearch) await loadScript(MINISEARCH);
-            const pages = await Promise.all(PAGES.map(p => readPage(p).catch(() => [])));
+            const pages = await Promise.all((await pageList()).map(p => readPage(p).catch(() => [])));
             const docs = pages.flat();
             const ms = new MiniSearch({
                 fields: ['title', 'heading', 'pageTitle', 'text'],

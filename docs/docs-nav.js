@@ -1,6 +1,7 @@
 // DOCS LEFT MENU
 // The pages of the docs area, in menu order, grouped under small headings. A new page is added here
-// (and gets its own .html file in the docs folder, plus a line in sitemap.xml).
+// (and gets its own .html file in the docs folder, plus a line in sitemap.xml). The "Ask the Docs" bot reads
+// its pages from this list too, so a page added here is searchable straight away.
 //   title  shown in the menu
 //   file   the page's file in the docs folder
 const docsMenu = [
