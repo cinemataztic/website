@@ -100,21 +100,23 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
         /* ---------- VOUCHER BUILDER: layout ---------- */
-        .vb-layout { display: grid; grid-template-columns: 1fr; gap: 48px; }
-        @media (min-width: 1024px) {
-            .vb-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 64px; align-items: start; }
-            .vb-stage { grid-column: 2; grid-row: 1; position: sticky; top: 104px; }
+        /* Beside the sidebar (as on the cases page) there is room for form + phone side by side from 1200px;
+           narrower, the phone sits above the form */
+        .vb-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-content: start; }
+        @media (min-width: 1200px) {
+            .vb-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start; }
+            .vb-stage { grid-column: 2; grid-row: 1; position: sticky; top: 112px; }
             .vb-form { grid-column: 1; grid-row: 1; }
         }
-        @media (min-width: 1400px) { .vb-layout { grid-template-columns: minmax(0, 820px) 380px; justify-content: center; gap: 96px; } }
+        @media (min-width: 1600px) { .vb-layout { gap: 80px; } }
 
         /* ---------- The form ---------- */
         .vb-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-        .vb-step { border: 1px solid #3a3a3a; background: #282828; border-radius: 16px; padding: 24px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+        .vb-step { border: 1px solid #3a3a3a; background: #282828; border-radius: 16px; position: relative; padding: 58px 24px 24px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
         .vb-step[hidden] { display: none; }
-        .vb-step legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #fff; }
+        /* The step heading sits inside the box (absolute, so no browser draws it in the border line) */
+        .vb-step legend { position: absolute; top: 24px; left: 24px; right: 24px; padding: 0; margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #fff; line-height: 1.4; }
         .vb-step legend span { color: #3dc0c8; margin-right: 10px; font-variant-numeric: tabular-nums; }
-        .vb-step legend + * { clear: both; }
         .vb-note { font-size: 13px; color: #9ca3af; line-height: 1.5; margin: 0; }
         .vb-note[hidden] { display: none; }
 
@@ -127,7 +129,7 @@
 
         .vb-types { display: grid; grid-template-columns: 1fr; gap: 8px; }
         @media (min-width: 640px) { .vb-types { grid-template-columns: 1fr 1fr; } }
-        @media (min-width: 1280px) { .vb-types { grid-template-columns: 1fr 1fr 1fr; } }
+        @media (min-width: 1700px) { .vb-types { grid-template-columns: 1fr 1fr 1fr; } }
         .vb-type { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid #3a3a3a; background: #1a1a1a; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, background .15s; }
         .vb-type:hover { border-color: #6b7280; }
         .vb-type b { font-size: 14px; color: #fff; display: flex; align-items: center; gap: 10px; }
@@ -158,7 +160,8 @@
         .vb-field > span { font-size: 12px; font-weight: 600; color: #d1d5db; display: flex; justify-content: space-between; gap: 12px; }
         .vb-field > span small { font-weight: 500; color: #6b7280; }
         .vb-field > span small.over { color: #fea917; }
-        .vb-field input, .vb-field textarea { width: 100%; background: #1a1a1a; border: 1px solid #3a3a3a; border-radius: 10px; padding: 11px 13px; color: #fff; font: inherit; font-size: 15px; line-height: 1.45; resize: vertical; transition: border-color .15s; color-scheme: dark; }
+        .vb-field input, .vb-field textarea { width: 100%; background: #1a1a1a; border: 1px solid #3a3a3a; border-radius: 10px; padding: 11px 13px; color: #fff; font: inherit; font-size: 15px; line-height: 1.45; resize: none; transition: border-color .15s; color-scheme: dark; }
+        .vb-field textarea { resize: vertical; }
         .vb-field input:focus, .vb-field textarea:focus { outline: none; border-color: #3dc0c8; }
 
         .vb-toggle { display: inline-flex; flex-wrap: wrap; gap: 6px; }
@@ -221,7 +224,7 @@
         .vb-carousel { position: relative; display: flex; justify-content: center; padding: 0 22px; }
         .vb-hcard { width: 100%; border-radius: 12px; overflow: hidden; background: #282828; text-align: left; display: block; cursor: pointer; }
         .vb-hcard__img { display: block; aspect-ratio: 1080 / 673; background: #333; }
-        .vb-hcard__img img, .vb-wcard__img img, .vb-prize__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vb-hcard__img, .vb-wcard__img.js-prize-bg { background-size: cover; background-position: center; background-repeat: no-repeat; }
         .vb-hcard__text { display: flex; flex-direction: column; gap: 3px; padding: 11px 16px 13px; }
         .vb-hcard__text b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .vb-hcard__text small { font-size: 11px; color: #9ca3af; }
@@ -314,6 +317,7 @@
         .vb-capturing .vb-swipe { box-shadow: none; border: 1px solid #3dc0c8; }
         .vb-capturing .vb-swipe__thumb { top: 3px; left: 3px; }
         .vb-capturing .vb-expiry { padding-bottom: 10px; }
+        .vb-capturing .vb-hcard__text b, .vb-capturing .vb-wcard__text b { display: block; overflow: visible; text-overflow: clip; -webkit-line-clamp: unset; line-height: 1.35; }
 
         /* Saved-in-this-browser note under the buttons */
         .vb-saved { font-size: 12px; color: #9ca3af; line-height: 1.6; margin: 0; }
@@ -368,34 +372,20 @@
     </header>
 
     <main class="flex-grow pt-20">
-        <!-- HERO -->
-        <section id="hero" class="relative overflow-hidden border-b border-brand-border">
-            <div class="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-28 lg:pb-32">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
-                    <div class="lg:col-span-8 space-y-8">
-                        <span class="inline-flex items-center space-x-2 text-[10px] font-bold uppercase tracking-widest text-brand-yellow">
-                            <span class="w-2 h-2 rounded-full bg-brand-yellow animate-ping"></span>
-                            <span>For advertisers</span>
-                        </span>
-                        <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tighter !leading-none text-white">
-                            Voucher builder.
-                        </h1>
-                    </div>
-                    <div class="hero-copy lg:col-span-4 space-y-5 text-gray-300 text-base leading-relaxed lg:pb-3">
-                        <p>Build your prize and see exactly how it looks in the CineGame app, before you send it to us.</p>
-                        <p class="text-sm text-gray-400">Pick the app, the voucher type, add your images and texts. The phone updates as you type. Nothing you add leaves your browser.</p>
-                        <div class="flex flex-wrap gap-3 pt-2">
-                            <a href="#builder" class="btn-shine px-6 py-3 bg-white text-black font-bold uppercase tracking-wider text-xs hover:bg-brand-cyan transition">Start building <i class="fa-solid fa-arrow-down ml-2"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <!-- BUILDER: same layout as the cases page: a sticky sidebar with the heading, then the form and the phone -->
+        <section id="builder" class="w-full px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-b border-brand-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
 
-        <!-- BUILDER: the form on the left, the phone on the right (on phones the phone comes first) -->
-        <section id="builder" class="border-b border-brand-border scroll-mt-20">
-            <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-                <div class="vb-layout">
+                <!-- Sticky sidebar -->
+                <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                    <span class="block text-xs font-bold uppercase tracking-widest text-brand-yellow">For advertisers</span>
+                    <h1 class="section-title font-black uppercase !leading-none">Voucher<br>builder</h1>
+                    <p class="text-sm text-gray-400 leading-relaxed">Build your prize and see exactly how it looks in the CineGame app, before you send it to us.</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">Pick the app and the voucher type, add your image and texts. The phone updates as you type. Nothing you add leaves your browser.</p>
+                </aside>
+
+                <!-- The form and the phone (on phones the phone comes first) -->
+                <div class="lg:col-span-9 vb-layout">
 
                     <!-- THE PHONE -->
                     <div class="vb-stage">
@@ -418,7 +408,7 @@
                                 <div class="vb-carousel">
                                     <div class="vb-peek vb-peek--l" aria-hidden="true"></div>
                                     <button type="button" class="vb-hcard" data-go="prize">
-                                        <span class="vb-hcard__img"><img class="js-prize-img" alt=""></span>
+                                        <span class="vb-hcard__img js-prize-bg"></span>
                                         <span class="vb-hcard__text"><b class="js-title"></b><small class="js-expiry-line"></small></span>
                                     </button>
                                     <div class="vb-peek vb-peek--r" aria-hidden="true"></div>
@@ -434,7 +424,7 @@
                                 <div class="vb-seg" aria-hidden="true"><span class="is-on" data-t="active">Aktiv</span><span data-t="redeemed">Indløst</span><span data-t="expired">Udløbet</span></div>
                                 <div class="vb-grid">
                                     <button type="button" class="vb-wcard" data-go="prize">
-                                        <span class="vb-wcard__img"><img class="js-wallet-img" alt=""></span>
+                                        <span class="vb-wcard__img js-prize-bg"></span>
                                         <span class="vb-wcard__text"><b class="js-title"></b><small class="js-expiry-line"></small></span>
                                     </button>
                                     <div class="vb-wcard vb-wcard--ghost" aria-hidden="true"><span class="vb-wcard__img" style="--g1:#f869b9;--g2:#fea917"></span><span class="vb-wcard__text"><i></i><i></i></span></div>
@@ -558,7 +548,7 @@
 
                         <div class="vb-done">
                             <h3 class="text-xl font-black uppercase !leading-none">Happy with it?</h3>
-                            <p class="text-sm text-gray-400 leading-relaxed">Download your voucher as one ZIP file, with your texts, your image and a picture of the prize in the app, and send it to us. We set up the prize and send you a picture of it for approval.</p>
+                            <p class="text-sm text-gray-400 leading-relaxed">Download your voucher as one ZIP file, with your texts, your image and pictures of the prize, the home screen and the wallet in the app, and send it to us. We set up the prize and send you a picture of it for approval.</p>
                             <div class="flex flex-wrap gap-3">
                                 <button type="button" id="vbDownload" class="btn-shine px-6 py-3 bg-white text-black font-bold uppercase tracking-wider text-xs hover:bg-brand-cyan transition"><i class="fa-solid fa-download mr-2"></i><span>Download voucher</span></button>
                                 <button type="button" id="vbCopy" class="btn-shine px-6 py-3 bg-white text-black font-bold uppercase tracking-wider text-xs hover:bg-brand-cyan transition"><i class="fa-regular fa-copy mr-2"></i><span>Copy texts</span></button>
@@ -1045,10 +1035,8 @@
                 $('.js-expiry', phone).textContent = ds;
                 $$('.js-expiry-line', phone).forEach(el => { el.textContent = `${t.expires} ${ds}`; });
 
-                $$('.js-prize-img', phone).forEach(img => { img.src = state.prizeImg; });
-                // The prize screen shows it as a background, so the downloaded picture of it is cropped the same way
-                $('.js-prize-bg', phone).style.backgroundImage = `url("${state.prizeImg}")`;
-                $('.js-wallet-img', phone).src = state.prizeImg;
+                // Shown as backgrounds (cover), so the downloaded pictures are cropped the same way as on screen
+                $$('.js-prize-bg', phone).forEach(el => { el.style.backgroundImage = `url("${state.prizeImg}")`; });
                 $('#vbPrizeThumb').src = state.prizeImg;
                 $('#vbResetImgs').hidden = state.prizeImg === EXAMPLE_PRIZE;
 
@@ -1105,18 +1093,22 @@
                 document.head.appendChild(s);
             });
             const wait = ms => new Promise(r => setTimeout(r, ms));
-            async function previewPng() {
-                const screen = state.screen;
-                showScreen('prize');
+            // A picture of each app screen: the prize, the home screen and the wallet
+            async function previewPngs() {
+                const screen = state.screen; const out = {};
                 phone.classList.add('vb-capturing');
-                await wait(80);
                 try {
-                    const canvas = await html2canvas(phone, { backgroundColor: null, scale: 3, logging: false });
-                    return await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    for (const name of ['prize', 'home', 'wallet']) {
+                        showScreen(name);
+                        await wait(80);
+                        const canvas = await html2canvas(phone, { backgroundColor: null, scale: 3, logging: false });
+                        out[name] = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    }
                 } finally {
                     phone.classList.remove('vb-capturing');
                     showScreen(screen);
                 }
+                return out;
             }
             const slug = s => (s || 'voucher').toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'voucher';
             $('#vbDownload').addEventListener('click', async () => {
@@ -1131,8 +1123,8 @@
                     const ext = prizeFile && (prizeFile.name.match(/\.[a-z0-9]+$/i) || [''])[0];
                     zip.file('voucher.txt', summary() + '\n' + (prizeFile ? `Image: prize-image${ext}` : 'Image: none added yet (the preview shows an example image)') + '\n');
                     if (prizeFile) zip.file(`prize-image${ext}`, prizeFile.blob);
-                    const png = await previewPng();
-                    if (png) zip.file('preview.png', png);
+                    const pngs = await previewPngs();
+                    Object.entries(pngs).forEach(([name, png]) => { if (png) zip.file(`preview-${name}.png`, png); });
                     const blob = await zip.generateAsync({ type: 'blob' });
                     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `voucher-${slug(state.title.trim() || APPS[state.app].sample.title)}.zip` });
                     document.body.appendChild(a); a.click(); a.remove();
