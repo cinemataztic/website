@@ -100,10 +100,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
         /* ---------- VOUCHER BUILDER: layout ---------- */
-        /* Beside the sidebar (as on the cases page) there is room for form + phone side by side from 1200px;
+        /* Short heading above the builder; form + phone side by side from 1024px,
            narrower, the phone sits above the form */
+        .vb-wrap { max-width: 1400px; margin: 0 auto; }
+        .vb-intro { max-width: 720px; margin-bottom: 48px; }
+        .vb-intro > * + * { margin-top: 16px; }
         .vb-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-content: start; }
-        @media (min-width: 1200px) {
+        @media (min-width: 1024px) {
             .vb-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start; }
             .vb-stage { grid-column: 2; grid-row: 1; position: sticky; top: 112px; }
             .vb-form { grid-column: 1; grid-row: 1; }
@@ -129,7 +132,7 @@
 
         .vb-types { display: grid; grid-template-columns: 1fr; gap: 8px; }
         @media (min-width: 640px) { .vb-types { grid-template-columns: 1fr 1fr; } }
-        @media (min-width: 1700px) { .vb-types { grid-template-columns: 1fr 1fr 1fr; } }
+        @media (min-width: 1280px) { .vb-types { grid-template-columns: 1fr 1fr 1fr; } }
         .vb-type { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid #3a3a3a; background: #1a1a1a; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, background .15s; }
         .vb-type:hover { border-color: #6b7280; }
         .vb-type b { font-size: 14px; color: #fff; display: flex; align-items: center; gap: 10px; }
@@ -366,20 +369,18 @@
     </header>
 
     <main class="flex-grow pt-20">
-        <!-- BUILDER: same layout as the cases page: a sticky sidebar with the heading, then the form and the phone -->
+        <!-- BUILDER: a short heading (in the style of the cases page) above the form and the phone -->
         <section id="builder" class="w-full px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-b border-brand-border">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+            <div class="vb-wrap">
 
-                <!-- Sticky sidebar -->
-                <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                <header class="vb-intro">
                     <span class="block text-xs font-bold uppercase tracking-widest text-brand-yellow">For advertisers</span>
-                    <h1 class="section-title font-black uppercase !leading-none">Voucher<br>builder</h1>
-                    <p class="text-sm text-gray-400 leading-relaxed">Build your prize and see exactly how it looks in the CineGame app, before you send it to us.</p>
-                    <p class="text-sm text-gray-400 leading-relaxed">Pick the app and the voucher type, add your image and texts. The phone updates as you type. Nothing you add leaves your browser.</p>
-                </aside>
+                    <h1 class="section-title font-black uppercase !leading-none">Voucher builder</h1>
+                    <p class="text-sm text-gray-400 leading-relaxed">Build your prize and see exactly how it looks in the CineGame app, before you send it to us. Pick the app and the voucher type, add your image and texts. The phone updates as you type. Nothing you add leaves your browser.</p>
+                </header>
 
                 <!-- The form and the phone (on phones the phone comes first) -->
-                <div class="lg:col-span-9 vb-layout">
+                <div class="vb-layout">
 
                     <!-- THE PHONE -->
                     <div class="vb-stage">
