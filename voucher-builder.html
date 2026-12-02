@@ -1034,8 +1034,10 @@
                     ${!hasCode(type) ? '' : isQr(type) ? `<p class="vb-sheet__lead">${esc(t.scan)}</p>${qrHtml()}` : codeHtml(t)}<span class="vb-again js-again">Try again</span>`);
                 drawQr();
             }
-            thumb.addEventListener('pointerdown', e => { swipe.classList.remove('is-back'); dragX = e.clientX - pos; thumb.setPointerCapture(e.pointerId); });
-            thumb.addEventListener('pointermove', e => { if (dragX !== null) setPos(e.clientX - dragX); });
+            // The phone may be zoomed down to fit the screen, so the finger's movement is divided by the zoom
+            const phoneZoom = () => parseFloat(phone.style.zoom) || 1;
+            thumb.addEventListener('pointerdown', e => { swipe.classList.remove('is-back'); dragX = e.clientX / phoneZoom() - pos; thumb.setPointerCapture(e.pointerId); });
+            thumb.addEventListener('pointermove', e => { if (dragX !== null) setPos(e.clientX / phoneZoom() - dragX); });
             const endDrag = () => {
                 if (dragX === null) return; dragX = null;
                 if (pos > maxPos() * 0.88) { setPos(maxPos()); redeemed(); } else resetSwipe();
@@ -1170,12 +1172,29 @@
                 return () => swaps.forEach(([img, i]) => img.replaceWith(i));
             }
 
+            // On a laptop the whole phone should be on screen: from 1024px wide it is zoomed down
+            // to fit the window's height (the hint under it may fall below the fold)
+            function fitPhone() {
+                phone.style.zoom = '';
+                if (window.innerWidth < 1024) return;
+                const stage = $('.vb-stage');
+                const top = stage.getBoundingClientRect().top + window.scrollY;           // where the phone column starts on the page
+                const above = phone.getBoundingClientRect().top - stage.getBoundingClientRect().top;   // the Home / Wallet / Prize tabs
+                const room = window.innerHeight - Math.min(top, 160) - above - 11 * 2 - 16;            // 11px frame above and below
+                const z = Math.max(0.6, Math.min(1, room / phone.offsetHeight));
+                if (z < 1) phone.style.zoom = z.toFixed(3);
+            }
+            fitPhone();
+            window.addEventListener('resize', fitPhone);
+            if (document.fonts) document.fonts.ready.then(fitPhone);
+
             const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
             // A picture of each app screen: the prize, the home screen and the wallet
             async function previewPngs() {
                 const fontEmbedCSS = await fontCss();
                 const screen = state.screen; const out = {};
                 phone.classList.add('vb-capturing');
+                const zoom = phone.style.zoom; phone.style.zoom = '';   // pictures are taken at full size
                 try {
                     for (const name of ['prize', 'home', 'wallet']) {
                         showScreen(name);
@@ -1190,6 +1209,7 @@
                     }
                 } finally {
                     phone.classList.remove('vb-capturing');
+                    phone.style.zoom = zoom;
                     showScreen(screen);
                 }
                 return out;
