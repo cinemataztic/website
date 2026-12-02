@@ -310,14 +310,8 @@
         .vb-stamp { font-size: 12px; color: #bdbdbd; font-variant-numeric: tabular-nums; }
         .vb-again { font-size: 12px; color: #9ca3af; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-        /* While the phone is saved as a picture: no animations, and plain text where html2canvas can't draw the effect */
-        .vb-capturing .vb-screen.is-on { animation: none; }
-        .vb-capturing .vb-swipe__label { animation: none; background: none; -webkit-text-fill-color: #d1d1d1; color: #d1d1d1; }
-        .vb-capturing .vb-actions { background: #1f1f1f; }
-        .vb-capturing .vb-swipe { box-shadow: none; border: 1px solid #3dc0c8; }
-        .vb-capturing .vb-swipe__thumb { top: 3px; left: 3px; }
-        .vb-capturing .vb-expiry { padding-bottom: 10px; }
-        .vb-capturing .vb-hcard__text b, .vb-capturing .vb-wcard__text b { display: block; overflow: visible; text-overflow: clip; -webkit-line-clamp: unset; line-height: 1.35; }
+        /* While the phone is saved as a picture: no animations, so every screen is caught finished */
+        .vb-capturing .vb-screen.is-on, .vb-capturing .vb-swipe__label { animation: none; }
 
         /* Saved-in-this-browser note under the buttons */
         .vb-saved { font-size: 12px; color: #9ca3af; line-height: 1.6; margin: 0; }
@@ -499,7 +493,7 @@
                                 <label class="vb-upload">
                                     <input type="file" accept="image/*" id="vbPrizeFile">
                                     <span class="vb-upload__thumb vb-upload__thumb--prize"><img id="vbPrizeThumb" alt=""></span>
-                                    <span class="vb-upload__text"><b>Prize image</b><small>1080 × 673 px. Used everywhere in the app: on the prize, on the home screen and in the wallet.</small><em id="vbPrizeMsg"></em></span>
+                                    <span class="vb-upload__text"><b>Prize image</b><small>Must be exactly 1080 × 673 px. Used everywhere in the app: on the prize, on the home screen and in the wallet.</small><em id="vbPrizeMsg"></em></span>
                                 </label>
                             </div>
                             <button type="button" class="vb-link" id="vbResetImgs" hidden>Use the example image again</button>
@@ -872,11 +866,16 @@
                 const msg = $('#vbPrizeMsg');
                 img.onload = () => {
                     const w = img.naturalWidth, h = img.naturalHeight;
-                    const off = Math.abs(w / h - WANT[0] / WANT[1]) > 0.03;
-                    msg.className = off || w < WANT[0] ? 'warn' : 'ok';
-                    msg.textContent = off
-                        ? `Your image is ${w} × ${h}. It's cropped to fit; ${WANT[0]} × ${WANT[1]} fits exactly.`
-                        : w < WANT[0] ? `Your image is ${w} × ${h}. It may look soft; ${WANT[0]} × ${WANT[1]} is best.` : `${w} × ${h}. Fits.`;
+                    // The image must be exactly 1080 × 673; any other size is not used
+                    if (w !== WANT[0] || h !== WANT[1]) {
+                        URL.revokeObjectURL(url);
+                        msg.className = 'warn';
+                        msg.textContent = `Your image is ${w} × ${h}. It must be exactly ${WANT[0]} × ${WANT[1]} px. Please resize it and add it again.`;
+                        $('#vbPrizeFile').value = '';
+                        return;
+                    }
+                    msg.className = 'ok';
+                    msg.textContent = `${w} × ${h}. Fits.`;
                     if (state.prizeImg.startsWith('blob:')) URL.revokeObjectURL(state.prizeImg);
                     state.prizeImg = url; prizeFile = { blob, name: name || 'prize-image' };
                     if (keep) saveImage(blob, prizeFile.name);
@@ -1093,16 +1092,68 @@
                 document.head.appendChild(s);
             });
             const wait = ms => new Promise(r => setTimeout(r, ms));
+            // The phone's fonts (Roboto and the Font Awesome icons) as data, so the picture can use them:
+            // html-to-image can't read stylesheets from other domains by itself. Fetched once per visit
+            let fontCssCache = null;
+            async function fontCss() {
+                if (fontCssCache) return fontCssCache;
+                const toData = async url => {
+                    const blob = await (await fetch(url)).blob();
+                    return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+                };
+                const inline = async (css, base) => {
+                    const urls = [...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1].replace(/["']/g, '')))];
+                    for (const u of urls) css = css.split(u).join(await toData(new URL(u, base).href));
+                    return css;
+                };
+                const ROBOTO = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap';
+                const roboto = (await (await fetch(ROBOTO)).text()).split('/* ')
+                    .filter(s => /^latin(-ext)? \*\//.test(s)).map(s => s.slice(s.indexOf('@font-face')));
+                fontCssCache = await inline(roboto.join('\n'), ROBOTO);
+                return fontCssCache;
+            }
+
+            // Icon fonts don't make it into the picture, so each visible icon is drawn as a small image
+            // (with the font the page already has) while the picture is taken, then put back
+            function iconsToImages() {
+                const swaps = [];
+                $$('i[class*="fa-"]', phone).forEach(i => {
+                    const r = i.getBoundingClientRect(); if (!r.width || !r.height) return;
+                    const before = getComputedStyle(i, '::before');
+                    const glyph = (before.content || '').replace(/^["']|["']$/g, '');
+                    if (!glyph || glyph === 'none') return;
+                    const k = 3, c = document.createElement('canvas');
+                    c.width = Math.ceil(r.width * k); c.height = Math.ceil(r.height * k);
+                    const x = c.getContext('2d'); x.scale(k, k);
+                    x.font = `${before.fontStyle} ${before.fontWeight} ${before.fontSize} ${before.fontFamily}`;
+                    x.fillStyle = getComputedStyle(i).color; x.textAlign = 'center';
+                    const m = x.measureText(glyph);
+                    x.fillText(glyph, r.width / 2, r.height / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+                    const img = new Image(); img.src = c.toDataURL(); img.alt = '';
+                    img.style.cssText = `display:inline-block;width:${r.width}px;height:${r.height}px;vertical-align:${getComputedStyle(i).verticalAlign}`;
+                    img.className = i.className.replace(/\bfa-\S+|\bfa\b/g, '').trim();
+                    i.replaceWith(img); swaps.push([img, i]);
+                });
+                return () => swaps.forEach(([img, i]) => img.replaceWith(i));
+            }
+
+            const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
             // A picture of each app screen: the prize, the home screen and the wallet
             async function previewPngs() {
+                const fontEmbedCSS = await fontCss();
                 const screen = state.screen; const out = {};
                 phone.classList.add('vb-capturing');
                 try {
                     for (const name of ['prize', 'home', 'wallet']) {
                         showScreen(name);
                         await wait(80);
-                        const canvas = await html2canvas(phone, { backgroundColor: null, scale: 3, logging: false });
-                        out[name] = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                        const restore = iconsToImages();
+                        // html-to-image lets the browser draw the phone itself, so text sits exactly as on screen
+                        try {
+                            // Safari sometimes leaves images out the first time, so there it draws twice and keeps the second
+                            if (isSafari) await htmlToImage.toBlob(phone, { pixelRatio: 1, fontEmbedCSS });
+                            out[name] = await htmlToImage.toBlob(phone, { pixelRatio: 3, fontEmbedCSS });
+                        } finally { restore(); }
                     }
                 } finally {
                     phone.classList.remove('vb-capturing');
@@ -1117,7 +1168,7 @@
                 try {
                     await Promise.all([
                         loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'),
-                        loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+                        loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'),
                     ]);
                     const zip = new JSZip();
                     const ext = prizeFile && (prizeFile.name.match(/\.[a-z0-9]+$/i) || [''])[0];
