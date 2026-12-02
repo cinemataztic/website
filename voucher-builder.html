@@ -493,7 +493,7 @@
                                 <label class="vb-upload">
                                     <input type="file" accept="image/*" id="vbPrizeFile">
                                     <span class="vb-upload__thumb vb-upload__thumb--prize"><img id="vbPrizeThumb" alt=""></span>
-                                    <span class="vb-upload__text"><b>Prize image</b><small>Must be exactly 1080 × 673 px. Used everywhere in the app: on the prize, on the home screen and in the wallet.</small><em id="vbPrizeMsg"></em></span>
+                                    <span class="vb-upload__text"><b>Prize image</b><small>1080 × 673 px. Other sizes are scaled and cropped to fit. Used everywhere in the app: on the prize, on the home screen and in the wallet.</small><em id="vbPrizeMsg"></em></span>
                                 </label>
                             </div>
                             <button type="button" class="vb-link" id="vbResetImgs" hidden>Use the example image again</button>
@@ -866,16 +866,27 @@
                 const msg = $('#vbPrizeMsg');
                 img.onload = () => {
                     const w = img.naturalWidth, h = img.naturalHeight;
-                    // The image must be exactly 1080 × 673; any other size is not used
+                    // Any other size is scaled and cropped from the middle to exactly 1080 × 673, so what is
+                    // downloaded is ready to use. The customer is told, and warned if it had to be enlarged
                     if (w !== WANT[0] || h !== WANT[1]) {
-                        URL.revokeObjectURL(url);
-                        msg.className = 'warn';
-                        msg.textContent = `Your image is ${w} × ${h}. It must be exactly ${WANT[0]} × ${WANT[1]} px. Please resize it and add it again.`;
-                        $('#vbPrizeFile').value = '';
+                        const c = document.createElement('canvas'); c.width = WANT[0]; c.height = WANT[1];
+                        const s = Math.max(WANT[0] / w, WANT[1] / h);
+                        c.getContext('2d').drawImage(img, (WANT[0] - w * s) / 2, (WANT[1] - h * s) / 2, w * s, h * s);
+                        const png = /png$/i.test(blob.type);
+                        c.toBlob(scaled => {
+                            URL.revokeObjectURL(url);
+                            if (!scaled) { msg.className = 'warn'; msg.textContent = 'That image could not be scaled. Please use 1080 × 673 px.'; return; }
+                            const base = (name || 'prize-image').replace(/\.[a-z0-9]+$/i, '');
+                            setImage(scaled, `${base}.${png ? 'png' : 'jpg'}`, keep);
+                            msg.className = s > 1 ? 'warn' : 'ok';
+                            msg.textContent = `Your image was ${w} × ${h}. We scaled${Math.abs(w / h - WANT[0] / WANT[1]) > 0.01 ? ' and cropped' : ''} it to ${WANT[0]} × ${WANT[1]}.` + (s > 1 ? ' It was smaller, so it may look soft.' : '');
+                            msg.dataset.keep = '1';
+                        }, png ? 'image/png' : 'image/jpeg', 0.92);
                         return;
                     }
-                    msg.className = 'ok';
-                    msg.textContent = `${w} × ${h}. Fits.`;
+                    // Keep the message about the scaling when the scaled image comes back through here
+                    if (msg.dataset.keep) delete msg.dataset.keep;
+                    else { msg.className = 'ok'; msg.textContent = `${w} × ${h}. Fits.`; }
                     if (state.prizeImg.startsWith('blob:')) URL.revokeObjectURL(state.prizeImg);
                     state.prizeImg = url; prizeFile = { blob, name: name || 'prize-image' };
                     if (keep) saveImage(blob, prizeFile.name);
