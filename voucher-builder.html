@@ -127,10 +127,9 @@
 
         .vb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
         .vb-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid #3a3a3a; background: #1a1a1a; color: #d1d5db; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
-        .vb-chip small { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #6b7280; }
+        .vb-chip { min-width: 56px; justify-content: center; letter-spacing: .08em; }
         .vb-chip:hover { border-color: #6b7280; color: #fff; }
         .vb-chip.is-on { border-color: #3dc0c8; background: rgba(61, 192, 200, .12); color: #fff; }
-        .vb-chip.is-on small { color: #3dc0c8; }
 
         .vb-types { display: grid; grid-template-columns: 1fr; gap: 8px; }
         @media (min-width: 640px) { .vb-types { grid-template-columns: 1fr 1fr; } }
@@ -187,7 +186,12 @@
         .vb-check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #d1d5db; }
         .vb-check input { width: 18px; height: 18px; accent-color: #3dc0c8; }
 
-        .vb-done { padding: 28px 24px; border-radius: 16px; border: 1px solid #3a3a3a; display: flex; flex-direction: column; gap: 14px; }
+        .vb-done { padding: 28px 24px; border-radius: 16px; border: 1px solid #3a3a3a; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+        .vb-done__main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+        @media (min-width: 640px) { .vb-done { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: 28px; } }
+        .vb-alert { padding: 18px 20px; border-radius: 12px; border: 1px solid rgba(254, 169, 23, .45); background: rgba(254, 169, 23, .08); }
+        .vb-alert b { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fea917; }
+        .vb-alert p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #e5e7eb; }
 
         /* ---------- The phone ---------- */
         .vb-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -564,6 +568,7 @@
                         </fieldset>
 
                         <div class="vb-done">
+                          <div class="vb-done__main">
                             <h3 class="text-xl font-black uppercase !leading-none">Happy with it?</h3>
                             <p class="text-sm text-gray-400 leading-relaxed">Download your prize as a ZIP file and send it to us.</p>
                             <p class="text-sm text-gray-400 leading-relaxed">The file contains: your texts, your prize image, prize information, and screenshots of the prize.</p>
@@ -571,6 +576,12 @@
                                 <button type="button" id="vbDownload" class="btn-shine px-6 py-3 bg-white text-black font-bold uppercase tracking-wider text-xs hover:bg-brand-cyan transition"><i class="fa-solid fa-download mr-2"></i><span>Download voucher</span></button>
                             </div>
                             <p class="vb-saved"><i class="fa-solid fa-floppy-disk"></i> Your work is saved in this browser, so you can come back to it later. <span id="vbSavedNote" hidden>We picked up where you left off.</span> <button type="button" id="vbStartOver" class="vb-link">Start over</button></p>
+                          </div>
+                          <!-- Codes are not in the ZIP, so they must come with the email -->
+                          <aside class="vb-alert" role="note">
+                              <b><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Important!</b>
+                              <p>If your prize uses codes, please attach them to the email with the ZIP file.</p>
+                          </aside>
                         </div>
                     </form>
                 </div>
@@ -841,7 +852,7 @@
 
             // ---------- Form: apps and types ----------
             $('#vbApps').innerHTML = Object.entries(APPS).map(([id, a]) =>
-                `<button type="button" class="vb-chip" data-app="${id}">${a.name} <small>${a.market}</small></button>`).join('');
+                `<button type="button" class="vb-chip" data-app="${id}" title="${a.name}" aria-label="${a.name} (${a.market})">${a.market}</button>`).join('');
             $('#vbTypes').innerHTML = TYPES.map(t =>
                 `<button type="button" class="vb-type" data-type="${t.id}"><b><i class="fa-solid ${t.icon}"></i>${t.name}</b><span>${t.note}</span></button>`).join('');
 
