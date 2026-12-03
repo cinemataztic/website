@@ -371,6 +371,7 @@
                     <ul class="space-y-2">
                         <li><a href="https://app.asana.com/-/login" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Client Portal</a></li>
                         <li><a href="voucher-builder.html" class="text-sm text-gray-400 hover:text-white transition">Voucher builder</a></li>
+                        <li><a href="deliveries.html" class="text-sm text-gray-400 hover:text-white transition">Deliveries</a></li>
                     </ul>
                 </nav>
                 </div>
@@ -400,7 +401,9 @@
         let currentFilter = categories.includes(requestedCategory) ? requestedCategory : 'All';
         // Under CineGame a second row narrows the list to one kind of game (gameType in cases.js)
         const gameTypes = ['Quizshow', 'Quiz', 'Shuffle', 'Word game', 'Experience', 'Collector', 'Swipe Hero', 'Simon', 'Jumper', 'SportsBall', 'Find object', 'AR', 'Wheel of Fortune', 'Build', 'Arcade', 'Catch', 'Shooter', 'Voting', 'Miscellaneous'];
-        let currentGameType = 'All';
+        // ?category=CineGame&gametype=Quiz (e.g. from deliveries.html) opens with that kind of game chosen
+        const requestedGameType = new URLSearchParams(window.location.search).get('gametype');
+        let currentGameType = currentFilter === 'CineGame' && gameTypes.includes(requestedGameType) ? requestedGameType : 'All';
         // A brand on the front page links here with ?search=<name>
         const requestedSearch = new URLSearchParams(window.location.search).get('search') || '';
         document.getElementById('caseSearch').value = requestedSearch;
