@@ -47,7 +47,8 @@ const docsMenu = [
     {
         group: "Miscellaneous",
         pages: [
-            { title: "Commercial Q&A", file: "commercial-qa.html" }
+            { title: "Commercial Q&A", file: "commercial-qa.html" },
+            { title: "Multi-Factor Authentication (MFA)", file: "mfa.html" }
         ]
     },
     {

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Factor Authentication (MFA) — Cinemataztic Docs</title>
+    <meta name="description" content="Multi-Factor Authentication (MFA) is coming to all Cinemataztic cloud platforms: what it means for you and how to set it up with an authenticator app or YubiKey.">
+    <!-- The one address search engines should use for this page (same as in sitemap.xml) -->
+    <!-- The docs are not to be shown in Google or other search engines -->
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://www.cinemataztic.com/docs/mfa.html">
+    <!-- Favicon: the Cinemataztic mark (SVG for modern browsers, ICO as fallback, PNG for the iPhone home screen) -->
+    <link rel="icon" href="../favicon.ico" sizes="32x32">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+    <!-- Google Analytics 4 (not on a local preview, so testing doesn't count as visits) -->
+    <script>
+        if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+            const ga = Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-NSK27WGTDK' });
+            document.head.appendChild(ga);
+        }
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-NSK27WGTDK');
+    </script>
+    <!-- Menu logo turns into the round mark when scrolling -->
+    <script src="../assets/js/site-header.js?v=19" defer></script>
+    <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS, built once for the whole site (classes from all pages and scripts) -->
+    <link rel="stylesheet" href="../assets/css/site.css?v=7">
+    <!-- Docs layout: left menu and page text -->
+    <link rel="stylesheet" href="docs.css?v=49">
+</head>
+<body class="bg-brand-dark text-white font-sans antialiased selection:bg-brand-cyan selection:text-black min-h-screen flex flex-col">
+    <!-- HEADER / NAVIGATION: the same top menu as the rest of the site -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/80 backdrop-blur-md border-b border-brand-border">
+        <div class="w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="../index.html" class="flex items-center space-x-2 group">
+                <span class="text-2xl sm:text-3xl font-logo font-bold tracking-[0.05em] uppercase text-white group-hover:opacity-90 transition">
+                    CINEMATAZTIC / DOCS
+                </span>
+            </a>
+            <nav class="hidden md:flex items-center space-x-8 text-xs font-bold tracking-widest uppercase">
+                <a href="../cases.html" class="hover:text-brand-cyan transition">Cases</a>
+                <a href="../products.html" class="hover:text-brand-cyan transition">Products</a>
+                <a href="../technology.html" class="hover:text-brand-cyan transition">Technology</a>
+                <a href="../contact.html" class="btn-shine px-5 py-2.5 bg-white text-brand-dark hover:bg-brand-dark hover:text-white transition">Contact</a>
+                <a href="https://support.cinemataztic.com" class="text-lg hover:text-brand-cyan transition" aria-label="Technical support" title="Technical support"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></a>
+            </nav>
+            <button id="mobileMenuBtn" class="md:hidden text-2xl text-white focus:outline-none" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <div id="mobileDrawer" class="hidden md:hidden bg-brand-dark/95 border-b border-brand-border px-6 py-6 space-y-4">
+            <a href="../cases.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Cases</a>
+            <a href="../products.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Products</a>
+            <a href="../technology.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Technology</a>
+            <a href="../contact.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Contact</a>
+            <a href="https://support.cinemataztic.com" class="block text-lg font-bold uppercase hover:text-brand-cyan">Support <i class="fa-regular fa-circle-question ml-2" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <main class="flex-grow pt-20">
+        <div class="docs-layout">
+            <!-- LEFT MENU: filled from docs-nav.js -->
+            <aside class="docs-side px-4 sm:px-6 lg:px-8">
+                <div class="docs-side-inner lg:py-10">
+                    <details>
+                        <summary><span>Docs: <span id="docsNavLabel" class="text-gray-400">Menu</span></span><i class="fa-solid fa-chevron-down"></i></summary>
+                        <nav id="docsNav" aria-label="Docs"></nav>
+                    </details>
+                </div>
+            </aside>
+
+            <!-- PAGE TEXT -->
+            <article class="docs-content docs-home">
+                <!-- MFA: built like the docs front page - label, heading and intro on the left, what it means and how to set it up on the right -->
+                <section class="docs-home-section">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                        <aside class="lg:col-span-3 space-y-6">
+                            <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Miscellaneous</span>
+                            <h1 id="mfa" class="section-title font-black uppercase !leading-none">Multi-Factor Authenti&shy;cation (MFA)</h1>
+                            <p class="text-sm text-gray-400 leading-relaxed">We are rolling out Multi-Factor Authentication (MFA) across all our cloud platforms and markets over the coming weeks.</p>
+                        </aside>
+                        <div class="lg:col-span-9 space-y-10">
+                            <div>
+                                <h2 class="docs-sub">What does this mean for you?</h2>
+                                <p>The next time you log in, you might be prompted to set up an additional layer of security. This is a mandatory step to ensure our systems remain secure and aligned with our commitments to our partners.</p>
+                            </div>
+                            <div>
+                                <h2 class="docs-sub">How to set it up</h2>
+                                <p>You must use a method that generates One-Time Passwords (OTP). You can use your preferred 2FA app or device, such as:</p>
+                                <div class="docs-topics">
+                                <div class="docs-topic docs-topic--small" style="--topic: #3dc0c8">
+                                    <i class="fa-brands fa-google" aria-hidden="true"></i>
+                                    <strong>Google Authenticator</strong>
+                                </div>
+                                <div class="docs-topic docs-topic--small" style="--topic: #f869b9">
+                                    <i class="fa-brands fa-apple" aria-hidden="true"></i>
+                                    <strong>Apple/iPhone</strong>
+                                    <span style="font-size: .85rem; line-height: 1.5; color: #9ca3af">Built-in Password Authenticator</span>
+                                </div>
+                                <div class="docs-topic docs-topic--small" style="--topic: #fece00">
+                                    <i class="fa-solid fa-key" aria-hidden="true"></i>
+                                    <strong>YubiKey</strong>
+                                    <span style="font-size: .85rem; line-height: 1.5; color: #9ca3af">For OTP generation</span>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer class="bg-black border-t border-brand-border text-sm text-gray-500">
+        <!-- LET'S TALK: same sidebar layout as the page sections -->
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28 border-b border-brand-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                <aside class="lg:col-span-3 space-y-6">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Contact</span>
+                    <h2 class="section-title font-black uppercase !leading-none text-white">Let’s Talk</h2>
+                    <a href="../contact.html" class="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">Contact</a>
+                    <div class="space-y-1">
+                        <a href="tel:+4531667341" class="block text-lg font-bold text-white hover:text-brand-cyan transition">+45 31 66 73 41</a>
+                        <span class="block text-xs text-gray-400">(Not for support related inquiries)</span>
+                    </div>
+                </aside>
+                <!-- Resources, The App and Partners sit close together and wrap on narrow phones -->
+                <div class="lg:col-span-9 flex flex-wrap gap-10 lg:gap-16">
+                <!-- RESOURCES: links that are not in the top menu -->
+                <nav class="space-y-6" aria-label="Resources">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Resources</span>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-sm text-gray-400 hover:text-white transition">Docs</a></li>
+                        <li><a href="../careers/index.html" class="text-sm text-gray-400 hover:text-white transition">Careers</a></li>
+                        <li><a href="https://support.cinegame.com/" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">End user support</a></li>
+                        <li><a href="https://legal.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Privacy &amp; legal</a></li>
+                        <li><a href="https://www.youtube.com/@cinemataztic" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">YouTube</a></li>
+                        <!-- Apps: the CineGame app in each market (external sites) in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition">Apps <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="https://cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame</a></li>
+                                <li><a href="https://biospil.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Biospil DK</a></li>
+                                <li><a href="https://leffapeli.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">LeffaPeli FI</a></li>
+                                <li><a href="https://cinegame.se" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame SE</a></li>
+                                <li><a href="https://redyplay.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">REDyPLAY DE</a></li>
+                                <li><a href="https://ie.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame IE</a></li>
+                                <li><a href="https://cinegame.pt" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame PT</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- INTERNAL TOOLS: for the team; Playlist, Intra, Alerts and Support Dashboard ask for the shared password -->
+                <nav class="space-y-6" aria-label="Internal tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Internal tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="../markets/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist</a></li>
+                        <li><a href="../intra/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Intra</a></li>
+                        <!-- Dashboards: Alert and Support in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Dashboards <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="../alerts/" class="text-sm text-gray-400 hover:text-white transition">Alert</a></li>
+                                <li><a href="../support/" class="text-sm text-gray-400 hover:text-white transition">Support</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- CLIENT TOOLS: a page per country, each with its own password -->
+                <nav class="space-y-6" aria-label="Client tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Client tools</span>
+                    <ul class="space-y-2">
+                        <!-- Playlist: the country pages in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="../markets/dk.html" class="text-sm text-gray-400 hover:text-white transition">Denmark</a></li>
+                                <li><a href="../markets/fi.html" class="text-sm text-gray-400 hover:text-white transition">Finland</a></li>
+                                <li><a href="../markets/se.html" class="text-sm text-gray-400 hover:text-white transition">Sweden</a></li>
+                                <li><a href="../markets/de.html" class="text-sm text-gray-400 hover:text-white transition">Germany</a></li>
+                                <li><a href="../markets/ie.html" class="text-sm text-gray-400 hover:text-white transition">Ireland</a></li>
+                                <li><a href="../markets/pt.html" class="text-sm text-gray-400 hover:text-white transition">Portugal</a></li>
+                            </ul>
+                        </details></li>
+                        <li><a href="../market-assets.html" class="text-sm text-gray-400 hover:text-white transition">Market assets</a></li>
+                        <li><a href="https://support.cinemataztic.com" class="text-sm text-gray-400 hover:text-white transition">Technical support</a></li>
+                        <li><a href="../order.html" class="text-sm text-gray-400 hover:text-white transition">Order</a></li>
+                    </ul>
+                </nav>
+                <!-- ADVERTISER TOOLS: for advertisers -->
+                <nav class="space-y-6" aria-label="Advertiser tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Advertiser tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="https://app.asana.com/-/login" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Client Portal</a></li>
+                        <li><a href="../voucher-builder.html" class="text-sm text-gray-400 hover:text-white transition">Voucher builder</a></li>
+                        <li><a href="../deliveries.html" class="text-sm text-gray-400 hover:text-white transition">Deliveries</a></li>
+                    </ul>
+                </nav>
+                </div>
+            </div>
+        </div>
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-xs text-gray-500">
+            <span>© 2026 Cinemataztic ApS. All rights reserved</span>
+            <span class="md:text-center">Hellerupvej 46 - 2900 Hellerup - Denmark - VAT: 37207187</span>
+            <div class="flex items-center md:justify-end gap-5 text-lg">
+                <a href="https://www.facebook.com/CinemaTaztic" target="_blank" rel="noopener" aria-label="Cinemataztic on Facebook" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.linkedin.com/company/cinemataztic" target="_blank" rel="noopener" aria-label="Cinemataztic on LinkedIn" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="docs-nav.js?v=6"></script>
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('mobileDrawer').classList.toggle('hidden');
+        });
+    </script>
+    <!-- Docs bot: "Ask the Docs" finds answers in the Docs pages (assets/js/docs-bot.js) -->
+    <script src="../assets/js/docs-bot.js?v=3" data-docs-base="" defer></script>
+</body>
+</html>
