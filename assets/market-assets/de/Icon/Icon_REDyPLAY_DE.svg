@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 62 (91390) - https://sketch.com -->
+    <title>Icon_REDyPLAY_DE_1024x1024-RGB</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <rect id="path-1" x="0" y="0" width="1024" height="1024" rx="210"></rect>
+    </defs>
+    <g id="Icon_REDyPLAY_DE_1024x1024-RGB" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <mask id="mask-2" fill="white">
+            <use xlink:href="#path-1"></use>
+        </mask>
+        <use id="Mask" fill="#EA254A" xlink:href="#path-1"></use>
+        <path d="M647.249862,562.148961 C694.794536,538.395786 745.73703,486.647983 745.73703,404.360942 C745.73703,305.109397 673.569585,210.098 539.422933,210.098 L300,210.098 L300,210.098 C300,283.655631 359.67788,343.283771 433.292955,343.283771 L532.632515,343.283771 C573.385465,343.283771 597.15715,372.97524 597.15715,404.360942 C597.15715,435.750557 573.385465,465.442027 532.632515,465.442027 L433.292955,465.442027 C359.67788,465.442027 300,525.068861 300,598.623884 L300,814.098 L448.578575,814.098 L448.578575,589.294516 L498.671287,589.294516 L605.648435,814.098 L778,814.098 L647.249862,562.148961 Z" id="Fill-1-Copy" fill="#FFFFFF" mask="url(#mask-2)"></path>
+    </g>
+</svg>

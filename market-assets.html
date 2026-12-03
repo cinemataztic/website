@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market assets — Cinemataztic</title>
+    <meta name="description" content="Logos, app icons, store images, QR codes and foyer videos for the CineGame app in each market.">
+    <!-- A tool for clients: kept out of search engines -->
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://www.cinemataztic.com/market-assets.html">
+    <!-- Favicon: the Cinemataztic mark (SVG for modern browsers, ICO as fallback, PNG for the iPhone home screen) -->
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <!-- Google Analytics 4 (not on a local preview, so testing doesn't count as visits) -->
+    <script>
+        if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+            const ga = Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-NSK27WGTDK' });
+            document.head.appendChild(ga);
+        }
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-NSK27WGTDK');
+    </script>
+    <!-- Page transition (same as the old site): loads first, so arriving pages start covered -->
+    <script src="assets/js/page-transition.js?v=3"></script>
+    <!-- Menu logo turns into the round mark when scrolling -->
+    <script src="assets/js/site-header.js?v=19" defer></script>
+    <style>
+        /* Premium buttons: light from above, a soft drop shadow, and a light sweep on hover */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.06) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 1px 2px rgba(0, 0, 0, 0.25),
+                0 8px 20px -6px rgba(0, 0, 0, 0.45);
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 600ms ease;
+        }
+        .btn-shine:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 2px 4px rgba(0, 0, 0, 0.25),
+                0 14px 28px -8px rgba(0, 0, 0, 0.5);
+        }
+        .btn-shine:hover::after { transform: translateX(120%); }
+        .btn-shine:active { transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-shine:hover { transform: none; }
+            .btn-shine::after { display: none; }
+        }
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .animate-blink {
+            animation: cursorBlink 1s infinite;
+        }
+        /* Menu sits on the blue hero: blue bar with dark text while the hero is in view */
+        header { transition: background-color 250ms linear, color 250ms linear, border-color 250ms linear; }
+        header.on-hero { background-color: #3dc0c8 !important; border-color: rgba(26, 26, 26, 0.12) !important; color: #1a1a1a; }
+        header.on-hero .text-white { color: #1a1a1a !important; }
+        header.on-hero #mobileDrawer { color: rgba(255, 255, 255, 0.87); }
+        /* Chapter bar: the chapter in view gets a cyan underline */
+        #guideNav a.is-active { color: rgba(255, 255, 255, 0.87); border-color: #3dc0c8; }
+        /* Section headings: one size everywhere, set so the longest word ("TRANSFORMATION")
+           fits the narrow sidebar column; it scales with the screen width */
+        .section-title { font-size: clamp(1.75rem, 8.4vw, 3rem); }
+        @media (min-width: 1024px) { .section-title { font-size: 2.1vw; } }
+        /* Screens with ordinary pixels (like most external monitors): the thin, grey body text gets hard to read
+           there, so text is drawn with normal smoothing, paragraphs a little heavier and the grey a little
+           lighter. Retina screens are unchanged */
+        @media (max-resolution: 1.5dppx), (-webkit-max-device-pixel-ratio: 1.5) {
+            body.antialiased { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+            body p, body li { font-weight: 500; }
+            body .text-gray-400 { color: #d1d5db; }
+        }
+        /* Hero text beside the big heading: 16px up to about 1500px wide, then it grows with the screen (to 24px)
+           so it doesn't look tiny on big screens. The small second paragraph keeps its size relative to it */
+        .hero-copy.text-base { font-size: clamp(1.0625rem, 0.45rem + 0.7vw, 1.7rem); }
+        .hero-copy .text-sm { font-size: 0.875em; }
+    </style>
+
+    <style>
+        /* ---------- MARKET ASSETS ---------- */
+        .ma-wrap { max-width: 1400px; margin: 0 auto; }
+        .ma-intro { max-width: 720px; }
+        .ma-intro > * + * { margin-top: 16px; }
+        .ma-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 0; }
+        .ma-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid #3a3a3a; background: #1a1a1a; color: #d1d5db; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+        .ma-tab small { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #6b7280; }
+        .ma-tab:hover { border-color: #6b7280; color: #fff; }
+        .ma-tab.is-on { border-color: #3dc0c8; background: rgba(61, 192, 200, .12); color: #fff; }
+        .ma-tab.is-on small { color: #3dc0c8; }
+
+        .ma-market { margin-top: 40px; }
+        .ma-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-bottom: 24px; border-bottom: 1px solid #3a3a3a; }
+        .ma-head img { height: 28px; width: auto; }
+        .ma-head img[src*="leffapeli"] { height: 40px; }
+        .ma-head p { color: #9ca3af; font-size: 14px; margin: 0; }
+
+        .ma-group { margin-top: 40px; }
+        .ma-group h2 { display: flex; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; margin: 0 0 16px; }
+        .ma-group h2 small { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #6b7280; }
+        .ma-sub { font-size: 12px; font-weight: 700; color: #9ca3af; margin: 20px 0 10px; }
+        .ma-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+        .ma-card { display: flex; flex-direction: column; border: 1px solid #3a3a3a; background: #282828; border-radius: 14px; overflow: hidden; min-width: 0; }
+        /* Checkerboard behind the preview, so white, black and transparent files all show */
+        .ma-thumb { position: relative; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; padding: 14px;
+            background: #3a3a3a repeating-conic-gradient(#333 0% 25%, #3f3f3f 0% 50%) 50% / 20px 20px; }
+        .ma-thumb img, .ma-thumb video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .ma-thumb video { background: #000; }
+        .ma-play { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; padding-left: 3px; pointer-events: none; }
+        .ma-thumb .ma-file { font-size: 34px; color: #6b7280; }
+        .ma-thumb .ma-file span { display: block; margin-top: 8px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-align: center; }
+        .ma-info { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; flex: 1; }
+        .ma-name { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.35; overflow-wrap: anywhere; }
+        .ma-meta { font-size: 11px; color: #6b7280; font-weight: 600; letter-spacing: .04em; }
+        .ma-dl { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: #3dc0c8; color: #111; font-size: 12px; font-weight: 700; transition: filter .15s; }
+        .ma-dl:hover { filter: brightness(1.08); }
+        .ma-note { margin-top: 48px; font-size: 13px; color: #9ca3af; }
+    </style>
+    <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS, built once for the whole site (classes from all pages and scripts) -->
+    <link rel="stylesheet" href="assets/css/site.css?v=7">
+</head>
+<body class="bg-brand-dark text-white font-sans antialiased selection:bg-brand-cyan selection:text-black min-h-screen flex flex-col">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/80 backdrop-blur-md border-b border-brand-border">
+        <div class="w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center space-x-2 group">
+                <span class="text-2xl sm:text-3xl font-logo font-bold tracking-[0.05em] uppercase text-white group-hover:opacity-90 transition">
+                    CINEMATAZTIC
+                </span>
+            </a>
+
+            <nav class="hidden md:flex items-center space-x-8 text-xs font-bold tracking-widest uppercase">
+                <a href="cases.html" class="hover:text-brand-cyan transition">Cases</a>
+                <a href="products.html" class="hover:text-brand-cyan transition">Products</a>
+                <a href="technology.html" class="hover:text-brand-cyan transition">Technology</a>
+                <a href="contact.html" class="btn-shine px-5 py-2.5 bg-white text-brand-dark hover:bg-brand-dark hover:text-white transition">Contact</a>
+                <a href="https://support.cinemataztic.com" class="text-lg hover:text-brand-cyan transition" aria-label="Technical support" title="Technical support"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></a>
+            </nav>
+
+            <button id="mobileMenuBtn" class="md:hidden text-2xl text-white focus:outline-none" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobileDrawer" class="hidden md:hidden bg-brand-dark/95 border-b border-brand-border px-6 py-6 space-y-4">
+            <a href="cases.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Cases</a>
+            <a href="products.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Products</a>
+            <a href="technology.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Technology</a>
+            <a href="contact.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Contact</a>
+            <a href="https://support.cinemataztic.com" class="block text-lg font-bold uppercase hover:text-brand-cyan">Support <i class="fa-regular fa-circle-question ml-2" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <main class="flex-grow pt-20">
+
+        <!-- MARKET ASSETS: the files for the CineGame app in each market, hosted on this site -->
+        <section class="w-full px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-b border-brand-border">
+            <div class="ma-wrap">
+                <header class="ma-intro">
+                    <span class="block text-xs font-bold uppercase tracking-widest text-brand-yellow">For clients</span>
+                    <h1 class="section-title font-black uppercase !leading-none">Market assets</h1>
+                    <p class="text-sm text-gray-400 leading-relaxed">Logos, app icons, store images and QR codes for the CineGame app in each market. Pick a market and download what you need.</p>
+                </header>
+
+                <div class="ma-tabs" role="tablist" aria-label="Market" id="maTabs"></div>
+                <div id="maMarket" role="tabpanel"></div>
+                <p class="ma-note">Missing something? Write to <a href="mailto:game@cinemataztic.com" class="text-white underline hover:text-brand-cyan">game@cinemataztic.com</a>.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-black border-t border-brand-border text-sm text-gray-500">
+        <!-- LET'S TALK: same sidebar layout as the page sections -->
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28 border-b border-brand-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                <aside class="lg:col-span-3 space-y-6">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Contact</span>
+                    <h2 class="section-title font-black uppercase !leading-none text-white">Let’s Talk</h2>
+                    <a href="contact.html" class="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">Contact</a>
+                    <div class="space-y-1">
+                        <a href="tel:+4531667341" class="block text-lg font-bold text-white hover:text-brand-cyan transition">+45 31 66 73 41</a>
+                        <span class="block text-xs text-gray-400">(Not for support related inquiries)</span>
+                    </div>
+                </aside>
+                <!-- Resources, The App and Partners sit close together and wrap on narrow phones -->
+                <div class="lg:col-span-9 flex flex-wrap gap-10 lg:gap-16">
+                <!-- RESOURCES: links that are not in the top menu -->
+                <nav class="space-y-6" aria-label="Resources">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Resources</span>
+                    <ul class="space-y-2">
+                        <li><a href="docs/index.html" class="text-sm text-gray-400 hover:text-white transition">Docs</a></li>
+                        <li><a href="careers/index.html" class="text-sm text-gray-400 hover:text-white transition">Careers</a></li>
+                        <li><a href="https://support.cinegame.com/" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">End user support</a></li>
+                        <li><a href="https://legal.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Privacy &amp; legal</a></li>
+                        <li><a href="https://www.youtube.com/@cinemataztic" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">YouTube</a></li>
+                        <!-- Apps: the CineGame app in each market (external sites) in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition">Apps <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="https://cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame</a></li>
+                                <li><a href="https://biospil.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Biospil DK</a></li>
+                                <li><a href="https://leffapeli.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">LeffaPeli FI</a></li>
+                                <li><a href="https://cinegame.se" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame SE</a></li>
+                                <li><a href="https://redyplay.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">REDyPLAY DE</a></li>
+                                <li><a href="https://ie.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame IE</a></li>
+                                <li><a href="https://cinegame.pt" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame PT</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- INTERNAL TOOLS: for the team; Playlist, Intra, Alerts and Support Dashboard ask for the shared password -->
+                <nav class="space-y-6" aria-label="Internal tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Internal tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="markets/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist</a></li>
+                        <li><a href="intra/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Intra</a></li>
+                        <!-- Dashboards: Alert and Support in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Dashboards <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="alerts/" class="text-sm text-gray-400 hover:text-white transition">Alert</a></li>
+                                <li><a href="support/" class="text-sm text-gray-400 hover:text-white transition">Support</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- CLIENT TOOLS: a page per country, each with its own password -->
+                <nav class="space-y-6" aria-label="Client tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Client tools</span>
+                    <ul class="space-y-2">
+                        <!-- Playlist: the country pages in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="markets/dk.html" class="text-sm text-gray-400 hover:text-white transition">Denmark</a></li>
+                                <li><a href="markets/fi.html" class="text-sm text-gray-400 hover:text-white transition">Finland</a></li>
+                                <li><a href="markets/se.html" class="text-sm text-gray-400 hover:text-white transition">Sweden</a></li>
+                                <li><a href="markets/de.html" class="text-sm text-gray-400 hover:text-white transition">Germany</a></li>
+                                <li><a href="markets/ie.html" class="text-sm text-gray-400 hover:text-white transition">Ireland</a></li>
+                                <li><a href="markets/pt.html" class="text-sm text-gray-400 hover:text-white transition">Portugal</a></li>
+                            </ul>
+                        </details></li>
+                        <li><a href="market-assets.html" class="text-sm text-gray-400 hover:text-white transition">Market assets</a></li>
+                        <li><a href="https://support.cinemataztic.com" class="text-sm text-gray-400 hover:text-white transition">Technical support</a></li>
+                        <li><a href="order.html" class="text-sm text-gray-400 hover:text-white transition">Order</a></li>
+                    </ul>
+                </nav>
+                <!-- ADVERTISER TOOLS: for advertisers -->
+                <nav class="space-y-6" aria-label="Advertiser tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Advertiser tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="https://app.asana.com/-/login" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Client Portal</a></li>
+                        <li><a href="voucher-builder.html" class="text-sm text-gray-400 hover:text-white transition">Voucher builder</a></li>
+                    </ul>
+                </nav>
+                </div>
+            </div>
+        </div>
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-xs text-gray-500">
+            <span>© 2026 Cinemataztic ApS. All rights reserved</span>
+            <span class="md:text-center">Hellerupvej 46 - 2900 Hellerup - Denmark - VAT: 37207187</span>
+            <div class="flex items-center md:justify-end gap-5 text-lg">
+                <a href="https://www.facebook.com/CinemaTaztic" target="_blank" rel="noopener" aria-label="Cinemataztic on Facebook" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.linkedin.com/company/cinemataztic" target="_blank" rel="noopener" aria-label="Cinemataztic on LinkedIn" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- FIT TEXT TO NARROW SCREENS ---
+        // A heading with one long word (e.g. "PROGRAMMATIC") can be wider than a phone. Such text keeps
+        // its designed size where it fits and only shrinks as much as needed to stay on screen.
+        (function initFitText() {
+            const SELECTOR = 'h1, h2, h3, dd, li > span';
+            function fit() {
+                document.querySelectorAll(SELECTOR).forEach(el => {
+                    // Keep the size while hero-fade.js moves the heading (its moving lines would count as overflow)
+                    if (el.classList.contains('hx-moving')) return;
+                    el.style.fontSize = '';
+                    if (!el.clientWidth) return;
+                    for (let i = 0; i < 6 && el.scrollWidth > el.clientWidth + 1; i++) {
+                        const size = parseFloat(getComputedStyle(el).fontSize);
+                        el.style.fontSize = `${Math.floor(size * el.clientWidth / el.scrollWidth * 10) / 10}px`;
+                    }
+                });
+            }
+            let frame;
+            const refit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };
+            window.addEventListener('resize', refit);
+            if (document.fonts) document.fonts.ready.then(refit);
+            window.addEventListener('load', refit);
+            refit();
+        })();
+    </script>
+
+    <script>
+        // --- MARKET ASSETS ---
+        // The list is made from the files in assets/market-assets (thumbnails in _thumbs). The market is in the address (#dk, #fi, ...)
+        (function () {
+            const BASE = 'assets/market-assets/';
+            const MARKETS = [{"id":"dk","name":"Denmark","app":"BioSpil","logo":"biospil"},{"id":"fi","name":"Finland","app":"LeffaPeli","logo":"leffapeli"},{"id":"de","name":"Germany","app":"REDyPLAY","logo":"redyplay"},{"id":"se","name":"Sweden","app":"CineGame","logo":"cinegame"},{"id":"ie","name":"Ireland","app":"CineGame","logo":"cinegame"},{"id":"pt","name":"Portugal","app":"CineGame","logo":"cinegame"}];
+            const GROUPS = {"Logo":"Logo","Icon":"App icon","AppStore":"App Store & Google Play","":"QR code to download the app","FoyerPosterVideo":"Foyer videos"};
+            const ORDER = ["Logo","Icon","","AppStore","FoyerPosterVideo"];
+            const FILES = {"dk":[{"f":"dk/AppStore/biospil-1-X.png","g":"AppStore","s":"","n":"biospil-1-X.png","e":"png","b":1598260,"t":"_thumbs/dk/AppStore/biospil-1-X.png"},{"f":"dk/AppStore/biospil-1.png","g":"AppStore","s":"","n":"biospil-1.png","e":"png","b":1351725,"t":"_thumbs/dk/AppStore/biospil-1.png"},{"f":"dk/AppStore/biospil-2-X.png","g":"AppStore","s":"","n":"biospil-2-X.png","e":"png","b":2070271,"t":"_thumbs/dk/AppStore/biospil-2-X.png"},{"f":"dk/AppStore/biospil-2.png","g":"AppStore","s":"","n":"biospil-2.png","e":"png","b":1824950,"t":"_thumbs/dk/AppStore/biospil-2.png"},{"f":"dk/AppStore/biospil-3-X.png","g":"AppStore","s":"","n":"biospil-3-X.png","e":"png","b":1531278,"t":"_thumbs/dk/AppStore/biospil-3-X.png"},{"f":"dk/AppStore/biospil-3.png","g":"AppStore","s":"","n":"biospil-3.png","e":"png","b":1314048,"t":"_thumbs/dk/AppStore/biospil-3.png"},{"f":"dk/AppStore/biospil-4-X.png","g":"AppStore","s":"","n":"biospil-4-X.png","e":"png","b":3408830,"t":"_thumbs/dk/AppStore/biospil-4-X.png"},{"f":"dk/AppStore/biospil-4.png","g":"AppStore","s":"","n":"biospil-4.png","e":"png","b":2846206,"t":"_thumbs/dk/AppStore/biospil-4.png"},{"f":"dk/AppStore/GoogleFeatureGraphic_BioSpil_DK-4096x2304.jpg","g":"AppStore","s":"","n":"GoogleFeatureGraphic_BioSpil_DK-4096x2304.jpg","e":"jpg","b":3617426,"t":"_thumbs/dk/AppStore/GoogleFeatureGraphic_BioSpil_DK-4096x2304.jpg"},{"f":"dk/AppStore/GoogleFeatureGraphic_BioSpil_DK.jpg","g":"AppStore","s":"","n":"GoogleFeatureGraphic_BioSpil_DK.jpg","e":"jpg","b":380194,"t":"_thumbs/dk/AppStore/GoogleFeatureGraphic_BioSpil_DK.jpg"},{"f":"dk/Icon/Icon_BioSpil_1024x1024-RGB.png","g":"Icon","s":"","n":"Icon_BioSpil_1024x1024-RGB.png","e":"png","b":82007,"t":"_thumbs/dk/Icon/Icon_BioSpil_1024x1024-RGB.png"},{"f":"dk/Icon/Icon_BioSpil_DK.svg","g":"Icon","s":"","n":"Icon_BioSpil_DK.svg","e":"svg","b":6623,"t":"dk/Icon/Icon_BioSpil_DK.svg"},{"f":"dk/Logo/Emblem_BioSpil_DK.svg","g":"Logo","s":"","n":"Emblem_BioSpil_DK.svg","e":"svg","b":6574,"t":"dk/Logo/Emblem_BioSpil_DK.svg"},{"f":"dk/Logo/Logo_BioSpil_1920w-black-RGB.png","g":"Logo","s":"","n":"Logo_BioSpil_1920w-black-RGB.png","e":"png","b":37351,"t":"_thumbs/dk/Logo/Logo_BioSpil_1920w-black-RGB.png"},{"f":"dk/Logo/Logo_BioSpil_1920w-red-RGB.svg","g":"Logo","s":"","n":"Logo_BioSpil_1920w-red-RGB.svg","e":"svg","b":3892,"t":"dk/Logo/Logo_BioSpil_1920w-red-RGB.svg"},{"f":"dk/Logo/Logo_BioSpil_1920w-white-RGB.png","g":"Logo","s":"","n":"Logo_BioSpil_1920w-white-RGB.png","e":"png","b":39871,"t":"_thumbs/dk/Logo/Logo_BioSpil_1920w-white-RGB.png"},{"f":"dk/Logo/Logo_BioSpil-black.svg","g":"Logo","s":"","n":"Logo_BioSpil-black.svg","e":"svg","b":3945,"t":"dk/Logo/Logo_BioSpil-black.svg"},{"f":"dk/Logo/Logo_BioSpil-red.png","g":"Logo","s":"","n":"Logo_BioSpil-red.png","e":"png","b":50298,"t":"_thumbs/dk/Logo/Logo_BioSpil-red.png"},{"f":"dk/Logo/Logo_BioSpil-white.svg","g":"Logo","s":"","n":"Logo_BioSpil-white.svg","e":"svg","b":3945,"t":"dk/Logo/Logo_BioSpil-white.svg"},{"f":"dk/QR_To_Download_BioSpil.png","g":"","s":"","n":"QR_To_Download_BioSpil.png","e":"png","b":10938,"t":"_thumbs/dk/QR_To_Download_BioSpil.png"}],"fi":[{"f":"fi/Icon/Icon_Leffapeli_1024x1024-RGB.png","g":"Icon","s":"","n":"Icon_Leffapeli_1024x1024-RGB.png","e":"png","b":41215,"t":"_thumbs/fi/Icon/Icon_Leffapeli_1024x1024-RGB.png"},{"f":"fi/Icon/Icon_Leffapeli_FI_round.afdesign","g":"Icon","s":"","n":"Icon_Leffapeli_FI_round.afdesign","e":"afdesign","b":25417,"t":""},{"f":"fi/Icon/Icon_Leffapeli_FI.afdesign","g":"Icon","s":"","n":"Icon_Leffapeli_FI.afdesign","e":"afdesign","b":25417,"t":""},{"f":"fi/Icon/Icon_Leffapeli_FI.svg","g":"Icon","s":"","n":"Icon_Leffapeli_FI.svg","e":"svg","b":2791,"t":"fi/Icon/Icon_Leffapeli_FI.svg"},{"f":"fi/Icon/IconNoRoundedCorners_Leffapeli_FI-512.png","g":"Icon","s":"","n":"IconNoRoundedCorners_Leffapeli_FI-512.png","e":"png","b":39731,"t":"_thumbs/fi/Icon/IconNoRoundedCorners_Leffapeli_FI-512.png"},{"f":"fi/Icon/IconNoRoundedCorners_Leffapeli_FI.png","g":"Icon","s":"","n":"IconNoRoundedCorners_Leffapeli_FI.png","e":"png","b":31784,"t":"_thumbs/fi/Icon/IconNoRoundedCorners_Leffapeli_FI.png"},{"f":"fi/Icon/RoundedCorners_Leffapeli_FI.png","g":"Icon","s":"","n":"RoundedCorners_Leffapeli_FI.png","e":"png","b":41215,"t":"_thumbs/fi/Icon/RoundedCorners_Leffapeli_FI.png"},{"f":"fi/Logo/Leffapeli_TextAlone_Yellow.png","g":"Logo","s":"","n":"Leffapeli_TextAlone_Yellow.png","e":"png","b":32483,"t":"_thumbs/fi/Logo/Leffapeli_TextAlone_Yellow.png"},{"f":"fi/Logo/LeffapeliLogos.afdesign","g":"Logo","s":"","n":"LeffapeliLogos.afdesign","e":"afdesign","b":21318,"t":""},{"f":"fi/Logo/logoHorizontal.png","g":"Logo","s":"","n":"logoHorizontal.png","e":"png","b":51298,"t":"_thumbs/fi/Logo/logoHorizontal.png"},{"f":"fi/Logo/logoHorizontal.svg","g":"Logo","s":"","n":"logoHorizontal.svg","e":"svg","b":7187,"t":"fi/Logo/logoHorizontal.svg"},{"f":"fi/Logo/logoNoText.png","g":"Logo","s":"","n":"logoNoText.png","e":"png","b":28227,"t":"_thumbs/fi/Logo/logoNoText.png"},{"f":"fi/Logo/logoNoText.svg","g":"Logo","s":"","n":"logoNoText.svg","e":"svg","b":2643,"t":"fi/Logo/logoNoText.svg"},{"f":"fi/Logo/logoVertical.png","g":"Logo","s":"","n":"logoVertical.png","e":"png","b":43898,"t":"_thumbs/fi/Logo/logoVertical.png"},{"f":"fi/Logo/logoVertical.svg","g":"Logo","s":"","n":"logoVertical.svg","e":"svg","b":7148,"t":"fi/Logo/logoVertical.svg"},{"f":"fi/QR_To_Download_LeffaPeli.png","g":"","s":"","n":"QR_To_Download_LeffaPeli.png","e":"png","b":10911,"t":"_thumbs/fi/QR_To_Download_LeffaPeli.png"}],"de":[{"f":"de/AppStore/GoogleFeatureGraphic_DE.png","g":"AppStore","s":"","n":"GoogleFeatureGraphic_DE.png","e":"png","b":782130,"t":"_thumbs/de/AppStore/GoogleFeatureGraphic_DE.png"},{"f":"de/AppStore/redyplay-1-X.png","g":"AppStore","s":"","n":"redyplay-1-X.png","e":"png","b":1999790,"t":"_thumbs/de/AppStore/redyplay-1-X.png"},{"f":"de/AppStore/redyplay-1.png","g":"AppStore","s":"","n":"redyplay-1.png","e":"png","b":1691117,"t":"_thumbs/de/AppStore/redyplay-1.png"},{"f":"de/AppStore/redyplay-2-X.png","g":"AppStore","s":"","n":"redyplay-2-X.png","e":"png","b":2108246,"t":"_thumbs/de/AppStore/redyplay-2-X.png"},{"f":"de/AppStore/redyplay-2.png","g":"AppStore","s":"","n":"redyplay-2.png","e":"png","b":1817465,"t":"_thumbs/de/AppStore/redyplay-2.png"},{"f":"de/AppStore/redyplay-3-X.png","g":"AppStore","s":"","n":"redyplay-3-X.png","e":"png","b":2346516,"t":"_thumbs/de/AppStore/redyplay-3-X.png"},{"f":"de/AppStore/redyplay-3.png","g":"AppStore","s":"","n":"redyplay-3.png","e":"png","b":2015386,"t":"_thumbs/de/AppStore/redyplay-3.png"},{"f":"de/AppStore/redyplay-4-X.png","g":"AppStore","s":"","n":"redyplay-4-X.png","e":"png","b":3419513,"t":"_thumbs/de/AppStore/redyplay-4-X.png"},{"f":"de/AppStore/redyplay-4.png","g":"AppStore","s":"","n":"redyplay-4.png","e":"png","b":2847541,"t":"_thumbs/de/AppStore/redyplay-4.png"},{"f":"de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-erhalte.mp4","g":"FoyerPosterVideo","s":"FreePopcorn","n":"Vertical-Poster---REDyPLAY-10sec-erhalte.mp4","e":"mp4","b":8296021,"t":"_thumbs/de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-erhalte.mp4.png"},{"f":"de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-gewinne.mp4","g":"FoyerPosterVideo","s":"FreePopcorn","n":"Vertical-Poster---REDyPLAY-10sec-gewinne.mp4","e":"mp4","b":8294220,"t":"_thumbs/de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-gewinne.mp4.png"},{"f":"de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-looping-erhalte.mp4","g":"FoyerPosterVideo","s":"FreePopcorn","n":"Vertical-Poster---REDyPLAY-10sec-looping-erhalte.mp4","e":"mp4","b":8484353,"t":"_thumbs/de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-looping-erhalte.mp4.png"},{"f":"de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-looping-for-Red-Standee.mov","g":"FoyerPosterVideo","s":"FreePopcorn","n":"Vertical-Poster---REDyPLAY-10sec-looping-for-Red-Standee.mov","e":"mov","b":6115294,"t":"_thumbs/de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-looping-for-Red-Standee.mov.png"},{"f":"de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-looping-gewinne.mp4","g":"FoyerPosterVideo","s":"FreePopcorn","n":"Vertical-Poster---REDyPLAY-10sec-looping-gewinne.mp4","e":"mp4","b":8477784,"t":"_thumbs/de/FoyerPosterVideo/FreePopcorn/Vertical-Poster---REDyPLAY-10sec-looping-gewinne.mp4.png"},{"f":"de/FoyerPosterVideo/pickUp/WhatsOnToday-Horizontal10secPoster.mp4","g":"FoyerPosterVideo","s":"pickUp","n":"WhatsOnToday-Horizontal10secPoster.mp4","e":"mp4","b":2323800,"t":"_thumbs/de/FoyerPosterVideo/pickUp/WhatsOnToday-Horizontal10secPoster.mp4.png"},{"f":"de/FoyerPosterVideo/pickUp/WhatsOnToday-Vertical10secPoster.mp4","g":"FoyerPosterVideo","s":"pickUp","n":"WhatsOnToday-Vertical10secPoster.mp4","e":"mp4","b":3421679,"t":"_thumbs/de/FoyerPosterVideo/pickUp/WhatsOnToday-Vertical10secPoster.mp4.png"},{"f":"de/Icon/Icon_REDyPLAY_DE_1024x1024-RGB.png","g":"Icon","s":"","n":"Icon_REDyPLAY_DE_1024x1024-RGB.png","e":"png","b":47302,"t":"_thumbs/de/Icon/Icon_REDyPLAY_DE_1024x1024-RGB.png"},{"f":"de/Icon/Icon_REDyPLAY_DE.svg","g":"Icon","s":"","n":"Icon_REDyPLAY_DE.svg","e":"svg","b":1413,"t":"de/Icon/Icon_REDyPLAY_DE.svg"},{"f":"de/Logo/Emblem_REDyPLAY_DE.svg","g":"Logo","s":"","n":"Emblem_REDyPLAY_DE.svg","e":"svg","b":1476,"t":"de/Logo/Emblem_REDyPLAY_DE.svg"},{"f":"de/Logo/Logo_REDyPLAY_1920w-black-RGB.png","g":"Logo","s":"","n":"Logo_REDyPLAY_1920w-black-RGB.png","e":"png","b":41803,"t":"_thumbs/de/Logo/Logo_REDyPLAY_1920w-black-RGB.png"},{"f":"de/Logo/Logo_REDyPLAY_1920w-black-RGB.svg","g":"Logo","s":"","n":"Logo_REDyPLAY_1920w-black-RGB.svg","e":"svg","b":5026,"t":"de/Logo/Logo_REDyPLAY_1920w-black-RGB.svg"},{"f":"de/Logo/Logo_REDyPLAY_1920w-red-RGB.png","g":"Logo","s":"","n":"Logo_REDyPLAY_1920w-red-RGB.png","e":"png","b":56891,"t":"_thumbs/de/Logo/Logo_REDyPLAY_1920w-red-RGB.png"},{"f":"de/Logo/Logo_REDyPLAY_1920w-red-RGB.svg","g":"Logo","s":"","n":"Logo_REDyPLAY_1920w-red-RGB.svg","e":"svg","b":5034,"t":"de/Logo/Logo_REDyPLAY_1920w-red-RGB.svg"},{"f":"de/Logo/Logo_REDyPLAY_1920w-white-RGB.png","g":"Logo","s":"","n":"Logo_REDyPLAY_1920w-white-RGB.png","e":"png","b":45174,"t":"_thumbs/de/Logo/Logo_REDyPLAY_1920w-white-RGB.png"},{"f":"de/Logo/Logo_REDyPLAY_1920w-white-RGB.svg","g":"Logo","s":"","n":"Logo_REDyPLAY_1920w-white-RGB.svg","e":"svg","b":5016,"t":"de/Logo/Logo_REDyPLAY_1920w-white-RGB.svg"},{"f":"de/QR_To_Download_REDyPLAY.png","g":"","s":"","n":"QR_To_Download_REDyPLAY.png","e":"png","b":10860,"t":"_thumbs/de/QR_To_Download_REDyPLAY.png"}],"se":[{"f":"se/AppStore/cinegameSE-1-X.png","g":"AppStore","s":"","n":"cinegameSE-1-X.png","e":"png","b":1762302,"t":"_thumbs/se/AppStore/cinegameSE-1-X.png"},{"f":"se/AppStore/cinegameSE-1.png","g":"AppStore","s":"","n":"cinegameSE-1.png","e":"png","b":1491586,"t":"_thumbs/se/AppStore/cinegameSE-1.png"},{"f":"se/AppStore/cinegameSE-2-X.png","g":"AppStore","s":"","n":"cinegameSE-2-X.png","e":"png","b":2153702,"t":"_thumbs/se/AppStore/cinegameSE-2-X.png"},{"f":"se/AppStore/cinegameSE-2.png","g":"AppStore","s":"","n":"cinegameSE-2.png","e":"png","b":1924562,"t":"_thumbs/se/AppStore/cinegameSE-2.png"},{"f":"se/AppStore/cinegameSE-3-X.png","g":"AppStore","s":"","n":"cinegameSE-3-X.png","e":"png","b":1746937,"t":"_thumbs/se/AppStore/cinegameSE-3-X.png"},{"f":"se/AppStore/cinegameSE-3.png","g":"AppStore","s":"","n":"cinegameSE-3.png","e":"png","b":1601213,"t":"_thumbs/se/AppStore/cinegameSE-3.png"},{"f":"se/AppStore/cinegameSE-4-X.png","g":"AppStore","s":"","n":"cinegameSE-4-X.png","e":"png","b":3392520,"t":"_thumbs/se/AppStore/cinegameSE-4-X.png"},{"f":"se/AppStore/cinegameSE-4.png","g":"AppStore","s":"","n":"cinegameSE-4.png","e":"png","b":2853613,"t":"_thumbs/se/AppStore/cinegameSE-4.png"},{"f":"se/AppStore/GoogleFeatureGraphic_CineGame_SE_1024x500.jpg","g":"AppStore","s":"","n":"GoogleFeatureGraphic_CineGame_SE_1024x500.jpg","e":"jpg","b":150817,"t":"_thumbs/se/AppStore/GoogleFeatureGraphic_CineGame_SE_1024x500.jpg"},{"f":"se/AppStore/GoogleFeatureGraphic_CineGame_SE_4096x2304.jpg","g":"AppStore","s":"","n":"GoogleFeatureGraphic_CineGame_SE_4096x2304.jpg","e":"jpg","b":3655367,"t":"_thumbs/se/AppStore/GoogleFeatureGraphic_CineGame_SE_4096x2304.jpg"},{"f":"se/Icon/Icon_SE.afdesign","g":"Icon","s":"","n":"Icon_SE.afdesign","e":"afdesign","b":28499,"t":""},{"f":"se/Icon/Icon_SE.png","g":"Icon","s":"","n":"Icon_SE.png","e":"png","b":43869,"t":"_thumbs/se/Icon/Icon_SE.png"},{"f":"se/Icon/IconSquare_SE.png","g":"Icon","s":"","n":"IconSquare_SE.png","e":"png","b":33235,"t":"_thumbs/se/Icon/IconSquare_SE.png"},{"f":"se/Logo/Logo_CineGame_1920w-black-RGB.png","g":"Logo","s":"","n":"Logo_CineGame_1920w-black-RGB.png","e":"png","b":30418,"t":"_thumbs/se/Logo/Logo_CineGame_1920w-black-RGB.png"},{"f":"se/Logo/Logo_CineGame_1920w-white-RGB.png","g":"Logo","s":"","n":"Logo_CineGame_1920w-white-RGB.png","e":"png","b":31955,"t":"_thumbs/se/Logo/Logo_CineGame_1920w-white-RGB.png"},{"f":"se/Logo/Logo_CineGame-black.svg","g":"Logo","s":"","n":"Logo_CineGame-black.svg","e":"svg","b":3535,"t":"se/Logo/Logo_CineGame-black.svg"},{"f":"se/Logo/Logo_CineGame-white.svg","g":"Logo","s":"","n":"Logo_CineGame-white.svg","e":"svg","b":3535,"t":"se/Logo/Logo_CineGame-white.svg"},{"f":"se/QR_To_Download_CineGame_SE.png","g":"","s":"","n":"QR_To_Download_CineGame_SE.png","e":"png","b":14054,"t":"_thumbs/se/QR_To_Download_CineGame_SE.png"}],"ie":[{"f":"ie/AppStore/cinegame-IE-1-X.png","g":"AppStore","s":"","n":"cinegame-IE-1-X.png","e":"png","b":1323006,"t":"_thumbs/ie/AppStore/cinegame-IE-1-X.png"},{"f":"ie/AppStore/cinegame-IE-1.png","g":"AppStore","s":"","n":"cinegame-IE-1.png","e":"png","b":1103521,"t":"_thumbs/ie/AppStore/cinegame-IE-1.png"},{"f":"ie/AppStore/cinegame-IE-2-X.png","g":"AppStore","s":"","n":"cinegame-IE-2-X.png","e":"png","b":2224173,"t":"_thumbs/ie/AppStore/cinegame-IE-2-X.png"},{"f":"ie/AppStore/cinegame-IE-2.png","g":"AppStore","s":"","n":"cinegame-IE-2.png","e":"png","b":1935348,"t":"_thumbs/ie/AppStore/cinegame-IE-2.png"},{"f":"ie/AppStore/cinegame-IE-3-X.png","g":"AppStore","s":"","n":"cinegame-IE-3-X.png","e":"png","b":1774680,"t":"_thumbs/ie/AppStore/cinegame-IE-3-X.png"},{"f":"ie/AppStore/cinegame-IE-3.png","g":"AppStore","s":"","n":"cinegame-IE-3.png","e":"png","b":1630713,"t":"_thumbs/ie/AppStore/cinegame-IE-3.png"},{"f":"ie/AppStore/cinegame-IE-4-X.png","g":"AppStore","s":"","n":"cinegame-IE-4-X.png","e":"png","b":3267216,"t":"_thumbs/ie/AppStore/cinegame-IE-4-X.png"},{"f":"ie/AppStore/cinegame-IE-4.png","g":"AppStore","s":"","n":"cinegame-IE-4.png","e":"png","b":2665664,"t":"_thumbs/ie/AppStore/cinegame-IE-4.png"},{"f":"ie/AppStore/GoogleFeature-IE.png","g":"AppStore","s":"","n":"GoogleFeature-IE.png","e":"png","b":427849,"t":"_thumbs/ie/AppStore/GoogleFeature-IE.png"},{"f":"ie/Icon/Icon_CineGame_1024x1024-RGB.png","g":"Icon","s":"","n":"Icon_CineGame_1024x1024-RGB.png","e":"png","b":305789,"t":"_thumbs/ie/Icon/Icon_CineGame_1024x1024-RGB.png"},{"f":"ie/Logo/Logo_CineGame_1920w-black-RGB.png","g":"Logo","s":"","n":"Logo_CineGame_1920w-black-RGB.png","e":"png","b":30418,"t":"_thumbs/ie/Logo/Logo_CineGame_1920w-black-RGB.png"},{"f":"ie/Logo/Logo_CineGame_1920w-white-RGB.png","g":"Logo","s":"","n":"Logo_CineGame_1920w-white-RGB.png","e":"png","b":31955,"t":"_thumbs/ie/Logo/Logo_CineGame_1920w-white-RGB.png"},{"f":"ie/Logo/Logo_CineGame-black.svg","g":"Logo","s":"","n":"Logo_CineGame-black.svg","e":"svg","b":3535,"t":"ie/Logo/Logo_CineGame-black.svg"},{"f":"ie/Logo/Logo_CineGame-white.svg","g":"Logo","s":"","n":"Logo_CineGame-white.svg","e":"svg","b":3535,"t":"ie/Logo/Logo_CineGame-white.svg"},{"f":"ie/QR_To_Download_CineGame_IE.png","g":"","s":"","n":"QR_To_Download_CineGame_IE.png","e":"png","b":10826,"t":"_thumbs/ie/QR_To_Download_CineGame_IE.png"}],"pt":[{"f":"pt/AppStore/cinegamePT-1-X.png","g":"AppStore","s":"","n":"cinegamePT-1-X.png","e":"png","b":1780441,"t":"_thumbs/pt/AppStore/cinegamePT-1-X.png"},{"f":"pt/AppStore/cinegamePT-1.png","g":"AppStore","s":"","n":"cinegamePT-1.png","e":"png","b":1491355,"t":"_thumbs/pt/AppStore/cinegamePT-1.png"},{"f":"pt/AppStore/cinegamePT-2-X.png","g":"AppStore","s":"","n":"cinegamePT-2-X.png","e":"png","b":2225409,"t":"_thumbs/pt/AppStore/cinegamePT-2-X.png"},{"f":"pt/AppStore/cinegamePT-2.png","g":"AppStore","s":"","n":"cinegamePT-2.png","e":"png","b":1996571,"t":"_thumbs/pt/AppStore/cinegamePT-2.png"},{"f":"pt/AppStore/cinegamePT-3-X.png","g":"AppStore","s":"","n":"cinegamePT-3-X.png","e":"png","b":1607310,"t":"_thumbs/pt/AppStore/cinegamePT-3-X.png"},{"f":"pt/AppStore/cinegamePT-3.png","g":"AppStore","s":"","n":"cinegamePT-3.png","e":"png","b":1408224,"t":"_thumbs/pt/AppStore/cinegamePT-3.png"},{"f":"pt/AppStore/cinegamePT-4-X.png","g":"AppStore","s":"","n":"cinegamePT-4-X.png","e":"png","b":3488078,"t":"_thumbs/pt/AppStore/cinegamePT-4-X.png"},{"f":"pt/AppStore/cinegamePT-4.png","g":"AppStore","s":"","n":"cinegamePT-4.png","e":"png","b":2869714,"t":"_thumbs/pt/AppStore/cinegamePT-4.png"},{"f":"pt/AppStore/GoogleFeatureGraphic_CineGame_PT.jpg","g":"AppStore","s":"","n":"GoogleFeatureGraphic_CineGame_PT.jpg","e":"jpg","b":3398555,"t":"_thumbs/pt/AppStore/GoogleFeatureGraphic_CineGame_PT.jpg"},{"f":"pt/Icon/Icon_CineGame_1024x1024-RGB.png","g":"Icon","s":"","n":"Icon_CineGame_1024x1024-RGB.png","e":"png","b":305789,"t":"_thumbs/pt/Icon/Icon_CineGame_1024x1024-RGB.png"},{"f":"pt/Logo/Logo_CineGame_1920w-black-RGB.png","g":"Logo","s":"","n":"Logo_CineGame_1920w-black-RGB.png","e":"png","b":30418,"t":"_thumbs/pt/Logo/Logo_CineGame_1920w-black-RGB.png"},{"f":"pt/Logo/Logo_CineGame_1920w-white-RGB.png","g":"Logo","s":"","n":"Logo_CineGame_1920w-white-RGB.png","e":"png","b":31955,"t":"_thumbs/pt/Logo/Logo_CineGame_1920w-white-RGB.png"},{"f":"pt/Logo/Logo_CineGame-black.svg","g":"Logo","s":"","n":"Logo_CineGame-black.svg","e":"svg","b":3535,"t":"pt/Logo/Logo_CineGame-black.svg"},{"f":"pt/Logo/Logo_CineGame-white.svg","g":"Logo","s":"","n":"Logo_CineGame-white.svg","e":"svg","b":3535,"t":"pt/Logo/Logo_CineGame-white.svg"},{"f":"pt/QR_To_Download_CineGame_PT.png","g":"","s":"","n":"QR_To_Download_CineGame_PT.png","e":"png","b":13932,"t":"_thumbs/pt/QR_To_Download_CineGame_PT.png"}]};
+            const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+            const url = p => BASE + p.split('/').map(encodeURIComponent).join('/');
+            const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+            const tabs = document.getElementById('maTabs');
+            const panel = document.getElementById('maMarket');
+
+            tabs.innerHTML = MARKETS.map(m => `<button type="button" class="ma-tab" role="tab" data-m="${m.id}">${m.name} <small>${m.id.toUpperCase()}</small></button>`).join('');
+
+            function card(f) {
+                let thumb;
+                if (f.t) thumb = `<img src="${url(f.t)}" alt="" loading="lazy">` + (/^(mp4|mov)$/.test(f.e) ? '<i class="fa-solid fa-play ma-play" aria-hidden="true"></i>' : '');
+                else if (f.e === 'mp4') thumb = `<video src="${url(f.f)}#t=0.5" preload="metadata" muted playsinline></video>`;
+                else thumb = `<span class="ma-file"><i class="fa-regular ${f.e === 'mov' ? 'fa-file-video' : 'fa-file'}" aria-hidden="true"></i><span>${esc(f.e.toUpperCase())}</span></span>`;
+                const note = f.e === 'afdesign' ? ' · Affinity Designer file' : '';
+                return `<div class="ma-card"><div class="ma-thumb">${thumb}</div><div class="ma-info">
+                    <span class="ma-name">${esc(f.n.replace(/-/g, ' '))}</span>
+                    <span class="ma-meta">${esc(f.e.toUpperCase())} · ${size(f.b)}${note}</span>
+                    <a class="ma-dl" href="${url(f.f)}" download="${esc(f.n)}"><i class="fa-solid fa-download" aria-hidden="true"></i> Download</a>
+                </div></div>`;
+            }
+
+            function show(id) {
+                const m = MARKETS.find(x => x.id === id) || MARKETS[0];
+                tabs.querySelectorAll('.ma-tab').forEach(b => { const on = b.dataset.m === m.id; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); });
+                const files = FILES[m.id] || [];
+                const groups = ORDER.filter(g => files.some(f => f.g === g)).map(g => {
+                    const inGroup = files.filter(f => f.g === g);
+                    const subs = [...new Set(inGroup.map(f => f.s))];
+                    const grids = subs.map(s => (s ? `<p class="ma-sub">${esc(s.replace(/([a-z])([A-Z])/g, '$1 $2'))}</p>` : '') +
+                        `<div class="ma-grid">${inGroup.filter(f => f.s === s).map(card).join('')}</div>`).join('');
+                    return `<section class="ma-group"><h2>${esc(GROUPS[g] || g)} <small>${inGroup.length} ${inGroup.length === 1 ? 'file' : 'files'}</small></h2>${grids}</section>`;
+                }).join('');
+                panel.innerHTML = `<div class="ma-market"><div class="ma-head"><img src="assets/apps/${m.logo}.svg" alt="${esc(m.app)}"><p>The ${esc(m.app)} app in ${esc(m.name)} · ${files.length} files</p></div>${groups}</div>`;
+            }
+
+            tabs.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) history.replaceState(null, '', '#' + b.dataset.m), show(b.dataset.m); });
+            window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+            show(location.hash.slice(1));
+        })();
+    </script>
+</body>
+</html>

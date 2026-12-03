@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 62 (91390) - https://sketch.com -->
+    <title>Icon_REDyPLAY_DE_1024x1024-RGB_Android</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <rect id="path-1" x="0" y="0" width="1024" height="1024"></rect>
+    </defs>
+    <g id="Icon_REDyPLAY_DE_1024x1024-RGB_Android" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <mask id="mask-2" fill="white">
+            <use xlink:href="#path-1"></use>
+        </mask>
+        <use id="Mask" fill="#EA254A" xlink:href="#path-1"></use>
+        <path d="M633.987462,556.01689 C675.707126,535.173872 720.408321,489.766031 720.408321,417.560515 C720.408321,330.468928 657.082583,247.098 539.371116,247.098 L329.281457,247.098 L329.281457,247.098 C329.281457,311.643604 381.647808,363.966309 446.243818,363.966309 L533.412637,363.966309 C569.172677,363.966309 590.031936,390.020081 590.031936,417.560515 C590.031936,445.104383 569.172677,471.158156 533.412637,471.158156 L446.243818,471.158156 C381.647808,471.158156 329.281457,523.479716 329.281457,588.023031 L329.281457,777.098 L459.656696,777.098 L459.656696,579.836664 L503.612222,579.836664 L597.482899,777.098 L748.718543,777.098 L633.987462,556.01689 Z" id="Fill-1-Copy" fill="#FFFFFF" mask="url(#mask-2)"></path>
+    </g>
+</svg>
