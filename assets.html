@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assets — Cinemataztic</title>
-    <meta name="description" content="Cinemataztic logos, icon and brand colours to download.">
+    <meta name="description" content="Cinemataztic logos, icon, brand colours and fonts.">
     <!-- A tool for clients: kept out of search engines -->
     <meta name="robots" content="noindex">
     <link rel="canonical" href="https://www.cinemataztic.com/assets.html">
@@ -143,6 +143,24 @@
         .ba-color__info { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
         .ba-color__name { font-size: 13px; font-weight: 600; color: #fff; }
         .ba-color__code { font-size: 12px; color: #9ca3af; font-variant-numeric: tabular-nums; }
+        /* Fonts: a sample in the font, then where and how it is used */
+        .ba-fonts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+        @media (min-width: 1024px) { .ba-fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .ba-font { border: 1px solid #3a3a3a; background: #282828; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+        .ba-font__sample { padding: 28px 22px; background: #1a1a1a; border-bottom: 1px solid #3a3a3a; color: #fff; }
+        .ba-font__big { display: block; font-size: clamp(32px, 5vw, 48px); line-height: 1; }
+        .ba-font__abc { display: block; margin-top: 14px; font-size: 15px; color: #9ca3af; overflow-wrap: anywhere; }
+        .ba-font__info { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+        .ba-font__info h3 { font-size: 16px; font-weight: 700; color: #fff; margin: 0; }
+        .ba-font__info h3 small { font-size: 12px; font-weight: 600; color: #6b7280; margin-left: 6px; }
+        .ba-font__info h4 { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fea917; margin: 0 0 6px; }
+        .ba-font__info ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+        .ba-font__info li { position: relative; padding-left: 16px; font-size: 13px; line-height: 1.5; color: #d1d5db; }
+        .ba-font__info li::before { content: ''; position: absolute; left: 2px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: #3dc0c8; }
+        .ba-font__info code { font-size: 12px; color: #9ca3af; }
+        .ba-font__info p { font-size: 13px; line-height: 1.5; color: #9ca3af; margin: 0; }
+        .ba-font__link { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: #3dc0c8; color: #111; font-size: 12px; font-weight: 700; transition: filter .15s; }
+        .ba-font__link:hover { filter: brightness(1.08); }
         .ba-color__copy { margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #3dc0c8; }
     </style>
     <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
@@ -195,7 +213,7 @@
                 <header class="ma-intro">
                     <span class="block text-xs font-bold uppercase tracking-widest text-brand-yellow">Resources</span>
                     <h1 class="section-title font-black uppercase !leading-none">Assets</h1>
-                    <p class="text-sm text-gray-400 leading-relaxed">Cinemataztic logos, icon and brand colours. Download what you need.</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">Cinemataztic logos, icon, brand colours and fonts. Download what you need.</p>
                 </header>
 
                 <div id="baFiles"></div>
@@ -223,6 +241,50 @@
                             <span class="ba-color__chip"></span>
                             <span class="ba-color__info"><span class="ba-color__name">Mint</span><span class="ba-color__code">HEX #6CEEC4</span><span class="ba-color__code">RGB 108, 238, 196</span><span class="ba-color__copy"><i class="fa-regular fa-copy" aria-hidden="true"></i> <span class="js-copy-label">Copy</span></span></span>
                         </button>
+                    </div>
+                </section>
+
+                <section class="ma-group" aria-labelledby="baFonts">
+                    <h2 id="baFonts">Fonts <small>2 fonts</small></h2>
+                    <div class="ba-fonts">
+                        <div class="ba-font">
+                            <div class="ba-font__sample">
+                                <span class="ba-font__big font-black uppercase" style="letter-spacing: -0.0525em">Big screen</span>
+                                <span class="ba-font__abc">Aa Bb Cc 0123456789 — the quick brown fox jumps over the lazy dog</span>
+                            </div>
+                            <div class="ba-font__info">
+                                <h3>General Sans <small>Indian Type Foundry · free font</small></h3>
+                                <div><h4>Where</h4><ul>
+                                    <li>All text on the site: headings, body text, labels, buttons, menus and the footer</li>
+                                </ul></div>
+                                <div><h4>How</h4><ul>
+                                    <li><strong>Headings:</strong> Bold, UPPERCASE, tight letter spacing <code>(-0.0525em)</code> and line height 1</li>
+                                    <li><strong>Small labels</strong> above headings: Bold, UPPERCASE, 10–12 px, wide letter spacing <code>(0.1em)</code>, in yellow</li>
+                                    <li><strong>Body text:</strong> Regular, 14–16 px, light grey on dark backgrounds</li>
+                                    <li><strong>Buttons:</strong> Bold, UPPERCASE, 12 px, letter spacing <code>(0.08em)</code></li>
+                                </ul></div>
+                                <p>Loaded from Fontshare in the weights 200–700.</p>
+                                <a class="ba-font__link" href="https://www.fontshare.com/fonts/general-sans" target="_blank" rel="noopener">Get General Sans <i class="fa-solid fa-arrow-right fa-rotate-by" style="--fa-rotate-angle: -45deg" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                        <div class="ba-font">
+                            <div class="ba-font__sample">
+                                <span class="ba-font__big font-logo font-bold uppercase" style="letter-spacing: 0.05em">Cinemataztic</span>
+                                <span class="ba-font__abc font-logo font-bold">Aa Bb Cc 0123456789</span>
+                            </div>
+                            <div class="ba-font__info">
+                                <h3>Klavika Bold <small>Process Type Foundry · licensed font</small></h3>
+                                <div><h4>Where</h4><ul>
+                                    <li>The CINEMATAZTIC wordmark in the site header and in the logo files</li>
+                                </ul></div>
+                                <div><h4>How</h4><ul>
+                                    <li>Bold only, UPPERCASE, letter spacing <code>(0.05em)</code></li>
+                                    <li>Used for the name only, never for running text</li>
+                                </ul></div>
+                                <p>Klavika is a paid font, so it can't be downloaded here. For the logo, use the logo files above. To set text in Klavika you need your own licence.</p>
+                                <a class="ba-font__link" href="https://processtypefoundry.com/fonts/klavika/" target="_blank" rel="noopener">About Klavika <i class="fa-solid fa-arrow-right fa-rotate-by" style="--fa-rotate-angle: -45deg" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
