@@ -765,29 +765,68 @@
                 { id: 'qr30', icon: 'fa-stopwatch', name: 'QR code, 30 sec.', code: 'qr', timed: true, note: 'Asks "use it now?". The QR code shows for 30 seconds, then the voucher is gone.' },
             ];
 
-            // Example image until the customer adds their own (no real brand on it)
-            function exampleImage(w, h, big) {
-                const s = big ? 1 : 0.62;
-                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-                    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3dc0c8"/><stop offset="1" stop-color="#6ceec4"/></linearGradient></defs>
-                    <rect width="${w}" height="${h}" fill="url(#g)"/>
-                    <g fill="#ffffff" opacity=".18"><circle cx="${w * .1}" cy="${h * .15}" r="${h * .32}"/><circle cx="${w * .92}" cy="${h * .9}" r="${h * .42}"/></g>
-                    <g transform="translate(${w / 2} ${h / 2}) scale(${s})">
-                        <path d="M-330-170h660v105a65 65 0 0 0 0 130v105h-660v-105a65 65 0 0 0 0-130z" fill="#fff"/>
-                        <line x1="-250" y1="-110" x2="-250" y2="110" stroke="#1a1a1a" stroke-width="4" stroke-dasharray="14 12" opacity=".25"/>
-                        <text x="40" y="-20" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="88" fill="#1a1a1a">YOUR</text>
-                        <text x="40" y="70" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="88" fill="#1a1a1a">PRIZE</text>
-                    </g></svg>`;
-                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-            }
-            const EXAMPLE_PRIZE = exampleImage(1024, 660, true);
+            // Example image and texts for each voucher type, until the customer adds their own (no real brand on them).
+            const EXAMPLE_IMG = { raffle: 'admit-two', code: 'tshirt', swipe: 'popcorn', swipecode: 'gift', qr: 'ferris-wheel', qr30: 'coffee' };
+            const exampleSrc = type => `assets/voucher-builder/${EXAMPLE_IMG[type] || 'coffee'}.jpg`;
+            const S = (title, desc, info) => ({ title, desc, info });
+            const SAMPLES = {
+                dk: {
+                    raffle: S('Vind 2 biografbilletter', 'Du er med i lodtrækningen om 2 biografbilletter. Vinderne får besked på e-mail efter lodtrækningen.', 'Lodtrækningen finder sted, når kampagnen slutter. Held og lykke!'),
+                    code: S('25 % rabat på tøj', 'Brug koden i butikken eller i vores webshop, og få 25 % rabat på én valgfri vare.', 'Gælder én vare pr. person. Kan ikke kombineres med andre tilbud.'),
+                    swipe: S('Gratis popcorn', 'Vis denne voucher ved disken, og swipe for at få en gratis mellem popcorn.', 'Gælder én popcorn pr. person. Voucheren forsvinder, når du har swipet.'),
+                    swipecode: S('20 % rabat online', 'Swipe for at indløse, og brug koden i vores webshop for at få 20 % rabat på din ordre.', 'Én kode pr. kunde. Kan ikke kombineres med andre tilbud.'),
+                    qr: S('Gratis tur i pariserhjulet', 'Vis QR-koden ved indgangen, og få en gratis tur i pariserhjulet.', 'Gælder for én person. Kan ikke byttes til kontanter.'),
+                    qr30: S('Gratis kaffe', 'Tryk på brug, når du står ved kassen. Vis QR-koden, og få en gratis kaffe efter eget valg.', 'QR-koden vises i 30 sekunder, når du har trykket. Gælder én kaffe pr. person.'),
+                },
+                fi: {
+                    raffle: S('Voita 2 elokuvalippua', 'Olet mukana 2 elokuvalipun arvonnassa. Voittajille ilmoitetaan sähköpostilla arvonnan jälkeen.', 'Arvonta suoritetaan kampanjan päätyttyä. Onnea!'),
+                    code: S('25 % alennus vaatteista', 'Käytä koodia myymälässä tai verkkokaupassamme ja saat 25 % alennuksen yhdestä tuotteesta.', 'Voimassa yksi tuote henkilöä kohden. Ei voi yhdistää muihin etuihin.'),
+                    swipe: S('Ilmaiset popcornit', 'Näytä tämä kuponki tiskillä ja pyyhkäise, niin saat ilmaiset keskikokoiset popcornit.', 'Voimassa yhdet popcornit henkilöä kohden. Kuponki katoaa pyyhkäisyn jälkeen.'),
+                    swipecode: S('20 % alennus verkossa', 'Pyyhkäise lunastaaksesi ja käytä koodia verkkokaupassamme, niin saat 20 % alennuksen tilauksestasi.', 'Yksi koodi asiakasta kohden. Ei voi yhdistää muihin etuihin.'),
+                    qr: S('Ilmainen kierros maailmanpyörässä', 'Näytä QR-koodi sisäänkäynnillä ja saat ilmaisen kierroksen maailmanpyörässä.', 'Voimassa yhdelle henkilölle. Ei vaihdettavissa rahaksi.'),
+                    qr30: S('Ilmainen kahvi', 'Paina käytä, kun olet kassalla. Näytä QR-koodi ja saat valitsemasi kahvin ilmaiseksi.', 'QR-koodi näkyy 30 sekuntia painalluksen jälkeen. Voimassa yksi kahvi henkilöä kohden.'),
+                },
+                de: {
+                    raffle: S('Gewinne 2 Kinotickets', 'Du nimmst an der Verlosung von 2 Kinotickets teil. Die Gewinner werden nach der Verlosung per E-Mail benachrichtigt.', 'Die Verlosung findet nach Ende der Aktion statt. Viel Glück!'),
+                    code: S('25 % Rabatt auf Kleidung', 'Löse den Code im Geschäft oder in unserem Onlineshop ein und erhalte 25 % Rabatt auf einen Artikel deiner Wahl.', 'Gültig für einen Artikel pro Person. Nicht mit anderen Angeboten kombinierbar.'),
+                    swipe: S('Gratis Popcorn', 'Zeige diesen Gutschein an der Theke und wische, um ein mittleres Popcorn gratis zu erhalten.', 'Gültig für ein Popcorn pro Person. Der Gutschein verschwindet nach dem Wischen.'),
+                    swipecode: S('20 % Rabatt online', 'Wische zum Einlösen und nutze den Code in unserem Onlineshop, um 20 % Rabatt auf deine Bestellung zu erhalten.', 'Ein Code pro Kunde. Nicht mit anderen Angeboten kombinierbar.'),
+                    qr: S('Gratis Riesenradfahrt', 'Zeige den QR-Code am Eingang und erhalte eine kostenlose Fahrt mit dem Riesenrad.', 'Gültig für eine Person. Keine Barauszahlung.'),
+                    qr30: S('Gratis Kaffee', 'Tippe auf Einlösen, wenn du an der Kasse bist. Zeige den QR-Code und erhalte einen Kaffee deiner Wahl gratis.', 'Der QR-Code wird nach dem Tippen 30 Sekunden lang angezeigt. Gültig für einen Kaffee pro Person.'),
+                },
+                se: {
+                    raffle: S('Vinn 2 biobiljetter', 'Du är med i utlottningen av 2 biobiljetter. Vinnarna meddelas via e-post efter dragningen.', 'Dragningen sker när kampanjen är slut. Lycka till!'),
+                    code: S('25 % rabatt på kläder', 'Använd koden i butiken eller i vår webbshop och få 25 % rabatt på valfri vara.', 'Gäller en vara per person. Kan inte kombineras med andra erbjudanden.'),
+                    swipe: S('Gratis popcorn', 'Visa den här kupongen vid disken och swipea för att få en mellanstor popcorn gratis.', 'Gäller en popcorn per person. Kupongen försvinner när du har swipeat.'),
+                    swipecode: S('20 % rabatt online', 'Swipea för att lösa in och använd koden i vår webbshop för att få 20 % rabatt på din beställning.', 'En kod per kund. Kan inte kombineras med andra erbjudanden.'),
+                    qr: S('Gratis åktur i pariserhjulet', 'Visa QR-koden vid entrén och få en gratis åktur i pariserhjulet.', 'Gäller för en person. Kan inte bytas mot kontanter.'),
+                    qr30: S('Gratis kaffe', 'Tryck på använd när du står vid kassan. Visa QR-koden och få en valfri kaffe gratis.', 'QR-koden visas i 30 sekunder efter att du har tryckt. Gäller en kaffe per person.'),
+                },
+                ie: {
+                    raffle: S('Win 2 cinema tickets', "You're in the draw for 2 cinema tickets. The winners are contacted by email after the draw.", 'The draw takes place when the campaign ends. Good luck!'),
+                    code: S('25% off clothing', 'Use the code in the store or in our webshop and get 25% off one item of your choice.', 'Valid for one item per person. Cannot be combined with other offers.'),
+                    swipe: S('Free popcorn', 'Show this voucher at the counter and swipe to get a free medium popcorn.', 'Valid for one popcorn per person. The voucher disappears once you swipe.'),
+                    swipecode: S('20% off online', 'Swipe to redeem, then use the code in our webshop to get 20% off your order.', 'One code per customer. Cannot be combined with other offers.'),
+                    qr: S('Free ride on the Ferris wheel', 'Show the QR code at the entrance and get a free ride on the Ferris wheel.', 'Valid for one person. Cannot be exchanged for cash.'),
+                    qr30: S('Free coffee', "Tap use when you're at the till. Show the QR code and get a free coffee of your choice.", 'The QR code shows for 30 seconds once you tap. Valid for one coffee per person.'),
+                },
+                pt: {
+                    raffle: S('Ganhe 2 bilhetes de cinema', 'Está a participar no sorteio de 2 bilhetes de cinema. Os vencedores são contactados por e-mail após o sorteio.', 'O sorteio realiza-se no fim da campanha. Boa sorte!'),
+                    code: S('25% de desconto em roupa', 'Use o código na loja ou na nossa loja online e receba 25% de desconto num artigo à sua escolha.', 'Válido para um artigo por pessoa. Não acumulável com outras ofertas.'),
+                    swipe: S('Pipocas grátis', 'Mostre este voucher no balcão e deslize para receber umas pipocas médias grátis.', 'Válido para umas pipocas por pessoa. O voucher desaparece depois de deslizar.'),
+                    swipecode: S('20% de desconto online', 'Deslize para resgatar e use o código na nossa loja online para receber 20% de desconto na sua encomenda.', 'Um código por cliente. Não acumulável com outras ofertas.'),
+                    qr: S('Volta grátis na roda-gigante', 'Mostre o código QR à entrada e ganhe uma volta grátis na roda-gigante.', 'Válido para uma pessoa. Não convertível em dinheiro.'),
+                    qr30: S('Café grátis', 'Toque em usar quando estiver na caixa. Mostre o código QR e receba um café à sua escolha grátis.', 'O código QR aparece durante 30 segundos depois de tocar. Válido para um café por pessoa.'),
+                },
+            };
+            const sampleFor = (app = state.app, type = state.type) => (SAMPLES[app] && SAMPLES[app][type]) || APPS[app].sample;
 
             const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
             const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
             const state = {
                 app: 'dk', recipient: 'winner', type: 'code',
-                prizeImg: EXAMPLE_PRIZE,
+                prizeImg: '',   // empty: the example image for the voucher type
                 title: '', desc: '', info: '', edited: { title: false, desc: false, info: false },
                 expMode: 'date', date: iso(plus(60)), days: 30,
                 codeKind: 'static', codeFormat: 'text', code: 'COFFEE24',
@@ -810,13 +849,17 @@
                 const b = e.target.closest('[data-app]'); if (!b) return;
                 state.app = b.dataset.app;
                 // Example texts follow the language until the customer writes their own
-                const s = APPS[state.app].sample;
+                const s = sampleFor();
                 ['title', 'desc', 'info'].forEach(k => { if (!state.edited[k]) state[k] = s[k]; });
                 fillFields(); render();
             });
             $('#vbTypes').addEventListener('click', e => {
                 const b = e.target.closest('[data-type]'); if (!b) return;
                 state.type = b.dataset.type;
+                // Example texts follow the voucher type too, until the customer writes their own
+                const s = sampleFor();
+                ['title', 'desc', 'info'].forEach(k => { if (!state.edited[k]) state[k] = s[k]; });
+                fillFields();
                 closeSheet(); showScreen('prize'); render();
             });
 
@@ -912,7 +955,7 @@
                     // Keep the message about the scaling when the scaled image comes back through here
                     if (msg.dataset.keep) delete msg.dataset.keep;
                     else { msg.className = 'ok'; msg.textContent = `${w} × ${h}. Fits.`; }
-                    if (state.prizeImg.startsWith('blob:')) URL.revokeObjectURL(state.prizeImg);
+                    if (state.prizeImg && state.prizeImg.startsWith('blob:')) URL.revokeObjectURL(state.prizeImg);
                     state.prizeImg = url; prizeFile = { blob, name: name || 'prize-image' };
                     if (keep) saveImage(blob, prizeFile.name);
                     render();
@@ -942,8 +985,8 @@
                 if (file) setImage(file, file.name, true);
             });
             $('#vbResetImgs').addEventListener('click', () => {
-                if (state.prizeImg.startsWith('blob:')) URL.revokeObjectURL(state.prizeImg);
-                state.prizeImg = EXAMPLE_PRIZE; prizeFile = null; forgetImage();
+                if (state.prizeImg && state.prizeImg.startsWith('blob:')) URL.revokeObjectURL(state.prizeImg);
+                state.prizeImg = ''; prizeFile = null; forgetImage();
                 $('#vbPrizeFile').value = '';
                 $('#vbPrizeMsg').textContent = '';
                 render();
@@ -1077,7 +1120,7 @@
                 $$('[data-t]', phone).forEach(el => { el.textContent = t[el.dataset.t]; });
                 const logo = $('.js-logo', phone); logo.src = `assets/apps/${app.img}.svg`; logo.alt = app.name;
 
-                const title = state.title.trim() || app.sample.title;
+                const title = state.title.trim() || sampleFor().title;
                 $$('.js-title', phone).forEach(el => { el.textContent = title; });
                 $('.js-desc', phone).textContent = state.desc;
                 $('.js-desc', phone).hidden = !state.desc.trim();
@@ -1090,9 +1133,10 @@
                 $$('.js-expiry-line', phone).forEach(el => { el.textContent = `${t.expires} ${ds}`; });
 
                 // Shown as backgrounds (cover), so the downloaded pictures are cropped the same way as on screen
-                $$('.js-prize-bg', phone).forEach(el => { el.style.backgroundImage = `url("${state.prizeImg}")`; });
-                $('#vbPrizeThumb').src = state.prizeImg;
-                $('#vbResetImgs').hidden = state.prizeImg === EXAMPLE_PRIZE;
+                const img = state.prizeImg || exampleSrc(state.type);
+                $$('.js-prize-bg', phone).forEach(el => { el.style.backgroundImage = `url("${img}")`; });
+                $('#vbPrizeThumb').src = img;
+                $('#vbResetImgs').hidden = !state.prizeImg;
 
                 // Buttons at the bottom of the prize
                 $('.js-link-btn', phone).hidden = !state.linkOn;
@@ -1126,7 +1170,7 @@
                     `App: ${app.name} (${app.market})`,
                     `Prize recipient: ${state.recipient === 'all' ? 'All participants' : 'The winner of the game'}`,
                     `Voucher type: ${type.name}`,
-                    `Headline: ${state.title.trim() || app.sample.title}`,
+                    `Headline: ${state.title.trim() || sampleFor().title}`,
                     `Description: ${state.desc.trim()}`,
                     state.info.trim() ? `Information: ${state.info.trim()}` : null,
                     state.expMode === 'days' ? `Expiry: ${state.days} days after it's won` : `Expiry: ${isNaN(d) ? '' : iso(d)}`,
@@ -1246,7 +1290,7 @@
                     const pngs = await previewPngs();
                     Object.entries(pngs).forEach(([name, png]) => { if (png) zip.file(`preview-${name}.png`, png); });
                     const blob = await zip.generateAsync({ type: 'blob' });
-                    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `voucher-${slug(state.title.trim() || APPS[state.app].sample.title)}.zip` });
+                    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `voucher-${slug(state.title.trim() || sampleFor().title)}.zip` });
                     document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
                     label.textContent = 'Downloaded';
@@ -1276,9 +1320,12 @@
             const draft = loadDraft();
             if (draft && APPS[draft.app] && TYPES.some(x => x.id === draft.type)) {
                 SAVED.forEach(k => { if (k in draft) state[k] = draft[k]; });
+                // Texts the customer hasn't written themselves are the current examples, in case they changed
+                const s = sampleFor();
+                ['title', 'desc', 'info'].forEach(k => { if (!state.edited || !state.edited[k]) state[k] = s[k]; });
                 $('#vbSavedNote').hidden = false;
             } else {
-                Object.assign(state, { title: APPS[state.app].sample.title, desc: APPS[state.app].sample.desc, info: APPS[state.app].sample.info });
+                Object.assign(state, sampleFor());
             }
             syncForm();
             showScreen('prize');
