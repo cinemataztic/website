@@ -1436,12 +1436,21 @@
     // Sends only the cinemas that changed since the last sync, so two people editing different cinemas don't overwrite each other.
     // Reads the sheet when the page opens and when you come back to the tab (unless you have unsaved edits or are typing).
     const SheetSync = (() => {
-      let synced = new Map();      // id -> JSON of the record as the sheet has it
-      let timer = null, busy = false, again = false;
+      // synced: id -> JSON of each item as the sheet has it. null until the sheet has been read once:
+      // until then nothing is sent, so an old copy in this browser can never bring back things deleted elsewhere.
+      let synced = null;
+      let baseline = null;           // this browser's copy when the page opened, to tell what you changed before the sheet answered
+      let timer = null, busy = false, again = false, retry = null;
 
-      const remember = (records) => { synced = new Map(records.map((r) => [String(r.id), JSON.stringify(r)])); };
-      const pending = () => syncItems().some((r) => synced.get(String(r.id)) !== JSON.stringify(r)) ||
-        [...synced.keys()].some((id) => !syncItems().some((r) => String(r.id) === id));
+      const toMap = (items) => new Map(items.map((r) => [String(r.id), JSON.stringify(r)]));
+      const changedSince = (ref) => {
+        const items = syncItems();
+        return {
+          upsert: items.filter((r) => ref.get(String(r.id)) !== JSON.stringify(r)),
+          remove: [...ref.keys()].filter((id) => !items.some((r) => String(r.id) === id))
+        };
+      };
+      const pending = () => { const d = changedSince(synced || baseline || new Map()); return d.upsert.length + d.remove.length > 0; };
 
       async function call(body) {
         const res = await fetch(SHEET_URL, body
@@ -1454,11 +1463,10 @@
 
       async function push() {
         timer = null;
+        if (!synced) { setSaveIndicator('saving', 'Connecting to sheet…'); return; }   // pull() sends it once the sheet is read
         if (busy) { again = true; return; }
         busy = true;
-        const items = syncItems();
-        const upsert = items.filter((r) => synced.get(String(r.id)) !== JSON.stringify(r));
-        const remove = [...synced.keys()].filter((id) => !items.some((r) => String(r.id) === id));
+        const { upsert, remove } = changedSince(synced);
         try {
           if (upsert.length || remove.length) {
             setSaveIndicator('saving', 'Saving…');
@@ -1485,36 +1493,61 @@
       }
 
       async function pull({ quiet } = {}) {
+        if (!baseline) baseline = toMap(syncItems());
         if (!quiet) setSaveIndicator('saving', 'Loading from sheet…');
         try {
           const records = await call();
-          if (records.length) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(records.filter((r) => r.kind !== 'chain')));
-            localStorage.setItem(CHAIN_STORAGE_KEY, JSON.stringify(records.filter((r) => r.kind === 'chain').map(({ kind, ...c }) => ({ ...c, id: String(c.id).replace(/^chain:/, '') }))));
-            loadStateFromStorage();
-            loadChainsFromStorage();
-            remember(syncItems());
-            renderChainFilters();
-            updateDashboardStats();
-            renderCinemaList();
-          } else {
+          clearTimeout(retry);
+          // What you changed here since the sheet was last read (or since the page opened)
+          const mine = changedSince(synced || baseline);
+          if (!records.length && !synced) {
             // Empty sheet: fill it with what this browser has
-            remember([]);
+            synced = new Map();
             await push();
+            return;
           }
-          setSaveIndicator('saved', 'Saved to Google Sheet');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records.filter((r) => r.kind !== 'chain')));
+          localStorage.setItem(CHAIN_STORAGE_KEY, JSON.stringify(records.filter((r) => r.kind === 'chain').map(({ kind, ...c }) => ({ ...c, id: String(c.id).replace(/^chain:/, '') }))));
+          loadStateFromStorage();
+          loadChainsFromStorage();
+          synced = toMap(syncItems());
+          // Put your own changes back on top of the sheet's data, then send them
+          mine.upsert.forEach((item) => {
+            if (item.kind === 'chain') {
+              const c = { id: String(item.id).replace(/^chain:/, ''), label: item.label, subtitle: item.subtitle, color: item.color };
+              customChains = customChains.filter((x) => x.id !== c.id).concat(c);
+            } else {
+              const i = cinemaRecords.findIndex((x) => String(x.id) === String(item.id));
+              if (i >= 0) cinemaRecords[i] = item; else cinemaRecords.push(item);
+            }
+          });
+          mine.remove.forEach((id) => {
+            cinemaRecords = cinemaRecords.filter((x) => String(x.id) !== id);
+            customChains = customChains.filter((x) => 'chain:' + x.id !== id);
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cinemaRecords));
+          localStorage.setItem(CHAIN_STORAGE_KEY, JSON.stringify(customChains));
+          baseline = null;
+          renderChainFilters();
+          updateDashboardStats();
+          renderCinemaList();
+          if (mine.upsert.length || mine.remove.length) await push();
+          else setSaveIndicator('saved', 'Saved to Google Sheet');
         } catch (err) {
           console.error('Google Sheet load failed:', err);
-          setSaveIndicator('error', 'Sheet offline – saved in this browser');
+          setSaveIndicator('error', synced ? 'Sheet offline – saved in this browser' : 'Sheet offline – retrying');
+          clearTimeout(retry);
+          retry = setTimeout(() => pull({ quiet: true }), 15000);
         }
       }
 
       if (SHEET_URL) {
+        // Coming back to the tab: read the sheet again, so you see what others changed
         document.addEventListener('visibilitychange', () => {
           const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#onboarding input, #onboarding textarea');
-          if (document.visibilityState === 'visible' && !busy && !timer && !typing && !pending()) pull({ quiet: true });
+          if (document.visibilityState === 'visible' && synced && !busy && !timer && !typing && !pending()) pull({ quiet: true });
         });
-        window.addEventListener('beforeunload', (e) => { if (pending()) { push(); e.preventDefault(); e.returnValue = ''; } });
+        window.addEventListener('beforeunload', (e) => { if (synced && pending()) { push(); e.preventDefault(); e.returnValue = ''; } });
       }
       return { schedule, pull };
     })();
