@@ -631,82 +631,6 @@
       </div>
     </section>
 
-    <!-- Search, Filters & View Controls -->
-    <section class="bg-brand-card rounded-2xl p-4 sm:p-5 border border-brand-border shadow-2xs space-y-4">
-      <div class="flex flex-col lg:flex-row gap-3">
-        <!-- Search Input -->
-        <div class="relative flex-1">
-          <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
-          </svg>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Search by cinema name, address, city, region, or IP..."
-            class="w-full pl-10 pr-9 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition placeholder:text-gray-500"
-          />
-          <button
-            id="clearSearchBtn"
-            type="button"
-            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-200 p-1 rounded-full cursor-pointer"
-            aria-label="Clear search"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Chain Dropdown, Status Dropdown & Expand/Collapse -->
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-          <select
-            id="chainDropdownFilter"
-            class="w-full sm:w-56 px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan font-medium text-gray-200 cursor-pointer"
-          >
-            <option value="ALL">All Chains &amp; Groups</option>
-          </select>
-
-          <select
-            id="statusFilter"
-            class="w-full sm:w-52 px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan font-medium text-gray-200 cursor-pointer"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="READY">Fully Ready (4/4)</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="NOT_STARTED">Not Started</option>
-            <option value="CUSTOM">Custom Added</option>
-          </select>
-
-          <button
-            id="expandAllBtn"
-            type="button"
-            class="px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 border border-brand-border transition whitespace-nowrap cursor-pointer"
-          >
-            Expand All
-          </button>
-
-          <button
-            id="collapseAllBtn"
-            type="button"
-            class="px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 border border-brand-border transition whitespace-nowrap cursor-pointer"
-          >
-            Collapse All
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Chain Pill Filters & Filtered Count -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-brand-hair">
-        <div id="chainFilterContainer" class="flex flex-wrap gap-1.5">
-          <!-- Generated dynamically by JS -->
-        </div>
-
-        <div class="text-xs text-gray-400">
-          Showing <span id="filteredCinemaCount" class="font-bold text-white">38</span> cinemas (<span id="filteredScreenCount" class="font-bold text-white">0</span> auditoriums)
-        </div>
-      </div>
-    </section>
-
     <!-- Cinema List Grouped by Chain -->
     <section id="cinemaGroupsContainer" class="space-y-3 pb-10">
       <!-- Generated dynamically by JS -->
@@ -1728,6 +1652,7 @@
     function renderChainFilters() {
       const pillContainer = document.getElementById('chainFilterContainer');
       const dropdown = document.getElementById('chainDropdownFilter');
+      if (!pillContainer || !dropdown) return;   // the search and filter bar was removed
       const chains = getAllChainDefinitions();
 
       const countsByChain = new Map();
@@ -1827,8 +1752,6 @@
       const filtered = getFilteredCinemas();
 
       const totalFilteredScreens = filtered.reduce((sum, c) => sum + c.screens.length, 0);
-      document.getElementById('filteredCinemaCount').textContent = filtered.length;
-      document.getElementById('filteredScreenCount').textContent = totalFilteredScreens;
 
       const unfiltered = !searchQuery.trim() && selectedStatusFilter === 'ALL';
       const showEmptyChain = (ch) => ch.editable && unfiltered && (selectedChainFilter === 'ALL' || selectedChainFilter === ch.id) && !cinemaRecords.some((c) => c.chain === ch.id);
@@ -2992,9 +2915,6 @@
       selectedChainFilter = 'ALL';
       selectedStatusFilter = 'ALL';
       searchQuery = '';
-      document.getElementById('statusFilter').value = 'ALL';
-      document.getElementById('searchInput').value = '';
-      document.getElementById('clearSearchBtn').classList.add('hidden');
 
       expandedCinemaIds.add(cinemaId);
       const target = cinemaRecords.find((c) => c.id === cinemaId);
@@ -3021,49 +2941,6 @@
       updateDashboardStats();
       renderCinemaList();
       if (SHEET_URL) SheetSync.pull();
-
-      // Search input
-      const searchInput = document.getElementById('searchInput');
-      const clearSearchBtn = document.getElementById('clearSearchBtn');
-
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
-        renderCinemaList();
-      });
-
-      clearSearchBtn.addEventListener('click', () => {
-        searchQuery = '';
-        searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        renderCinemaList();
-      });
-
-      // Chain dropdown filter
-      document.getElementById('chainDropdownFilter').addEventListener('change', (e) => {
-        selectedChainFilter = e.target.value;
-        renderChainFilters();
-        renderCinemaList();
-      });
-
-      // Status dropdown filter
-      document.getElementById('statusFilter').addEventListener('change', (e) => {
-        selectedStatusFilter = e.target.value;
-        renderCinemaList();
-      });
-
-      // Expand / Collapse All
-      document.getElementById('expandAllBtn').addEventListener('click', () => {
-        getAllChainDefinitions().forEach((ch) => openChainIds.add(ch.id));
-        getFilteredCinemas().forEach((c) => expandedCinemaIds.add(c.id));
-        renderCinemaList();
-      });
-
-      document.getElementById('collapseAllBtn').addEventListener('click', () => {
-        expandedCinemaIds.clear();
-        openChainIds.clear();
-        renderCinemaList();
-      });
 
       // Export CSV
       document.getElementById('exportCsvBtn').addEventListener('click', exportAsCsv);
@@ -3299,7 +3176,6 @@
         }
         if (selectedStatusFilter === 'READY' || selectedStatusFilter === 'IN_PROGRESS') {
           selectedStatusFilter = 'ALL';
-          document.getElementById('statusFilter').value = 'ALL';
         }
 
         saveStateToStorage();
