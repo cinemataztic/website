@@ -1,10 +1,40 @@
 # robots.txt for www.cinemataztic.com
 # All pages may be crawled. The folders and files below are working files that are in the repository
 # (and so on GitHub Pages) but are not part of the site.
+# The music library (page and audio previews) and the deliveries page are for clients only: search engines
+# read their noindex tag, the audio files are not crawled at all, and AI crawlers may fetch none of it.
 User-agent: *
 Allow: /
 Disallow: /design/
 Disallow: /tools/
 Disallow: /index-v1.html
+Disallow: /assets/music/
+
+# AI crawlers (training, AI search and AI assistants). A crawler named here follows only this group,
+# so it repeats the rules above.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: Diffbot
+Allow: /
+Disallow: /design/
+Disallow: /tools/
+Disallow: /index-v1.html
+Disallow: /assets/music/
+Disallow: /music-library.html
+Disallow: /deliveries.html
 
 Sitemap: https://www.cinemataztic.com/sitemap.xml
