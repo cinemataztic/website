@@ -1466,7 +1466,15 @@
           const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#onboarding input, #onboarding textarea');
           if (document.visibilityState === 'visible' && synced && !busy && !timer && !typing && !pending()) pull({ quiet: true });
         });
-        window.addEventListener('beforeunload', (e) => { if (synced && pending()) { push(); e.preventDefault(); e.returnValue = ''; } });
+        // Leaving the page before your changes reach the sheet (still saving, waiting to save, a failed save, or the sheet not read yet):
+        // the browser asks "Leave site?". Browsers show their own text there; a page can't change it.
+        window.addEventListener('beforeunload', (e) => {
+          const unsaved = busy || !!timer || ((synced || baseline) && pending());
+          if (!unsaved) return;
+          if (synced && !busy) push();
+          e.preventDefault();
+          e.returnValue = '';
+        });
       }
       return { schedule, pull };
     })();
