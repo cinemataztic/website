@@ -1,0 +1,3119 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding — Cinemataztic</title>
+    <meta name="description" content="Cinema network rollout: IP allocation per auditorium and readiness checklist.">
+    <!-- A tool for clients: kept out of search engines and AI -->
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+    <link rel="canonical" href="https://www.cinemataztic.com/onboarding.html">
+    <!-- Favicon: the Cinemataztic mark (SVG for modern browsers, ICO as fallback, PNG for the iPhone home screen) -->
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <!-- Google Analytics 4 (not on a local preview, so testing doesn't count as visits) -->
+    <script>
+        if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+            const ga = Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-NSK27WGTDK' });
+            document.head.appendChild(ga);
+        }
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-NSK27WGTDK');
+    </script>
+    <!-- Page transition (same as the old site): loads first, so arriving pages start covered -->
+    <script src="assets/js/page-transition.js?v=3"></script>
+    <!-- Menu logo turns into the round mark when scrolling -->
+    <script src="assets/js/site-header.js?v=19" defer></script>
+    <style>
+        /* Premium buttons: light from above, a soft drop shadow, and a light sweep on hover */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.06) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 1px 2px rgba(0, 0, 0, 0.25),
+                0 8px 20px -6px rgba(0, 0, 0, 0.45);
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 600ms ease;
+        }
+        .btn-shine:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 2px 4px rgba(0, 0, 0, 0.25),
+                0 14px 28px -8px rgba(0, 0, 0, 0.5);
+        }
+        .btn-shine:hover::after { transform: translateX(120%); }
+        .btn-shine:active { transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-shine:hover { transform: none; }
+            .btn-shine::after { display: none; }
+        }
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .animate-blink {
+            animation: cursorBlink 1s infinite;
+        }
+        /* Menu sits on the blue hero: blue bar with dark text while the hero is in view */
+        header { transition: background-color 250ms linear, color 250ms linear, border-color 250ms linear; }
+        header.on-hero { background-color: #3dc0c8 !important; border-color: rgba(26, 26, 26, 0.12) !important; color: #1a1a1a; }
+        header.on-hero .text-white { color: #1a1a1a !important; }
+        header.on-hero #mobileDrawer { color: rgba(255, 255, 255, 0.87); }
+        /* Chapter bar: the chapter in view gets a cyan underline */
+        #guideNav a.is-active { color: rgba(255, 255, 255, 0.87); border-color: #3dc0c8; }
+        /* Section headings: one size everywhere, set so the longest word ("TRANSFORMATION")
+           fits the narrow sidebar column; it scales with the screen width */
+        .section-title { font-size: clamp(1.75rem, 8.4vw, 3rem); }
+        @media (min-width: 1024px) { .section-title { font-size: 2.1vw; } }
+        /* Screens with ordinary pixels (like most external monitors): the thin, grey body text gets hard to read
+           there, so text is drawn with normal smoothing, paragraphs a little heavier and the grey a little
+           lighter. Retina screens are unchanged */
+        @media (max-resolution: 1.5dppx), (-webkit-max-device-pixel-ratio: 1.5) {
+            body.antialiased { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+            body p, body li { font-weight: 500; }
+            body .text-gray-400 { color: #d1d5db; }
+        }
+        /* Hero text beside the big heading: 16px up to about 1500px wide, then it grows with the screen (to 24px)
+           so it doesn't look tiny on big screens. The small second paragraph keeps its size relative to it */
+        .hero-copy.text-base { font-size: clamp(1.0625rem, 0.45rem + 0.7vw, 1.7rem); }
+        .hero-copy .text-sm { font-size: 0.875em; }
+    </style>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: { preflight: false },
+            theme: { extend: {
+                colors: { brand: { dark: '#1a1a1a', card: '#282828', card2: '#222222', border: '#3a3a3a', line: '#4a4a4a', hair: '#303030',
+                                   cyan: '#3dc0c8', yellow: '#fece00', orange: '#fea917', pink: '#f869b9', mint: '#6ceec4' } },
+                fontFamily: { sans: ['"General Sans"', 'system-ui', 'sans-serif'] }
+            } }
+        };
+    </script>
+    <style>
+        /* ---------- ONBOARDING (cinema rollout tool) ---------- */
+        .font-mono-ip { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        #onboarding input, #onboarding select, #onboarding textarea { color-scheme: dark; }
+        #onboarding input::placeholder { color: #6b7280; }
+        #onboarding select option { background: #282828; color: #fff; }
+        .tech-checkbox { appearance: none; -webkit-appearance: none; width: 1.15rem; height: 1.15rem; border-radius: .375rem; border: 1.5px solid #4a4a4a; background: #1a1a1a; display: inline-grid; place-content: center; cursor: pointer; transition: all .15s ease-in-out; flex-shrink: 0; }
+        .tech-checkbox:hover { border-color: #3dc0c8; }
+        .tech-checkbox:checked { background: #6ceec4; border-color: #6ceec4; }
+        .tech-checkbox:checked::before { content: ""; width: .65rem; height: .65rem; background: #1a1a1a; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+        /* Dialogs and toasts above the site header */
+        #onboarding .fixed.z-50 { z-index: 60; }
+    </style>
+    <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS, built once for the whole site (classes from all pages and scripts) -->
+    <link rel="stylesheet" href="assets/css/site.css?v=7">
+</head>
+<body class="bg-brand-dark text-white font-sans antialiased selection:bg-brand-cyan selection:text-black min-h-screen flex flex-col">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/80 backdrop-blur-md border-b border-brand-border">
+        <div class="w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center space-x-2 group">
+                <span class="text-2xl sm:text-3xl font-logo font-bold tracking-[0.05em] uppercase text-white group-hover:opacity-90 transition">
+                    CINEMATAZTIC
+                </span>
+            </a>
+
+            <nav class="hidden md:flex items-center space-x-8 text-xs font-bold tracking-widest uppercase">
+                <a href="cases.html" class="hover:text-brand-cyan transition">Cases</a>
+                <a href="products.html" class="hover:text-brand-cyan transition">Products</a>
+                <a href="technology.html" class="hover:text-brand-cyan transition">Technology</a>
+                <a href="contact.html" class="btn-shine px-5 py-2.5 bg-white text-brand-dark hover:bg-brand-dark hover:text-white transition">Contact</a>
+                <a href="https://support.cinemataztic.com" class="text-lg hover:text-brand-cyan transition" aria-label="Technical support" title="Technical support"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></a>
+            </nav>
+
+            <button id="mobileMenuBtn" class="md:hidden text-2xl text-white focus:outline-none" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobileDrawer" class="hidden md:hidden bg-brand-dark/95 border-b border-brand-border px-6 py-6 space-y-4">
+            <a href="cases.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Cases</a>
+            <a href="products.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Products</a>
+            <a href="technology.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Technology</a>
+            <a href="contact.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Contact</a>
+            <a href="https://support.cinemataztic.com" class="block text-lg font-bold uppercase hover:text-brand-cyan">Support <i class="fa-regular fa-circle-question ml-2" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <main class="flex-grow pt-20">
+
+        <!-- ONBOARDING: the Rai Pubblicità cinema rollout tool. Data is saved in the browser (localStorage); export or import JSON/CSV to share it -->
+        <section id="onboarding" class="w-full px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-b border-brand-border space-y-8">
+
+            <!-- Page heading (the tool's own header in the original) -->
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-2">
+                <div class="space-y-4">
+                    <span class="block text-xs font-bold uppercase tracking-widest text-brand-yellow">Rai Pubblicità – Cinema Network &amp; Rollout</span>
+                    <h1 class="section-title font-black uppercase !leading-none">Onboarding</h1>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <p class="text-sm text-gray-400">Technical rollout, IP allocation per auditorium, and readiness checklist</p>
+                        <span id="saveIndicator" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-mint/15 text-brand-mint border border-brand-mint/60">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-mint"></span>
+                Saved
+              </span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="openOverviewBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-brand-cyan hover:bg-brand-cyan text-black transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button
+            id="openCreateCinemaBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-brand-mint hover:bg-brand-mint text-black transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>+ Add Cinema</span>
+          </button>
+
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-card hover:bg-brand-border text-gray-100 border border-brand-border transition inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-brand-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export JSON</span>
+          </button>
+
+          <button
+            id="exportCsvBtn"
+            type="button"
+            class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-card hover:bg-brand-border text-gray-100 border border-brand-border transition inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-brand-mint" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+
+          <label
+            for="importFileInput"
+            class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-cyan hover:bg-brand-cyan text-black transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Import JSON</span>
+            <input id="importFileInput" type="file" accept=".json,.csv" class="hidden" />
+          </label>
+
+          <button
+            id="resetAllBtn"
+            type="button"
+            class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-pink/15 hover:bg-brand-pink/15 text-white border border-brand-pink/60 transition inline-flex items-center gap-1.5 cursor-pointer"
+            title="Reset all inputs and custom cinemas to default values"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset Data</span>
+          </button>
+        </div>
+            </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Confirmation Dialog for Resetting Data -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-brand-card rounded-2xl max-w-md w-full p-6 shadow-2xl border border-brand-border">
+      <div class="flex items-center gap-3 text-brand-pink mb-3">
+        <div class="w-10 h-10 rounded-full bg-brand-pink/15 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-white">Reset all cinema data?</h3>
+      </div>
+      <p class="text-sm text-gray-300 leading-relaxed mb-5">
+        This will erase all entered IP addresses, IP ranges, modified auditorium counts, technical notes, custom-added cinemas, and checklist selections. This action cannot be undone.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-brand-pink hover:bg-brand-pink text-black transition cursor-pointer">
+          Yes, reset all
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Cinema Modal -->
+  <div id="createCinemaModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-brand-card rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-brand-border my-8">
+      <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-brand-hair">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-mint/10 text-brand-mint border border-brand-mint/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Add New Cinema</h3>
+            <p class="text-xs text-gray-400">Create a new cinema location with contact person and auditorium count</p>
+          </div>
+        </div>
+        <button id="closeCreateCinemaModalBtn" type="button" class="text-gray-500 hover:text-gray-200 p-1.5 rounded-lg hover:bg-brand-dark transition cursor-pointer" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="createCinemaForm" class="space-y-4">
+        <!-- Cinema Name -->
+        <div>
+          <label for="newCinemaName" class="block text-xs font-bold text-gray-200 mb-1">
+            Cinema Name <span class="text-brand-pink">*</span>
+          </label>
+          <input
+            id="newCinemaName"
+            type="text"
+            required
+            placeholder="e.g. Milano – Cinema Odeon"
+            class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+          />
+        </div>
+
+        <!-- Full Address -->
+        <div>
+          <label for="newCinemaAddress" class="block text-xs font-bold text-gray-200 mb-1">
+            Full Address <span class="text-brand-pink">*</span>
+          </label>
+          <input
+            id="newCinemaAddress"
+            type="text"
+            required
+            placeholder="e.g. Via Santa Radegonda 8, 20121 Milano (MI)"
+            class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+          />
+        </div>
+
+        <!-- Contact Person Name & Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newCinemaContactName" class="block text-xs font-bold text-gray-200 mb-1">
+              Contact Person Name
+            </label>
+            <input
+              id="newCinemaContactName"
+              type="text"
+              placeholder="e.g. Marco Rossi"
+              class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+            />
+          </div>
+
+          <div>
+            <label for="newCinemaContactEmail" class="block text-xs font-bold text-gray-200 mb-1">
+              Contact Person Email
+            </label>
+            <input
+              id="newCinemaContactEmail"
+              type="email"
+              placeholder="e.g. m.rossi@cinema.it"
+              class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+            />
+          </div>
+        </div>
+
+        <!-- Number of Auditoriums & City / Region -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newCinemaScreens" class="block text-xs font-bold text-gray-200 mb-1">
+              Number of Auditoriums (1–30) <span class="text-brand-pink">*</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="decreaseNewScreensBtn"
+                class="w-10 h-10 rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 font-bold flex items-center justify-center transition cursor-pointer"
+                aria-label="Decrease number of auditoriums"
+              >
+                &minus;
+              </button>
+              <input
+                id="newCinemaScreens"
+                type="number"
+                min="1"
+                max="30"
+                value="1"
+                required
+                class="flex-1 text-center text-sm font-bold text-white bg-brand-card2 border border-brand-line rounded-xl py-2 focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan"
+              />
+              <button
+                type="button"
+                id="increaseNewScreensBtn"
+                class="w-10 h-10 rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 font-bold flex items-center justify-center transition cursor-pointer"
+                aria-label="Increase number of auditoriums"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="newCinemaRegion" class="block text-xs font-bold text-gray-200 mb-1">
+              City / Region (optional)
+            </label>
+            <input
+              id="newCinemaRegion"
+              type="text"
+              placeholder="e.g. Lombardy"
+              class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+            />
+          </div>
+        </div>
+
+        <!-- Chain / Group -->
+        <div>
+          <label for="newCinemaChainSelect" class="block text-xs font-bold text-gray-200 mb-1">
+            Chain / Group
+          </label>
+          <select
+            id="newCinemaChainSelect"
+            class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan font-medium text-white cursor-pointer"
+          >
+            <option value="Custom / Independent Cinemas">Custom / Independent Cinema</option>
+            <option value="Arcadia Cinema">Arcadia Cinema</option>
+            <option value="Anteo SpazioCinema">Anteo SpazioCinema</option>
+            <option value="Notorious Cinemas">Notorious Cinemas</option>
+            <option value="Circuito Cinema">Circuito Cinema</option>
+            <option value="Other Major City & Multiplex Cinemas">Other Major City &amp; Multiplex Cinemas</option>
+            <option value="__CUSTOM__">Enter custom chain name...</option>
+          </select>
+        </div>
+
+        <div id="customChainInputWrapper" class="hidden">
+          <label for="newCinemaCustomChain" class="block text-xs font-bold text-gray-200 mb-1">
+            Custom Chain Name
+          </label>
+          <input
+            id="newCinemaCustomChain"
+            type="text"
+            placeholder="e.g. Giometti Cinema"
+            class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan transition"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-brand-hair">
+          <button
+            id="cancelCreateCinemaBtn"
+            type="button"
+            class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-brand-mint hover:bg-brand-mint text-black transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Create Cinema</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Network Overview Modal -->
+  <div id="overviewModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-brand-card rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-brand-border overflow-hidden">
+      <!-- Overview Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-brand-border flex items-start sm:items-center justify-between gap-4 bg-brand-card2/80">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">Cinema Network Readiness Overview</h3>
+            <p class="text-xs text-gray-400">
+              Green indicates all auditorium IPs, contact details, and all 4 technical checks are complete. Click any row to edit.
+            </p>
+          </div>
+        </div>
+        <button id="closeOverviewModalBtn" type="button" class="text-gray-500 hover:text-gray-200 p-1.5 rounded-lg hover:bg-brand-border/70 transition cursor-pointer" aria-label="Close Overview">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Overview Summary & Filters Bar -->
+      <div class="px-5 sm:px-6 py-3.5 border-b border-brand-border bg-brand-card space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Filter Pills -->
+          <div id="overviewFilterPills" class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-overview-filter="ALL"
+              class="overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-black border-white"
+            >
+              All (<span id="overviewCountAll">0</span>)
+            </button>
+            <button
+              type="button"
+              data-overview-filter="GREEN"
+              class="overview-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-brand-mint/10 text-brand-mint border-brand-mint/30 hover:bg-brand-mint/15"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-mint"></span>
+              <span>Complete / Green (<span id="overviewCountGreen">0</span>)</span>
+            </button>
+            <button
+              type="button"
+              data-overview-filter="RED"
+              class="overview-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-brand-pink/10 text-brand-pink border-brand-pink/30 hover:bg-brand-pink/15"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-pink"></span>
+              <span>Incomplete / Red (<span id="overviewCountRed">0</span>)</span>
+            </button>
+          </div>
+
+          <!-- Search Inside Overview -->
+          <div class="relative w-full md:w-72">
+            <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+            <input
+              id="overviewSearchInput"
+              type="text"
+              placeholder="Filter cinemas or contacts..."
+              class="w-full pl-9 pr-3 py-1.5 text-xs bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan transition"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Cinema Status List -->
+      <div id="overviewListContainer" class="flex-1 overflow-y-auto divide-y divide-brand-hair bg-brand-card">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 sm:px-6 py-3 border-t border-brand-border bg-brand-card2 flex items-center justify-between text-xs text-gray-400">
+        <span>Showing <strong id="overviewFilteredCount" class="text-white">0</strong> cinemas</span>
+        <button id="closeOverviewFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-brand-border hover:bg-brand-line text-white font-semibold transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog for Deleting Custom Cinema -->
+  <div id="deleteCinemaModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-brand-card rounded-2xl max-w-md w-full p-6 shadow-2xl border border-brand-border">
+      <div class="flex items-center gap-3 text-brand-pink mb-3">
+        <div class="w-10 h-10 rounded-full bg-brand-pink/15 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-white">Delete custom cinema?</h3>
+      </div>
+      <p class="text-sm text-gray-300 leading-relaxed mb-5">
+        Are you sure you want to delete <strong id="deleteCinemaTargetName" class="text-white">this cinema</strong> and all associated auditorium IP configurations?
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="cancelDeleteCinemaBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirmDeleteCinemaBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-brand-pink hover:bg-brand-pink text-black transition cursor-pointer">
+          Delete Cinema
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="space-y-6">
+
+    <!-- Live KPI / Overview Stats Dashboard -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total Cinemas -->
+      <div class="bg-brand-card rounded-2xl p-4 border border-brand-border shadow-2xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Cinemas</span>
+          <span class="w-8 h-8 rounded-xl bg-brand-cyan/10 text-brand-cyan flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTotalCinemas" class="text-2xl font-bold text-white">38</span>
+          <span class="text-xs text-gray-400">(<span id="kpiCustomCinemasCount">0</span> custom added)</span>
+        </div>
+        <p class="text-[11px] text-gray-500 mt-2.5">
+          Across <span id="kpiActiveChainsCount" class="font-semibold text-gray-300">5</span> active cinema chains
+        </p>
+      </div>
+
+      <!-- KPI 2: Total Auditoriums (Screens) -->
+      <div class="bg-brand-card rounded-2xl p-4 border border-brand-border shadow-2xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Auditoriums (Screens)</span>
+          <span class="w-8 h-8 rounded-xl bg-brand-cyan/10 text-brand-cyan flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTotalScreens" class="text-2xl font-bold text-white">0</span>
+          <span class="text-xs text-gray-400">(<span id="kpiConfiguredScreens" class="font-semibold text-brand-cyan">0</span> with IP assigned)</span>
+        </div>
+        <div class="w-full bg-brand-dark h-1.5 rounded-full mt-3 overflow-hidden">
+          <div id="kpiConfiguredScreensBar" class="bg-brand-cyan h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Fully Configured (4/4 checks) -->
+      <div class="bg-brand-card rounded-2xl p-4 border border-brand-border shadow-2xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Fully Configured (4/4 checks)</span>
+          <span class="w-8 h-8 rounded-xl bg-brand-mint/10 text-brand-mint flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiReadyCinemas" class="text-2xl font-bold text-white">0</span>
+          <span class="text-xs text-gray-400">of <span id="kpiReadyTotalCinemas">38</span> cinemas ready</span>
+        </div>
+        <div class="w-full bg-brand-dark h-1.5 rounded-full mt-3 overflow-hidden">
+          <div id="kpiReadyCinemasBar" class="bg-brand-mint h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 4: Technical Checklist Breakdown -->
+      <div class="bg-brand-card rounded-2xl p-4 border border-brand-border shadow-2xs flex flex-col justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Readiness Breakdown</span>
+        <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[11px]">
+          <div class="flex items-center justify-between bg-brand-card2 px-2 py-1 rounded-lg">
+            <span class="text-gray-300 truncate" title="Macro Ready">Macro Ready</span>
+            <span id="statMacro" class="font-bold text-white ml-1">0/38</span>
+          </div>
+          <div class="flex items-center justify-between bg-brand-card2 px-2 py-1 rounded-lg">
+            <span class="text-gray-300 truncate" title="Unit Connected to S&P">Unit S&amp;P</span>
+            <span id="statUnit" class="font-bold text-white ml-1">0/38</span>
+          </div>
+          <div class="flex items-center justify-between bg-brand-card2 px-2 py-1 rounded-lg">
+            <span class="text-gray-300 truncate" title="Internet Connected">Internet</span>
+            <span id="statInternet" class="font-bold text-white ml-1">0/38</span>
+          </div>
+          <div class="flex items-center justify-between bg-brand-card2 px-2 py-1 rounded-lg">
+            <span class="text-gray-300 truncate" title="Ports Open">Ports Open</span>
+            <span id="statPorts" class="font-bold text-white ml-1">0/38</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search, Filters & View Controls -->
+    <section class="bg-brand-card rounded-2xl p-4 sm:p-5 border border-brand-border shadow-2xs space-y-4">
+      <div class="flex flex-col lg:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search by cinema name, address, city, region, or IP..."
+            class="w-full pl-10 pr-9 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition placeholder:text-gray-500"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-200 p-1 rounded-full cursor-pointer"
+            aria-label="Clear search"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Chain Dropdown, Status Dropdown & Expand/Collapse -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <select
+            id="chainDropdownFilter"
+            class="w-full sm:w-56 px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan font-medium text-gray-200 cursor-pointer"
+          >
+            <option value="ALL">All Chains &amp; Groups</option>
+          </select>
+
+          <select
+            id="statusFilter"
+            class="w-full sm:w-52 px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan font-medium text-gray-200 cursor-pointer"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="READY">Fully Ready (4/4)</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="NOT_STARTED">Not Started</option>
+            <option value="CUSTOM">Custom Added</option>
+          </select>
+
+          <button
+            id="expandAllBtn"
+            type="button"
+            class="px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 border border-brand-border transition whitespace-nowrap cursor-pointer"
+          >
+            Expand All
+          </button>
+
+          <button
+            id="collapseAllBtn"
+            type="button"
+            class="px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 border border-brand-border transition whitespace-nowrap cursor-pointer"
+          >
+            Collapse All
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Chain Pill Filters & Filtered Count -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-brand-hair">
+        <div id="chainFilterContainer" class="flex flex-wrap gap-1.5">
+          <!-- Generated dynamically by JS -->
+        </div>
+
+        <div class="text-xs text-gray-400">
+          Showing <span id="filteredCinemaCount" class="font-bold text-white">38</span> cinemas (<span id="filteredScreenCount" class="font-bold text-white">0</span> auditoriums)
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinema List Grouped by Chain -->
+    <section id="cinemaGroupsContainer" class="space-y-8 pb-10">
+      <!-- Generated dynamically by JS -->
+    </section>
+
+  </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-black border-t border-brand-border text-sm text-gray-500">
+        <!-- LET'S TALK: same sidebar layout as the page sections -->
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28 border-b border-brand-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                <aside class="lg:col-span-3 space-y-6">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Contact</span>
+                    <h2 class="section-title font-black uppercase !leading-none text-white">Let’s Talk</h2>
+                    <a href="contact.html" class="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">Contact</a>
+                    <div class="space-y-1">
+                        <a href="tel:+4531667341" class="block text-lg font-bold text-white hover:text-brand-cyan transition">+45 31 66 73 41</a>
+                        <span class="block text-xs text-gray-400">(Not for support related inquiries)</span>
+                    </div>
+                </aside>
+                <!-- Resources, The App and Partners sit close together and wrap on narrow phones -->
+                <div class="lg:col-span-9 flex flex-wrap gap-10 lg:gap-16">
+                <!-- RESOURCES: links that are not in the top menu -->
+                <nav class="space-y-6" aria-label="Resources">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Resources</span>
+                    <ul class="space-y-2">
+                        <li><a href="docs/index.html" class="text-sm text-gray-400 hover:text-white transition">Docs</a></li>
+                        <li><a href="careers/index.html" class="text-sm text-gray-400 hover:text-white transition">Careers</a></li>
+                        <li><a href="assets.html" class="text-sm text-gray-400 hover:text-white transition">Assets</a></li>
+                        <li><a href="https://support.cinegame.com/" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">End user support</a></li>
+                        <li><a href="https://legal.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Privacy &amp; legal</a></li>
+                        <li><a href="https://www.youtube.com/@cinemataztic" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">YouTube</a></li>
+                        <!-- Apps: the CineGame app in each market (external sites) in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition">Apps <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="https://cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame</a></li>
+                                <li><a href="https://biospil.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Biospil DK</a></li>
+                                <li><a href="https://leffapeli.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">LeffaPeli FI</a></li>
+                                <li><a href="https://cinegame.se" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame SE</a></li>
+                                <li><a href="https://redyplay.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">REDyPLAY DE</a></li>
+                                <li><a href="https://ie.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame IE</a></li>
+                                <li><a href="https://cinegame.pt" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame PT</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- INTERNAL TOOLS: for the team; Playlist, Intra, Alerts and Support Dashboard ask for the shared password -->
+                <nav class="space-y-6" aria-label="Internal tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Internal tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="markets/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist</a></li>
+                        <li><a href="intra/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Intra</a></li>
+                        <!-- Dashboards: Alert and Support in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Dashboards <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="alerts/" class="text-sm text-gray-400 hover:text-white transition">Alert</a></li>
+                                <li><a href="support/" class="text-sm text-gray-400 hover:text-white transition">Support</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- CLIENT TOOLS: a page per country, each with its own password -->
+                <nav class="space-y-6" aria-label="Client tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Client tools</span>
+                    <ul class="space-y-2">
+                        <!-- Playlist: the country pages in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="markets/dk.html" class="text-sm text-gray-400 hover:text-white transition">Denmark</a></li>
+                                <li><a href="markets/fi.html" class="text-sm text-gray-400 hover:text-white transition">Finland</a></li>
+                                <li><a href="markets/se.html" class="text-sm text-gray-400 hover:text-white transition">Sweden</a></li>
+                                <li><a href="markets/de.html" class="text-sm text-gray-400 hover:text-white transition">Germany</a></li>
+                                <li><a href="markets/ie.html" class="text-sm text-gray-400 hover:text-white transition">Ireland</a></li>
+                                <li><a href="markets/pt.html" class="text-sm text-gray-400 hover:text-white transition">Portugal</a></li>
+                            </ul>
+                        </details></li>
+                        <li><a href="market-assets.html" class="text-sm text-gray-400 hover:text-white transition">Market assets</a></li>
+                        <li><a href="https://support.cinemataztic.com" class="text-sm text-gray-400 hover:text-white transition">Technical support</a></li>
+                        <li><a href="order.html" class="text-sm text-gray-400 hover:text-white transition">Order</a></li>
+                    </ul>
+                </nav>
+                <!-- ADVERTISER TOOLS: for advertisers -->
+                <nav class="space-y-6" aria-label="Advertiser tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Advertiser tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="https://app.asana.com/-/login" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Client Portal</a></li>
+                        <li><a href="voucher-builder.html" class="text-sm text-gray-400 hover:text-white transition">Voucher builder</a></li>
+                        <li><a href="deliveries.html" class="text-sm text-gray-400 hover:text-white transition">Deliveries</a></li>
+                    </ul>
+                </nav>
+                </div>
+            </div>
+        </div>
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-xs text-gray-500">
+            <span>© 2026 Cinemataztic ApS. All rights reserved</span>
+            <span class="md:text-center">Hellerupvej 46 - 2900 Hellerup - Denmark - VAT: 37207187</span>
+            <div class="flex items-center md:justify-end gap-5 text-lg">
+                <a href="https://www.facebook.com/CinemaTaztic" target="_blank" rel="noopener" aria-label="Cinemataztic on Facebook" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.linkedin.com/company/cinemataztic" target="_blank" rel="noopener" aria-label="Cinemataztic on LinkedIn" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- FIT TEXT TO NARROW SCREENS ---
+        // A heading with one long word (e.g. "PROGRAMMATIC") can be wider than a phone. Such text keeps
+        // its designed size where it fits and only shrinks as much as needed to stay on screen.
+        (function initFitText() {
+            const SELECTOR = 'h1, h2, h3, dd, li > span';
+            function fit() {
+                document.querySelectorAll(SELECTOR).forEach(el => {
+                    // Keep the size while hero-fade.js moves the heading (its moving lines would count as overflow)
+                    if (el.classList.contains('hx-moving')) return;
+                    el.style.fontSize = '';
+                    if (!el.clientWidth) return;
+                    for (let i = 0; i < 6 && el.scrollWidth > el.clientWidth + 1; i++) {
+                        const size = parseFloat(getComputedStyle(el).fontSize);
+                        el.style.fontSize = `${Math.floor(size * el.clientWidth / el.scrollWidth * 10) / 10}px`;
+                    }
+                });
+            }
+            let frame;
+            const refit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };
+            window.addEventListener('resize', refit);
+            if (document.fonts) document.fonts.ready.then(refit);
+            window.addEventListener('load', refit);
+            refit();
+        })();
+    </script>
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & BASE DATA (38 CINEMAS ACROSS 5 CHAINS/GROUPS)
+    // =========================================================================
+    const STORAGE_KEY = 'rai_pubblicita_cinema_deployment_en_v1';
+    const LEGACY_STORAGE_KEY = 'rai_pubblicita_cinema_deployment_v1';
+
+    const CHAINS = [
+      {
+        id: 'Arcadia Cinema',
+        label: 'Arcadia Cinema',
+        subtitle: 'Lombardy • Large premium and multiplex cinemas',
+        color: '#f869b9'
+      },
+      {
+        id: 'Anteo SpazioCinema',
+        label: 'Anteo SpazioCinema',
+        subtitle: 'Lombardy • Prominent city-center and quality cinemas',
+        color: '#3dc0c8'
+      },
+      {
+        id: 'Notorious Cinemas',
+        label: 'Notorious Cinemas',
+        subtitle: 'Northern, Central Italy & Sardinia • Modern multiplex chain',
+        color: '#fece00'
+      },
+      {
+        id: 'Circuito Cinema',
+        label: 'Circuito Cinema',
+        subtitle: 'Nationwide network of central city and arthouse cinemas',
+        color: '#6ceec4'
+      },
+      {
+        id: 'Other Major City & Multiplex Cinemas',
+        label: 'Other Major City & Multiplex Cinemas',
+        subtitle: 'Iconic independent cinemas and large regional complexes',
+        color: '#fea917'
+      },
+      {
+        id: 'Custom / Independent Cinemas',
+        label: 'Custom / Independent Cinemas',
+        subtitle: 'Manually added cinemas in the rollout network',
+        color: '#9ca3af'
+      }
+    ];
+
+    const TECH_CHECKLIST_ITEMS = [
+      { key: 'macroReady', label: 'Macro ready' },
+      { key: 'unitConnectSP', label: 'Unit connect to S&P' },
+      { key: 'internetConnect', label: 'Internet connect' },
+      { key: 'portsOpen', label: 'Ports open' }
+    ];
+
+    const DEFAULT_CINEMAS = [
+      // --- 1. Arcadia Cinema (4 cinemas) ---
+      {
+        id: 'arcadia-melzo',
+        name: 'Arcadia Melzo',
+        chain: 'Arcadia Cinema',
+        address: 'Via Martiri della Libertà 5, 20066 Melzo (MI)',
+        city: 'Melzo (Milan)',
+        region: 'Lombardy',
+        defaultScreens: 5
+      },
+      {
+        id: 'arcadia-bellinzago',
+        name: 'Arcadia Bellinzago Lombardo',
+        chain: 'Arcadia Cinema',
+        address: 'C.C. La Corte Lombarda, Strada Padana Superiore 154, 20060 Bellinzago Lombardo (MI)',
+        city: 'Bellinzago Lombardo (Milan)',
+        region: 'Lombardy',
+        defaultScreens: 10
+      },
+      {
+        id: 'arcadia-erbusco',
+        name: 'Arcadia Erbusco',
+        chain: 'Arcadia Cinema',
+        address: 'C.C. Le Porte Franche, Via Rovato 44, 25030 Erbusco (BS)',
+        city: 'Erbusco (Brescia)',
+        region: 'Lombardy',
+        defaultScreens: 6
+      },
+      {
+        id: 'arcadia-stezzano',
+        name: 'Arcadia Stezzano',
+        chain: 'Arcadia Cinema',
+        address: 'C.C. Le Due Torri, Via Guzzanica 62/64, 24040 Stezzano (BG)',
+        city: 'Stezzano (Bergamo)',
+        region: 'Lombardy',
+        defaultScreens: 7
+      },
+
+      // --- 2. Anteo SpazioCinema (5 cinemas) ---
+      {
+        id: 'anteo-palazzo',
+        name: 'Anteo Palazzo del Cinema',
+        chain: 'Anteo SpazioCinema',
+        address: 'Piazza Venticinque Aprile 8 / Via Milazzo 9, 20121 Milano (MI)',
+        city: 'Milan',
+        region: 'Lombardy',
+        defaultScreens: 11
+      },
+      {
+        id: 'citylife-anteo',
+        name: 'CityLife Anteo',
+        chain: 'Anteo SpazioCinema',
+        address: 'Piazza Tre Torri, 20145 Milano (MI)',
+        city: 'Milan',
+        region: 'Lombardy',
+        defaultScreens: 7
+      },
+      {
+        id: 'ariosto-anteo',
+        name: 'Ariosto Anteo SpazioCinema',
+        chain: 'Anteo SpazioCinema',
+        address: 'Via Lodovico Ariosto 16, 20123 Milano (MI)',
+        city: 'Milan',
+        region: 'Lombardy',
+        defaultScreens: 1
+      },
+      {
+        id: 'capitol-anteo-monza',
+        name: 'Capitol Anteo SpazioCinema',
+        chain: 'Anteo SpazioCinema',
+        address: 'Via Antonio Pennati 10, 20900 Monza (MB)',
+        city: 'Monza',
+        region: 'Lombardy',
+        defaultScreens: 3
+      },
+      {
+        id: 'anteo-cremona-po',
+        name: 'Anteo SpazioCinema Cremona Po',
+        chain: 'Anteo SpazioCinema',
+        address: 'Via Castelleone 108, 26100 Cremona (CR)',
+        city: 'Cremona',
+        region: 'Lombardy',
+        defaultScreens: 5
+      },
+
+      // --- 3. Notorious Cinemas (9 cinemas) ---
+      {
+        id: 'multisala-gloria',
+        name: 'Multisala Gloria',
+        chain: 'Notorious Cinemas',
+        address: 'Corso Vercelli 18, 20145 Milano (MI)',
+        city: 'Milan',
+        region: 'Lombardy',
+        defaultScreens: 2
+      },
+      {
+        id: 'notorious-merlata-bloom',
+        name: 'Notorious Cinemas Merlata Bloom',
+        chain: 'Notorious Cinemas',
+        address: 'Via Gottlieb Wilhelm Daimler 61 (Merlata Bloom), 20151 Milano (MI)',
+        city: 'Milan',
+        region: 'Lombardy',
+        defaultScreens: 10
+      },
+      {
+        id: 'notorious-sesto',
+        name: 'Notorious Cinemas Sesto San Giovanni',
+        chain: 'Notorious Cinemas',
+        address: 'C.C. Sarca, Via Milanese, 20099 Sesto San Giovanni (MI)',
+        city: 'Sesto San Giovanni (Milan)',
+        region: 'Lombardy',
+        defaultScreens: 10
+      },
+      {
+        id: 'notorious-curno',
+        name: 'Notorious Cinemas Curno',
+        chain: 'Notorious Cinemas',
+        address: 'Via Lega Lombarda 39, 24035 Curno (BG)',
+        city: 'Curno (Bergamo)',
+        region: 'Lombardy',
+        defaultScreens: 9
+      },
+      {
+        id: 'notorious-rovigo',
+        name: 'Notorious Cinemas Rovigo',
+        chain: 'Notorious Cinemas',
+        address: 'C.C. La Fattoria, Viale Porta Po 209, 45100 Rovigo (RO)',
+        city: 'Rovigo',
+        region: 'Veneto',
+        defaultScreens: 9
+      },
+      {
+        id: 'notorious-ferrara',
+        name: 'Notorious Cinemas Ferrara',
+        chain: 'Notorious Cinemas',
+        address: 'C.C. La Nuova Darsena, Via Darsena 73, 44122 Ferrara (FE)',
+        city: 'Ferrara',
+        region: 'Emilia-Romagna',
+        defaultScreens: 10
+      },
+      {
+        id: 'notorious-fiume-veneto',
+        name: 'Notorious Cinemas Fiume Veneto',
+        chain: 'Notorious Cinemas',
+        address: 'Via Maestri del Lavoro 51, 33080 Fiume Veneto (PN)',
+        city: 'Fiume Veneto (Pordenone)',
+        region: 'Friuli-Venezia Giulia',
+        defaultScreens: 8
+      },
+      {
+        id: 'notorious-sinalunga',
+        name: 'Notorious Cinemas Sinalunga',
+        chain: 'Notorious Cinemas',
+        address: 'C.C. I Gelsi, Via Trento, 53048 Sinalunga (SI)',
+        city: 'Sinalunga (Siena)',
+        region: 'Tuscany',
+        defaultScreens: 6
+      },
+      {
+        id: 'notorious-cagliari',
+        name: 'Notorious Cinemas Cagliari',
+        chain: 'Notorious Cinemas',
+        address: "Piazza L'Unione Sarda, 09122 Cagliari (CA)",
+        city: 'Cagliari',
+        region: 'Sardinia',
+        defaultScreens: 8
+      },
+
+      // --- 4. Circuito Cinema (13 cinemas) ---
+      {
+        id: 'roma-quattro-fontane',
+        name: 'Roma – Quattro Fontane',
+        chain: 'Circuito Cinema',
+        address: 'Via delle Quattro Fontane 23, 00184 Roma (RM)',
+        city: 'Rome',
+        region: 'Lazio',
+        defaultScreens: 4
+      },
+      {
+        id: 'roma-nuovo-olimpia',
+        name: 'Roma – Nuovo Olimpia',
+        chain: 'Circuito Cinema',
+        address: 'Via in Lucina 16, 00186 Roma (RM)',
+        city: 'Rome',
+        region: 'Lazio',
+        defaultScreens: 2
+      },
+      {
+        id: 'roma-giulio-cesare',
+        name: 'Roma – Giulio Cesare',
+        chain: 'Circuito Cinema',
+        address: 'Viale Giulio Cesare 229, 00192 Roma (RM)',
+        city: 'Rome',
+        region: 'Lazio',
+        defaultScreens: 2
+      },
+      {
+        id: 'roma-eurcine',
+        name: 'Roma – Eurcine',
+        chain: 'Circuito Cinema',
+        address: 'Via Liszt 32, 00144 Roma (RM)',
+        city: 'Rome',
+        region: 'Lazio',
+        defaultScreens: 2
+      },
+      {
+        id: 'torino-nazionale',
+        name: 'Torino – Nazionale',
+        chain: 'Circuito Cinema',
+        address: 'Via Giuseppe Pomba 7, 10123 Torino (TO)',
+        city: 'Turin',
+        region: 'Piedmont',
+        defaultScreens: 2
+      },
+      {
+        id: 'torino-romano',
+        name: 'Torino – Romano',
+        chain: 'Circuito Cinema',
+        address: 'Piazza Castello 9, 10123 Torino (TO)',
+        city: 'Turin',
+        region: 'Piedmont',
+        defaultScreens: 3
+      },
+      {
+        id: 'torino-eliseo',
+        name: 'Torino – Eliseo',
+        chain: 'Circuito Cinema',
+        address: 'Via Monginevro 42, 10139 Torino (TO)',
+        city: 'Turin',
+        region: 'Piedmont',
+        defaultScreens: 3
+      },
+      {
+        id: 'torino-fratelli-marx',
+        name: 'Torino – Fratelli Marx',
+        chain: 'Circuito Cinema',
+        address: 'Corso Belgio 53, 10153 Torino (TO)',
+        city: 'Turin',
+        region: 'Piedmont',
+        defaultScreens: 3
+      },
+      {
+        id: 'torino-due-giardini',
+        name: 'Torino – Due Giardini',
+        chain: 'Circuito Cinema',
+        address: 'Via Monfalcone 62, 10136 Torino (TO)',
+        city: 'Turin',
+        region: 'Piedmont',
+        defaultScreens: 2
+      },
+      {
+        id: 'firenze-flora',
+        name: 'Firenze – Flora',
+        chain: 'Circuito Cinema',
+        address: 'Piazza Dalmazia 2/R, 50134 Firenze (FI)',
+        city: 'Florence',
+        region: 'Tuscany',
+        defaultScreens: 2
+      },
+      {
+        id: 'firenze-fiorella',
+        name: 'Firenze – Fiorella',
+        chain: 'Circuito Cinema',
+        address: "Via Gabriele D'Annunzio 15, 50135 Firenze (FI)",
+        city: 'Florence',
+        region: 'Tuscany',
+        defaultScreens: 1
+      },
+      {
+        id: 'bologna-fossolo',
+        name: 'Bologna – Fossolo',
+        chain: 'Circuito Cinema',
+        address: 'Viale Abramo Lincoln 3, 40139 Bologna (BO)',
+        city: 'Bologna',
+        region: 'Emilia-Romagna',
+        defaultScreens: 1
+      },
+      {
+        id: 'napoli-metropolitan',
+        name: 'Napoli – Metropolitan',
+        chain: 'Circuito Cinema',
+        address: 'Via Chiaia 149, 80132 Napoli (NA)',
+        city: 'Naples',
+        region: 'Campania',
+        defaultScreens: 7
+      },
+
+      // --- 5. Other Major City & Multiplex Cinemas (7 cinemas) ---
+      {
+        id: 'roma-adriano',
+        name: 'Roma – Cinema Adriano',
+        chain: 'Other Major City & Multiplex Cinemas',
+        address: 'Piazza Cavour 22, 00193 Roma (RM)',
+        city: 'Rome',
+        region: 'Lazio',
+        defaultScreens: 10
+      },
+      {
+        id: 'roma-barberini',
+        name: 'Roma – Multisala Barberini',
+        chain: 'Other Major City & Multiplex Cinemas',
+        address: 'Piazza Barberini 24, 00187 Roma (RM)',
+        city: 'Rome',
+        region: 'Lazio',
+        defaultScreens: 6
+      },
+      {
+        id: 'milano-colosseo',
+        name: 'Milano – Multisala Colosseo',
+        chain: 'Other Major City & Multiplex Cinemas',
+        address: 'Viale Monte Nero 84, 20135 Milano (MI)',
+        city: 'Milan',
+        region: 'Lombardy',
+        defaultScreens: 3
+      },
+      {
+        id: 'milano-arlecchino',
+        name: 'Milano – Cineteca Milano Arlecchino',
+        chain: 'Other Major City & Multiplex Cinemas',
+        address: "Via San Pietro all'Orto 9, 20121 Milano (MI)",
+        city: 'Milan',
+        region: 'Lombardy',
+        defaultScreens: 1
+      },
+      {
+        id: 'torino-massimo',
+        name: 'Torino – Cinema Massimo',
+        chain: 'Other Major City & Multiplex Cinemas',
+        address: 'Via Giuseppe Verdi 18, 10124 Torino (TO)',
+        city: 'Turin',
+        region: 'Piedmont',
+        defaultScreens: 3
+      },
+      {
+        id: 'napoli-modernissimo',
+        name: 'Napoli – Multicinema Modernissimo',
+        chain: 'Other Major City & Multiplex Cinemas',
+        address: "Via Cisterna dell'Olio 49/59, 80134 Napoli (NA)",
+        city: 'Naples',
+        region: 'Campania',
+        defaultScreens: 4
+      },
+      {
+        id: 'afragola-happy-maxicinema',
+        name: 'Afragola (Napoli) – Happy Maxicinema',
+        chain: 'Other Major City & Multiplex Cinemas',
+        address: 'C.C. Le Porte di Napoli, Via Santa Maria La Nova 1, 80021 Afragola (NA)',
+        city: 'Afragola (Naples)',
+        region: 'Campania',
+        defaultScreens: 12
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    let cinemaRecords = [];
+    let expandedCinemaIds = new Set();
+    let selectedChainFilter = 'ALL';
+    let selectedStatusFilter = 'ALL';
+    let searchQuery = '';
+    let pendingDeleteCinemaId = null;
+    let overviewStatusFilter = 'ALL';
+    let overviewSearchQuery = '';
+
+    function normalizeChainName(rawChain) {
+      if (!rawChain || typeof rawChain !== 'string') {
+        return 'Custom / Independent Cinemas';
+      }
+      const trimmed = rawChain.trim();
+      const legacyMap = {
+        'Øvrige storby- & multiplexbiografer': 'Other Major City & Multiplex Cinemas',
+        'Brugerdefineret / Ny biograf': 'Custom / Independent Cinemas'
+      };
+      return legacyMap[trimmed] || trimmed || 'Custom / Independent Cinemas';
+    }
+
+    function createInitialCinemaRecord(base) {
+      const screens = Array.from({ length: base.defaultScreens }, (_, idx) => ({
+        screenNumber: idx + 1,
+        ip: ''
+      }));
+
+      return {
+        id: base.id,
+        name: base.name,
+        chain: normalizeChainName(base.chain),
+        address: base.address,
+        city: base.city || '',
+        region: base.region || '',
+        contactName: typeof base.contactName === 'string' ? base.contactName : '',
+        contactEmail: typeof base.contactEmail === 'string' ? base.contactEmail : '',
+        isCustom: Boolean(base.isCustom),
+        screens,
+        checks: {
+          macroReady: false,
+          unitConnectSP: false,
+          internetConnect: false,
+          portsOpen: false
+        },
+        notes: ''
+      };
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) {
+          cinemaRecords = DEFAULT_CINEMAS.map(createInitialCinemaRecord);
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          cinemaRecords = DEFAULT_CINEMAS.map(createInitialCinemaRecord);
+          return;
+        }
+
+        const defaultIds = new Set(DEFAULT_CINEMAS.map((b) => b.id));
+        const savedMap = new Map(parsed.map((item) => [item.id, item]));
+
+        const baseRecords = DEFAULT_CINEMAS.map((base) => {
+          const saved = savedMap.get(base.id);
+          if (!saved) return createInitialCinemaRecord(base);
+
+          const validScreens = Array.isArray(saved.screens) && saved.screens.length > 0
+            ? saved.screens.map((s, idx) => ({
+                screenNumber: idx + 1,
+                ip: typeof s.ip === 'string' ? s.ip : ''
+              }))
+            : createInitialCinemaRecord(base).screens;
+
+          return {
+            id: base.id,
+            name: base.name,
+            chain: base.chain,
+            address: base.address,
+            city: base.city,
+            region: base.region,
+            contactName: typeof saved.contactName === 'string' ? saved.contactName : '',
+            contactEmail: typeof saved.contactEmail === 'string' ? saved.contactEmail : '',
+            isCustom: false,
+            screens: validScreens,
+            checks: {
+              macroReady: Boolean(saved.checks?.macroReady),
+              unitConnectSP: Boolean(saved.checks?.unitConnectSP),
+              internetConnect: Boolean(saved.checks?.internetConnect),
+              portsOpen: Boolean(saved.checks?.portsOpen)
+            },
+            notes: typeof saved.notes === 'string' ? saved.notes : ''
+          };
+        });
+
+        const customRecords = parsed
+          .filter((item) => item && !defaultIds.has(item.id) && item.name && item.address)
+          .map((saved) => {
+            const validScreens = Array.isArray(saved.screens) && saved.screens.length > 0
+              ? saved.screens.map((s, idx) => ({
+                  screenNumber: idx + 1,
+                  ip: typeof s.ip === 'string' ? s.ip : ''
+                }))
+              : [{ screenNumber: 1, ip: '' }];
+
+            return {
+              id: String(saved.id),
+              name: String(saved.name),
+              chain: normalizeChainName(saved.chain),
+              address: String(saved.address),
+              city: String(saved.city || ''),
+              region: String(saved.region || 'Custom Added'),
+              contactName: typeof saved.contactName === 'string' ? saved.contactName : '',
+              contactEmail: typeof saved.contactEmail === 'string' ? saved.contactEmail : '',
+              isCustom: true,
+              screens: validScreens,
+              checks: {
+                macroReady: Boolean(saved.checks?.macroReady),
+                unitConnectSP: Boolean(saved.checks?.unitConnectSP),
+                internetConnect: Boolean(saved.checks?.internetConnect),
+                portsOpen: Boolean(saved.checks?.portsOpen)
+              },
+              notes: typeof saved.notes === 'string' ? saved.notes : ''
+            };
+          });
+
+        cinemaRecords = [...baseRecords, ...customRecords];
+      } catch (err) {
+        console.error('Error loading state from localStorage:', err);
+        cinemaRecords = DEFAULT_CINEMAS.map(createInitialCinemaRecord);
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cinemaRecords));
+        const indicator = document.getElementById('saveIndicator');
+        if (indicator) {
+          indicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-brand-mint"></span> Saved`;
+        }
+      } catch (err) {
+        console.error('Error saving state to localStorage:', err);
+      }
+    }
+
+    function getAllChainDefinitions() {
+      const knownIds = new Set(CHAINS.map((c) => c.id));
+      const dynamicChains = [];
+      const palette = ['#3dc0c8', '#f869b9', '#fece00', '#6ceec4', '#fea917'];
+
+      cinemaRecords.forEach((cinema) => {
+        if (!knownIds.has(cinema.chain)) {
+          knownIds.add(cinema.chain);
+          dynamicChains.push({
+            id: cinema.chain,
+            label: cinema.chain,
+            subtitle: 'Custom chain group',
+            color: palette[dynamicChains.length % palette.length]
+          });
+        }
+      });
+
+      return [...CHAINS, ...dynamicChains];
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-brand-mint/15 text-white border-brand-mint',
+        error: 'bg-brand-pink/15 text-white border-brand-pink',
+        info: 'bg-white text-black border-brand-border'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center justify-between gap-3 transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" class="text-white/70 hover:text-white font-bold cursor-pointer">&times;</button>
+      `;
+
+      toast.querySelector('button').addEventListener('click', () => toast.remove());
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 4200);
+    }
+
+    // =========================================================================
+    // 3. HELPERS FOR STATUS, VALIDATION & TOAST NOTIFICATIONS
+    // =========================================================================
+    function validateEmailInput(value) {
+      const trimmed = (value || '').trim();
+      if (!trimmed) return 'empty';
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      return emailRegex.test(trimmed) ? 'valid' : 'invalid';
+    }
+
+    function validateIpInput(value) {
+      const trimmed = value.trim();
+      if (!trimmed) return 'empty';
+      const ipv4Single = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+      const ipv4Cidr = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\/([0-9]|[1-2][0-9]|3[0-2])$/;
+      const ipv4Range = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\s*-\s*(\d{1,3}|(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})$/;
+
+      if (ipv4Single.test(trimmed) || ipv4Cidr.test(trimmed) || ipv4Range.test(trimmed)) {
+        return 'valid';
+      }
+      return 'warning';
+    }
+
+    function getCinemaMetrics(cinema) {
+      const totalScreens = cinema.screens.length;
+      const configuredScreens = cinema.screens.filter((s) => s.ip.trim().length > 0).length;
+      const validIpScreens = cinema.screens.filter((s) => validateIpInput(s.ip) === 'valid').length;
+      const checkedCount = TECH_CHECKLIST_ITEMS.reduce(
+        (acc, item) => acc + (cinema.checks[item.key] ? 1 : 0),
+        0
+      );
+      const isFullyReady = checkedCount === 4;
+      const hasContactName = (cinema.contactName || '').trim().length > 0;
+      const emailStatus = validateEmailInput(cinema.contactEmail);
+      const hasValidContactEmail = emailStatus === 'valid';
+      const hasNameAndAddress = (cinema.name || '').trim().length > 0 && (cinema.address || '').trim().length > 0;
+      const allAuditoriumIpsValid = totalScreens > 0 && validIpScreens === totalScreens;
+
+      const isCompletelyFilled =
+        hasNameAndAddress &&
+        hasContactName &&
+        hasValidContactEmail &&
+        isFullyReady &&
+        allAuditoriumIpsValid;
+
+      const missingItems = [];
+      if (!hasContactName) missingItems.push('Contact name');
+      if (emailStatus === 'empty') missingItems.push('Contact email');
+      else if (emailStatus === 'invalid') missingItems.push('Valid contact email');
+
+      if (validIpScreens < totalScreens) {
+        const missingIpCount = totalScreens - validIpScreens;
+        missingItems.push(`${missingIpCount}/${totalScreens} auditorium ${missingIpCount === 1 ? 'IP' : 'IPs'}`);
+      }
+      if (checkedCount < 4) {
+        missingItems.push(`${checkedCount}/4 checks`);
+      }
+
+      const isInProgress =
+        !isFullyReady &&
+        (checkedCount > 0 || configuredScreens > 0 || hasContactName || (cinema.contactEmail || '').trim().length > 0);
+
+      return {
+        totalScreens,
+        configuredScreens,
+        validIpScreens,
+        checkedCount,
+        isFullyReady,
+        isInProgress,
+        hasContactName,
+        emailStatus,
+        hasValidContactEmail,
+        isCompletelyFilled,
+        missingItems
+      };
+    }
+
+    function formatAuditoriumsLabel(count) {
+      return `${count} ${count === 1 ? 'Auditorium' : 'Auditoriums'}`;
+    }
+
+    // =========================================================================
+    // 4. DASHBOARD STATS, FILTERS & FILTERED CINEMA LIST
+    // =========================================================================
+    function updateDashboardStats() {
+      const totalCinemas = cinemaRecords.length;
+      const customCinemasCount = cinemaRecords.filter((c) => c.isCustom).length;
+      const activeChainsCount = new Set(cinemaRecords.map((c) => c.chain)).size;
+
+      let totalScreens = 0;
+      let configuredScreens = 0;
+      let readyCinemas = 0;
+      let macroCount = 0;
+      let unitCount = 0;
+      let internetCount = 0;
+      let portsCount = 0;
+
+      cinemaRecords.forEach((cinema) => {
+        const m = getCinemaMetrics(cinema);
+        totalScreens += m.totalScreens;
+        configuredScreens += m.configuredScreens;
+        if (m.isFullyReady) readyCinemas++;
+        if (cinema.checks.macroReady) macroCount++;
+        if (cinema.checks.unitConnectSP) unitCount++;
+        if (cinema.checks.internetConnect) internetCount++;
+        if (cinema.checks.portsOpen) portsCount++;
+      });
+
+      document.getElementById('kpiTotalCinemas').textContent = totalCinemas;
+      document.getElementById('kpiCustomCinemasCount').textContent = customCinemasCount;
+      document.getElementById('kpiActiveChainsCount').textContent = activeChainsCount;
+
+      document.getElementById('kpiTotalScreens').textContent = totalScreens;
+      document.getElementById('kpiConfiguredScreens').textContent = configuredScreens;
+      const screensPct = totalScreens > 0 ? Math.round((configuredScreens / totalScreens) * 100) : 0;
+      document.getElementById('kpiConfiguredScreensBar').style.width = `${screensPct}%`;
+
+      document.getElementById('kpiReadyCinemas').textContent = readyCinemas;
+      document.getElementById('kpiReadyTotalCinemas').textContent = totalCinemas;
+      const readyPct = totalCinemas > 0 ? Math.round((readyCinemas / totalCinemas) * 100) : 0;
+      document.getElementById('kpiReadyCinemasBar').style.width = `${readyPct}%`;
+
+      document.getElementById('statMacro').textContent = `${macroCount}/${totalCinemas}`;
+      document.getElementById('statUnit').textContent = `${unitCount}/${totalCinemas}`;
+      document.getElementById('statInternet').textContent = `${internetCount}/${totalCinemas}`;
+      document.getElementById('statPorts').textContent = `${portsCount}/${totalCinemas}`;
+    }
+
+    function renderChainFilters() {
+      const pillContainer = document.getElementById('chainFilterContainer');
+      const dropdown = document.getElementById('chainDropdownFilter');
+      const chains = getAllChainDefinitions();
+
+      const countsByChain = new Map();
+      cinemaRecords.forEach((c) => {
+        countsByChain.set(c.chain, (countsByChain.get(c.chain) || 0) + 1);
+      });
+
+      const visibleChains = chains.filter((ch) => (countsByChain.get(ch.id) || 0) > 0);
+
+      // Update Dropdown
+      dropdown.innerHTML = [
+        `<option value="ALL">All Chains &amp; Groups (${cinemaRecords.length})</option>`,
+        ...visibleChains.map(
+          (ch) =>
+            `<option value="${escapeHtml(ch.id)}" ${selectedChainFilter === ch.id ? 'selected' : ''}>${escapeHtml(ch.label)} (${countsByChain.get(ch.id) || 0})</option>`
+        )
+      ].join('');
+
+      // Update Quick Filter Pills
+      const pillsHtml = [
+        `<button
+          type="button"
+          data-chain-pill="ALL"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            selectedChainFilter === 'ALL'
+              ? 'bg-white text-black border-white'
+              : 'bg-brand-card2 text-gray-200 border-brand-border hover:bg-brand-dark'
+          }"
+        >
+          All (${cinemaRecords.length})
+        </button>`,
+        ...visibleChains.map((ch) => {
+          const isActive = selectedChainFilter === ch.id;
+          return `
+            <button
+              type="button"
+              data-chain-pill="${escapeHtml(ch.id)}"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                isActive
+                  ? 'bg-brand-cyan text-black border-brand-cyan'
+                  : 'bg-brand-card text-gray-200 border-brand-border hover:bg-brand-card2'
+              }"
+            >
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${isActive ? '#1a1a1a' : ch.color}"></span>
+              <span>${escapeHtml(ch.label)} (${countsByChain.get(ch.id) || 0})</span>
+            </button>
+          `;
+        })
+      ].join('');
+
+      pillContainer.innerHTML = pillsHtml;
+
+      pillContainer.querySelectorAll('[data-chain-pill]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedChainFilter = btn.getAttribute('data-chain-pill');
+          renderChainFilters();
+          renderCinemaList();
+        });
+      });
+    }
+
+    function getFilteredCinemas() {
+      const q = searchQuery.trim().toLowerCase();
+
+      return cinemaRecords.filter((cinema) => {
+        if (selectedChainFilter !== 'ALL' && cinema.chain !== selectedChainFilter) {
+          return false;
+        }
+
+        const metrics = getCinemaMetrics(cinema);
+        if (selectedStatusFilter === 'READY' && !metrics.isFullyReady) return false;
+        if (selectedStatusFilter === 'IN_PROGRESS' && !metrics.isInProgress) return false;
+        if (selectedStatusFilter === 'NOT_STARTED' && (metrics.isFullyReady || metrics.isInProgress)) return false;
+        if (selectedStatusFilter === 'CUSTOM' && !cinema.isCustom) return false;
+
+        // Search filter (name, chain, address, city, region, contact, IP addresses)
+        if (!q) return true;
+        const matchesIp = cinema.screens.some((s) => s.ip.toLowerCase().includes(q));
+        return (
+          cinema.name.toLowerCase().includes(q) ||
+          cinema.chain.toLowerCase().includes(q) ||
+          cinema.address.toLowerCase().includes(q) ||
+          cinema.city.toLowerCase().includes(q) ||
+          cinema.region.toLowerCase().includes(q) ||
+          (cinema.contactName || '').toLowerCase().includes(q) ||
+          (cinema.contactEmail || '').toLowerCase().includes(q) ||
+          matchesIp
+        );
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDER CINEMA LIST & EXPANDABLE TECHNICAL CARDS
+    // =========================================================================
+    function renderCinemaList() {
+      const container = document.getElementById('cinemaGroupsContainer');
+      const filtered = getFilteredCinemas();
+
+      const totalFilteredScreens = filtered.reduce((sum, c) => sum + c.screens.length, 0);
+      document.getElementById('filteredCinemaCount').textContent = filtered.length;
+      document.getElementById('filteredScreenCount').textContent = totalFilteredScreens;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-brand-card rounded-2xl p-10 border border-brand-border text-center space-y-2">
+            <p class="text-sm font-bold text-white">No cinemas match your current filters</p>
+            <p class="text-xs text-gray-400">Try clearing your search term or switching the chain/status filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const chains = getAllChainDefinitions();
+      const groupedHtml = chains
+        .map((chainDef) => {
+          const groupCinemas = filtered.filter((c) => c.chain === chainDef.id);
+          if (groupCinemas.length === 0) return '';
+
+          const groupScreens = groupCinemas.reduce((acc, c) => acc + c.screens.length, 0);
+          const groupReady = groupCinemas.filter((c) => getCinemaMetrics(c).isFullyReady).length;
+
+          return `
+            <div class="space-y-3">
+              <!-- Chain Section Header -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                <div class="flex items-center gap-3">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${chainDef.color}"></span>
+                  <div>
+                    <h2 class="text-base font-bold text-white">${escapeHtml(chainDef.label)}</h2>
+                    <p class="text-xs text-gray-400">${escapeHtml(chainDef.subtitle)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-border font-semibold text-gray-200">
+                    ${groupCinemas.length} ${groupCinemas.length === 1 ? 'Cinema' : 'Cinemas'} &bull; ${formatAuditoriumsLabel(groupScreens)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-brand-mint/10 border border-brand-mint/30 font-semibold text-brand-mint">
+                    ${groupReady}/${groupCinemas.length} Ready
+                  </span>
+                </div>
+              </div>
+
+              <!-- Cinema Cards -->
+              <div class="space-y-3">
+                ${groupCinemas.map((cinema) => renderCinemaCard(cinema)).join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.innerHTML = groupedHtml;
+      attachCardEventListeners();
+    }
+
+    function renderCinemaCard(cinema) {
+      const isExpanded = expandedCinemaIds.has(cinema.id);
+      const metrics = getCinemaMetrics(cinema);
+
+      // Mini-checklist pills for collapsed header
+      const miniChecksHtml = TECH_CHECKLIST_ITEMS.map((item) => {
+        const ok = cinema.checks[item.key];
+        const shortLabel =
+          item.key === 'macroReady'
+            ? 'Macro'
+            : item.key === 'unitConnectSP'
+            ? 'S&P'
+            : item.key === 'internetConnect'
+            ? 'Internet'
+            : 'Ports';
+        return `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border ${
+            ok
+              ? 'bg-brand-mint/10 text-brand-mint border-brand-mint/30'
+              : 'bg-brand-card2 text-gray-500 border-brand-border'
+          }">
+            <span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-brand-mint' : 'bg-brand-line'}"></span>
+            ${shortLabel}
+          </span>
+        `;
+      }).join('');
+
+      // Overall completeness & readiness badge
+      const statusBadgeHtml = metrics.isCompletelyFilled
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-mint/15 text-brand-mint border border-brand-mint/30">
+            <span class="w-2 h-2 rounded-full bg-brand-mint"></span>
+            Complete (${metrics.configuredScreens}/${metrics.totalScreens} IPs &bull; 4/4)
+          </span>`
+        : metrics.isFullyReady
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/30">
+            <span class="w-2 h-2 rounded-full bg-brand-cyan"></span>
+            4/4 Checks (${metrics.configuredScreens}/${metrics.totalScreens} IPs)
+          </span>`
+        : metrics.isInProgress
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30">
+            <span class="w-2 h-2 rounded-full bg-brand-yellow"></span>
+            In Progress (${metrics.checkedCount}/4 &bull; ${metrics.configuredScreens}/${metrics.totalScreens} IPs)
+          </span>`
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-dark text-gray-300 border border-brand-border">
+            <span class="w-2 h-2 rounded-full bg-gray-500"></span>
+            Not Started (0/4)
+          </span>`;
+
+      // Expanded Configuration Panel
+      const emailValidationStatus = validateEmailInput(cinema.contactEmail);
+      const emailBorderClass =
+        emailValidationStatus === 'valid'
+          ? 'border-brand-mint/50 bg-brand-card focus:ring-brand-mint focus:border-brand-mint'
+          : emailValidationStatus === 'invalid'
+          ? 'border-brand-pink/50 bg-brand-pink/10 focus:ring-brand-pink focus:border-brand-pink'
+          : 'border-brand-line bg-brand-card focus:ring-brand-cyan focus:border-brand-cyan';
+
+      const expandedPanelHtml = isExpanded
+        ? `
+        <div class="border-t border-brand-border bg-brand-card2/70 p-4 sm:p-6 space-y-6">
+          
+          <!-- Section 1: Contact Person Details -->
+          <div>
+            <div class="mb-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-200">
+                1. Responsible Contact Person
+              </h4>
+              <p class="text-xs text-gray-400">
+                Specify the local technical or operational contact person for this cinema
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-brand-card p-3 rounded-xl border border-brand-border shadow-2xs space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${metrics.hasContactName ? 'bg-brand-mint' : 'bg-brand-line'}"></span>
+                    <span>Contact Person Name</span>
+                  </label>
+                  ${metrics.hasContactName ? '<span class="text-[10px] font-medium text-brand-mint">Provided</span>' : '<span class="text-[10px] text-gray-500">Required for complete</span>'}
+                </div>
+                <input
+                  type="text"
+                  value="${escapeHtml(cinema.contactName || '')}"
+                  placeholder="e.g. Marco Rossi"
+                  data-action="update-contact-name"
+                  data-cinema-id="${cinema.id}"
+                  class="w-full px-3 py-1.5 text-xs bg-brand-card border border-brand-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+                />
+              </div>
+
+              <div class="bg-brand-card p-3 rounded-xl border border-brand-border shadow-2xs space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${
+                      emailValidationStatus === 'valid'
+                        ? 'bg-brand-mint'
+                        : emailValidationStatus === 'invalid'
+                        ? 'bg-brand-pink'
+                        : 'bg-brand-line'
+                    }"></span>
+                    <span>Contact Person Email</span>
+                  </label>
+                  ${
+                    emailValidationStatus === 'valid'
+                      ? '<span class="text-[10px] font-medium text-brand-mint">Valid email</span>'
+                      : emailValidationStatus === 'invalid'
+                      ? '<span class="text-[10px] font-medium text-brand-pink">Invalid email format</span>'
+                      : '<span class="text-[10px] text-gray-500">Required for complete</span>'
+                  }
+                </div>
+                <input
+                  type="email"
+                  value="${escapeHtml(cinema.contactEmail || '')}"
+                  placeholder="e.g. m.rossi@cinema.it"
+                  data-action="update-contact-email"
+                  data-cinema-id="${cinema.id}"
+                  class="w-full px-3 py-1.5 text-xs rounded-lg border transition focus:outline-none focus:ring-2 ${emailBorderClass}"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Auditorium IP Configuration -->
+          <div class="pt-2 border-t border-brand-border">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-200">
+                  2. Auditorium IP Configuration
+                </h4>
+                <p class="text-xs text-gray-400">
+                  Enter an IPv4 address (e.g., <span class="font-mono-ip text-gray-200">192.168.10.101</span>) or IP range / CIDR (e.g., <span class="font-mono-ip text-gray-200">192.168.10.100-110</span> or <span class="font-mono-ip text-gray-200">10.20.1.0/24</span>)
+                </p>
+              </div>
+
+              <!-- Auditorium Count Stepper -->
+              <div class="flex flex-wrap items-center gap-2 bg-brand-card px-3 py-2 rounded-xl border border-brand-border shadow-2xs">
+                <span class="text-xs font-semibold text-gray-200">Auditoriums:</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    data-action="decrease-screens"
+                    data-cinema-id="${cinema.id}"
+                    class="w-7 h-7 rounded-lg bg-brand-dark hover:bg-brand-border text-gray-200 font-bold flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                    ${cinema.screens.length <= 1 ? 'disabled' : ''}
+                    title="Remove last auditorium"
+                  >
+                    &minus;
+                  </button>
+                  <input
+                    type="number"
+                    min="1"
+                    max="40"
+                    value="${cinema.screens.length}"
+                    data-action="set-screen-count"
+                    data-cinema-id="${cinema.id}"
+                    class="w-14 text-center text-sm font-bold text-white border border-brand-line rounded-lg py-1 focus:outline-none focus:ring-2 focus:ring-brand-cyan"
+                  />
+                  <button
+                    type="button"
+                    data-action="increase-screens"
+                    data-cinema-id="${cinema.id}"
+                    class="w-7 h-7 rounded-lg bg-brand-dark hover:bg-brand-border text-gray-200 font-bold flex items-center justify-center transition cursor-pointer"
+                    title="Add an auditorium"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Individual Auditorium IP Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              ${cinema.screens
+                .map((screen, index) => {
+                  const valStatus = validateIpInput(screen.ip);
+                  const borderStyle =
+                    valStatus === 'valid'
+                      ? 'border-brand-mint/50 bg-brand-card focus:ring-brand-mint focus:border-brand-mint'
+                      : valStatus === 'warning'
+                      ? 'border-brand-yellow/50 bg-brand-yellow/10 focus:ring-brand-yellow focus:border-brand-yellow'
+                      : 'border-brand-line bg-brand-card focus:ring-brand-cyan focus:border-brand-cyan';
+
+                  const statusDot =
+                    valStatus === 'valid'
+                      ? '<span class="w-2 h-2 rounded-full bg-brand-mint" title="Valid IPv4 / CIDR / Range"></span>'
+                      : valStatus === 'warning'
+                      ? '<span class="w-2 h-2 rounded-full bg-brand-yellow" title="Custom format"></span>'
+                      : '<span class="w-2 h-2 rounded-full bg-brand-line" title="Unassigned"></span>';
+
+                  const validationLabel =
+                    valStatus === 'valid'
+                      ? '<span class="text-[10px] font-medium text-brand-mint">Valid format</span>'
+                      : valStatus === 'warning'
+                      ? '<span class="text-[10px] font-medium text-brand-yellow">Custom format</span>'
+                      : '';
+
+                  return `
+                    <div class="bg-brand-card p-3 rounded-xl border border-brand-border shadow-2xs space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-white flex items-center gap-1.5">
+                          ${statusDot}
+                          <span>Auditorium ${screen.screenNumber}</span>
+                        </label>
+                        ${
+                          index === 0 && cinema.screens.length > 1
+                            ? `<button
+                                type="button"
+                                data-action="autofill-ips"
+                                data-cinema-id="${cinema.id}"
+                                class="text-[11px] font-semibold text-brand-cyan hover:text-brand-cyan hover:underline cursor-pointer"
+                                title="Automatically increment the last octet or range from Auditorium 1 across all auditoriums"
+                              >
+                                Auto-fill +1 &rarr;
+                              </button>`
+                            : validationLabel
+                        }
+                      </div>
+                      <input
+                        type="text"
+                        value="${escapeHtml(screen.ip)}"
+                        placeholder="e.g. 192.168.10.${100 + screen.screenNumber}"
+                        data-action="update-screen-ip"
+                        data-cinema-id="${cinema.id}"
+                        data-screen-index="${index}"
+                        class="w-full px-3 py-1.5 text-xs font-mono-ip rounded-lg border transition focus:outline-none focus:ring-2 ${borderStyle}"
+                      />
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+
+          <!-- Section 3: Technical Readiness Checklist -->
+          <div class="pt-2 border-t border-brand-border">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-200">
+                  3. Technical Readiness Checklist
+                </h4>
+                <p class="text-xs text-gray-400">Verify network connectivity, macros, and S&amp;P integration status</p>
+              </div>
+              <button
+                type="button"
+                data-action="toggle-all-checks"
+                data-cinema-id="${cinema.id}"
+                class="self-start sm:self-auto px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-card hover:bg-brand-dark text-gray-200 border border-brand-line transition cursor-pointer"
+              >
+                ${metrics.checkedCount === 4 ? 'Uncheck all' : 'Mark all 4 ready'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${TECH_CHECKLIST_ITEMS.map((item) => {
+                const isChecked = cinema.checks[item.key];
+                return `
+                  <label class="flex items-center gap-3 p-3.5 rounded-xl border transition cursor-pointer select-none ${
+                    isChecked
+                      ? 'bg-brand-mint/10 border-brand-mint/50 shadow-2xs'
+                      : 'bg-brand-card border-brand-border hover:border-brand-cyan/50'
+                  }">
+                    <input
+                      type="checkbox"
+                      class="tech-checkbox"
+                      data-action="toggle-check"
+                      data-cinema-id="${cinema.id}"
+                      data-check-key="${item.key}"
+                      ${isChecked ? 'checked' : ''}
+                    />
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold ${isChecked ? 'text-brand-mint' : 'text-white'}">
+                        ${item.label}
+                      </div>
+                      <div class="text-[11px] ${isChecked ? 'text-brand-mint font-medium' : 'text-gray-500'}">
+                        ${isChecked ? 'Verified / Ready' : 'Pending'}
+                      </div>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Section 4: Technical Notes -->
+          <div class="pt-2 border-t border-brand-border">
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-200 mb-1.5">
+              4. Technical Notes
+            </label>
+            <textarea
+              rows="2"
+              placeholder="Site-specific notes, gateway/subnet info, firewall ports, or local technical contact details..."
+              data-action="update-notes"
+              data-cinema-id="${cinema.id}"
+              class="w-full px-3.5 py-2 text-xs bg-brand-card border border-brand-line rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-cyan resize-y"
+            >${escapeHtml(cinema.notes || '')}</textarea>
+          </div>
+
+          ${
+            cinema.isCustom
+              ? `<div class="pt-3 border-t border-brand-border flex items-center justify-between gap-3">
+                  <span class="text-xs text-gray-400">This cinema was manually added to the network list.</span>
+                  <button
+                    type="button"
+                    data-action="delete-custom-cinema"
+                    data-cinema-id="${cinema.id}"
+                    class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-brand-pink/10 hover:bg-brand-pink/15 text-brand-pink border border-brand-pink/30 transition inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Delete</span>
+                  </button>
+                </div>`
+              : ''
+          }
+        </div>
+      `
+        : '';
+
+      return `
+        <article data-cinema-card-id="${cinema.id}" class="bg-brand-card rounded-2xl border ${
+          isExpanded ? 'border-brand-cyan/50 ring-2 ring-brand-cyan/30 shadow-md' : 'border-brand-border hover:border-brand-line shadow-2xs'
+        } transition overflow-hidden">
+          <!-- Clickable Card Header -->
+          <div
+            data-action="toggle-expand"
+            data-cinema-id="${cinema.id}"
+            class="p-4 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 cursor-pointer select-none hover:bg-brand-card2/70 transition"
+          >
+            <!-- Left: Name, Address, Region -->
+            <div class="flex items-start gap-3.5 min-w-0 flex-1">
+              <button
+                type="button"
+                aria-label="Expand or collapse cinema"
+                class="mt-0.5 w-7 h-7 rounded-lg bg-brand-dark text-gray-300 flex items-center justify-center shrink-0 transition-transform duration-200 ${
+                  isExpanded ? 'rotate-180 bg-brand-cyan/15 text-brand-cyan' : ''
+                }"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-white">
+                    ${escapeHtml(cinema.name)}
+                  </h3>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-brand-dark text-gray-200 border border-brand-border">
+                    ${formatAuditoriumsLabel(cinema.screens.length)}
+                  </span>
+                  ${
+                    cinema.isCustom
+                      ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30">Custom</span>`
+                      : ''
+                  }
+                </div>
+                <p class="text-xs text-gray-400 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span class="inline-flex items-center gap-1.5 min-w-0">
+                    <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span class="truncate">${escapeHtml(cinema.address)}</span>
+                  </span>
+                  ${
+                    cinema.contactName || cinema.contactEmail
+                      ? `<span class="inline-flex items-center gap-1 text-gray-300 font-medium">
+                          <svg class="w-3.5 h-3.5 text-brand-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
+                          <span>${escapeHtml(cinema.contactName || 'Contact')}${cinema.contactEmail ? ` (${escapeHtml(cinema.contactEmail)})` : ''}</span>
+                        </span>`
+                      : ''
+                  }
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Mini-Checklist Badges + Overall Readiness Pill -->
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 pl-10 lg:pl-0 shrink-0">
+              <div class="hidden sm:flex flex-wrap items-center gap-1.5">
+                ${miniChecksHtml}
+              </div>
+              <div class="flex items-center gap-2">
+                ${statusBadgeHtml}
+                ${
+                  cinema.isCustom
+                    ? `<button
+                        type="button"
+                        data-action="delete-custom-cinema"
+                        data-cinema-id="${cinema.id}"
+                        title="Delete custom cinema"
+                        aria-label="Delete custom cinema"
+                        class="p-1.5 rounded-lg text-gray-500 hover:text-brand-pink hover:bg-brand-pink/10 transition cursor-pointer"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+
+          ${expandedPanelHtml}
+        </article>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 6. CARD EVENT LISTENERS
+    // =========================================================================
+    function attachCardEventListeners() {
+      const container = document.getElementById('cinemaGroupsContainer');
+
+      // Expand / Collapse Cinema Card
+      container.querySelectorAll('[data-action="toggle-expand"]').forEach((headerEl) => {
+        headerEl.addEventListener('click', () => {
+          const id = headerEl.getAttribute('data-cinema-id');
+          if (expandedCinemaIds.has(id)) {
+            expandedCinemaIds.delete(id);
+          } else {
+            expandedCinemaIds.add(id);
+          }
+          renderCinemaList();
+        });
+      });
+
+      // Toggle Technical Checkboxes
+      container.querySelectorAll('[data-action="toggle-check"]').forEach((checkbox) => {
+        checkbox.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-cinema-id');
+          const key = e.target.getAttribute('data-check-key');
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema || !(key in cinema.checks)) return;
+
+          cinema.checks[key] = e.target.checked;
+          saveStateToStorage();
+          updateDashboardStats();
+          renderCinemaList();
+        });
+      });
+
+      // Toggle All 4 Technical Checkboxes at Once
+      container.querySelectorAll('[data-action="toggle-all-checks"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-cinema-id');
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema) return;
+
+          const allChecked = TECH_CHECKLIST_ITEMS.every((item) => cinema.checks[item.key]);
+          const targetVal = !allChecked;
+          TECH_CHECKLIST_ITEMS.forEach((item) => {
+            cinema.checks[item.key] = targetVal;
+          });
+
+          saveStateToStorage();
+          updateDashboardStats();
+          renderCinemaList();
+        });
+      });
+
+      // Update Contact Person Name
+      container.querySelectorAll('[data-action="update-contact-name"]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = e.target.getAttribute('data-cinema-id');
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema) return;
+
+          cinema.contactName = e.target.value;
+          saveStateToStorage();
+        });
+
+        input.addEventListener('blur', () => {
+          renderCinemaList();
+        });
+      });
+
+      // Update Contact Person Email
+      container.querySelectorAll('[data-action="update-contact-email"]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = e.target.getAttribute('data-cinema-id');
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema) return;
+
+          cinema.contactEmail = e.target.value;
+          saveStateToStorage();
+        });
+
+        input.addEventListener('blur', () => {
+          renderCinemaList();
+        });
+      });
+
+      // Edit Auditorium IP / Range
+      container.querySelectorAll('[data-action="update-screen-ip"]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = e.target.getAttribute('data-cinema-id');
+          const idx = Number(e.target.getAttribute('data-screen-index'));
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema || !cinema.screens[idx]) return;
+
+          cinema.screens[idx].ip = e.target.value;
+          saveStateToStorage();
+          updateDashboardStats();
+        });
+
+        input.addEventListener('blur', () => {
+          renderCinemaList();
+        });
+      });
+
+      // Auto-fill +1 across all auditoriums from Auditorium 1
+      container.querySelectorAll('[data-action="autofill-ips"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-cinema-id');
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema || cinema.screens.length < 2) return;
+
+          const firstIp = cinema.screens[0].ip.trim();
+
+          // Support single IPv4 (e.g., 192.168.10.101)
+          const singleMatch = firstIp.match(/^(\d{1,3}\.\d{1,3}\.\d{1,3}\.)(\d{1,3})$/);
+          // Support IPv4 range with dash on last octet (e.g., 192.168.10.100-105)
+          const rangeMatch = firstIp.match(/^(\d{1,3}\.\d{1,3}\.\d{1,3}\.)(\d{1,3})\s*-\s*(\d{1,3})$/);
+
+          if (singleMatch) {
+            const prefix = singleMatch[1];
+            const startOctet = parseInt(singleMatch[2], 10);
+
+            cinema.screens.forEach((screen, idx) => {
+              if (idx === 0) return;
+              const nextOctet = Math.min(254, startOctet + idx);
+              screen.ip = `${prefix}${nextOctet}`;
+            });
+          } else if (rangeMatch) {
+            const prefix = rangeMatch[1];
+            const startA = parseInt(rangeMatch[2], 10);
+            const startB = parseInt(rangeMatch[3], 10);
+            const span = Math.max(1, startB - startA + 1);
+
+            cinema.screens.forEach((screen, idx) => {
+              if (idx === 0) return;
+              const nextA = Math.min(254, startA + idx * span);
+              const nextB = Math.min(254, startB + idx * span);
+              screen.ip = `${prefix}${nextA}-${nextB}`;
+            });
+          } else {
+            showToast('Enter a valid IPv4 address or range in Auditorium 1 first (e.g. 192.168.10.101) to auto-fill.', 'info');
+            return;
+          }
+
+          saveStateToStorage();
+          updateDashboardStats();
+          renderCinemaList();
+          showToast(`Auto-filled IP allocations for all ${cinema.screens.length} auditoriums in ${cinema.name}.`, 'success');
+        });
+      });
+
+      // Adjust Auditorium Count (- / + / direct input)
+      container.querySelectorAll('[data-action="decrease-screens"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-cinema-id');
+          adjustCinemaScreenCount(id, -1, true);
+        });
+      });
+
+      container.querySelectorAll('[data-action="increase-screens"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-cinema-id');
+          adjustCinemaScreenCount(id, 1, true);
+        });
+      });
+
+      container.querySelectorAll('[data-action="set-screen-count"]').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-cinema-id');
+          const targetVal = parseInt(e.target.value, 10);
+          if (!isNaN(targetVal)) {
+            adjustCinemaScreenCount(id, targetVal, false);
+          }
+        });
+      });
+
+      // Update Technical Notes
+      container.querySelectorAll('[data-action="update-notes"]').forEach((textarea) => {
+        textarea.addEventListener('input', (e) => {
+          const id = e.target.getAttribute('data-cinema-id');
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema) return;
+
+          cinema.notes = e.target.value;
+          saveStateToStorage();
+        });
+      });
+
+      // Open Delete Confirmation Modal for Custom Cinema
+      container.querySelectorAll('[data-action="delete-custom-cinema"]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-cinema-id');
+          const cinema = cinemaRecords.find((c) => c.id === id);
+          if (!cinema || !cinema.isCustom) return;
+
+          pendingDeleteCinemaId = id;
+          document.getElementById('deleteCinemaTargetName').textContent = cinema.name;
+          document.getElementById('deleteCinemaModal').classList.remove('hidden');
+        });
+      });
+    }
+
+    function adjustCinemaScreenCount(cinemaId, valueOrDelta, isRelative) {
+      const cinema = cinemaRecords.find((c) => c.id === cinemaId);
+      if (!cinema) return;
+
+      const currentCount = cinema.screens.length;
+      const nextCount = Math.max(1, Math.min(40, isRelative ? currentCount + valueOrDelta : valueOrDelta));
+
+      if (nextCount > currentCount) {
+        for (let i = currentCount + 1; i <= nextCount; i++) {
+          cinema.screens.push({ screenNumber: i, ip: '' });
+        }
+      } else if (nextCount < currentCount) {
+        cinema.screens = cinema.screens.slice(0, nextCount);
+      }
+
+      saveStateToStorage();
+      updateDashboardStats();
+      renderCinemaList();
+    }
+
+    // =========================================================================
+    // 7. EXPORT & IMPORT (JSON AND CSV IN ENGLISH)
+    // =========================================================================
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAsJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        network: 'Rai Pubblicità',
+        totalCinemas: cinemaRecords.length,
+        cinemas: cinemaRecords
+      };
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadFile(JSON.stringify(payload, null, 2), `rai_pubblicita_cinemas_${dateStr}.json`, 'application/json');
+      showToast('Exported full cinema configuration as JSON.', 'success');
+    }
+
+    function exportAsCsv() {
+      const headers = [
+        'Cinema ID',
+        'Chain / Group',
+        'Cinema Name',
+        'Address',
+        'City',
+        'Region',
+        'Contact Person Name',
+        'Contact Person Email',
+        'Total Auditoriums',
+        'Auditorium Number',
+        'IP Address / Range',
+        'Macro Ready',
+        'Unit Connect to S&P',
+        'Internet Connect',
+        'Ports Open',
+        'Technical Notes'
+      ];
+
+      const escapeCsv = (val) => {
+        const str = String(val ?? '');
+        if (str.includes(',') || str.includes(';') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const rows = [headers.join(',')];
+
+      cinemaRecords.forEach((cinema) => {
+        cinema.screens.forEach((screen) => {
+          rows.push(
+            [
+              cinema.id,
+              cinema.chain,
+              cinema.name,
+              cinema.address,
+              cinema.city,
+              cinema.region,
+              cinema.contactName || '',
+              cinema.contactEmail || '',
+              cinema.screens.length,
+              screen.screenNumber,
+              screen.ip,
+              cinema.checks.macroReady ? 'Yes' : 'No',
+              cinema.checks.unitConnectSP ? 'Yes' : 'No',
+              cinema.checks.internetConnect ? 'Yes' : 'No',
+              cinema.checks.portsOpen ? 'Yes' : 'No',
+              cinema.notes || ''
+            ]
+              .map(escapeCsv)
+              .join(',')
+          );
+        });
+      });
+
+      const csvContent = '\uFEFF' + rows.join('\n');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadFile(csvContent, `rai_pubblicita_cinemas_${dateStr}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Exported auditorium IP & readiness table as CSV.', 'success');
+    }
+
+    function handleFileImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target?.result || '');
+          if (file.name.toLowerCase().endsWith('.csv')) {
+            importFromCsvText(text);
+          } else {
+            importFromJsonText(text);
+          }
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Failed to import file. Please verify the JSON or CSV structure.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function importFromJsonText(text) {
+      const parsed = JSON.parse(text);
+      const list = Array.isArray(parsed) ? parsed : parsed?.cinemas;
+      if (!Array.isArray(list)) {
+        throw new Error('Invalid JSON structure');
+      }
+
+      const incomingMap = new Map(list.filter((c) => c && c.id).map((c) => [c.id, c]));
+      const existingIds = new Set(cinemaRecords.map((c) => c.id));
+      let updatedCount = 0;
+
+      cinemaRecords.forEach((cinema) => {
+        const inc = incomingMap.get(cinema.id);
+        if (!inc) return;
+
+        if (typeof inc.contactName === 'string') {
+          cinema.contactName = inc.contactName;
+        }
+        if (typeof inc.contactEmail === 'string') {
+          cinema.contactEmail = inc.contactEmail;
+        }
+        if (Array.isArray(inc.screens) && inc.screens.length > 0) {
+          cinema.screens = inc.screens.map((s, idx) => ({
+            screenNumber: idx + 1,
+            ip: typeof s.ip === 'string' ? s.ip : ''
+          }));
+        }
+        if (inc.checks) {
+          cinema.checks.macroReady = Boolean(inc.checks.macroReady);
+          cinema.checks.unitConnectSP = Boolean(inc.checks.unitConnectSP);
+          cinema.checks.internetConnect = Boolean(inc.checks.internetConnect);
+          cinema.checks.portsOpen = Boolean(inc.checks.portsOpen);
+        }
+        if (typeof inc.notes === 'string') {
+          cinema.notes = inc.notes;
+        }
+        updatedCount++;
+      });
+
+      list.forEach((inc) => {
+        if (!inc || !inc.id || existingIds.has(inc.id) || !inc.name || !inc.address) return;
+        const validScreens = Array.isArray(inc.screens) && inc.screens.length > 0
+          ? inc.screens.map((s, idx) => ({
+              screenNumber: idx + 1,
+              ip: typeof s.ip === 'string' ? s.ip : ''
+            }))
+          : [{ screenNumber: 1, ip: '' }];
+
+        cinemaRecords.push({
+          id: String(inc.id),
+          name: String(inc.name),
+          chain: normalizeChainName(inc.chain),
+          address: String(inc.address),
+          city: String(inc.city || ''),
+          region: String(inc.region || 'Custom Added'),
+          contactName: typeof inc.contactName === 'string' ? inc.contactName : '',
+          contactEmail: typeof inc.contactEmail === 'string' ? inc.contactEmail : '',
+          isCustom: true,
+          screens: validScreens,
+          checks: {
+            macroReady: Boolean(inc.checks?.macroReady),
+            unitConnectSP: Boolean(inc.checks?.unitConnectSP),
+            internetConnect: Boolean(inc.checks?.internetConnect),
+            portsOpen: Boolean(inc.checks?.portsOpen)
+          },
+          notes: typeof inc.notes === 'string' ? inc.notes : ''
+        });
+        existingIds.add(inc.id);
+        updatedCount++;
+      });
+
+      saveStateToStorage();
+      renderChainFilters();
+      updateDashboardStats();
+      renderCinemaList();
+      showToast(`Imported configuration for ${updatedCount} cinemas from JSON.`, 'success');
+    }
+
+    function importFromCsvText(text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).filter((line) => line.trim().length > 0);
+      if (lines.length < 2) throw new Error('Empty CSV file');
+
+      const delimiter = lines[0].includes(';') ? ';' : ',';
+      const parseLine = (line) => {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delimiter && !inQuotes) {
+            result.push(current);
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current);
+        return result;
+      };
+
+      const headerCols = parseLine(lines[0]).map((h) => h.trim().toLowerCase());
+      const hasContactCols = headerCols.includes('contact person name');
+
+      const groupedById = new Map();
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseLine(lines[i]);
+        const id = cols[0]?.trim();
+        if (!id) continue;
+
+        if (!groupedById.has(id)) {
+          groupedById.set(id, {
+            chain: normalizeChainName((cols[1] || '').trim()),
+            name: (cols[2] || '').trim(),
+            address: (cols[3] || '').trim(),
+            city: (cols[4] || '').trim(),
+            region: (cols[5] || '').trim(),
+            contactName: hasContactCols ? (cols[6] || '').trim() : '',
+            contactEmail: hasContactCols ? (cols[7] || '').trim() : '',
+            screens: [],
+            checks: {
+              macroReady: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 11 : 9]?.trim() || ''),
+              unitConnectSP: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 12 : 10]?.trim() || ''),
+              internetConnect: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 13 : 11]?.trim() || ''),
+              portsOpen: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 14 : 12]?.trim() || '')
+            },
+            notes: cols[hasContactCols ? 15 : 13] || ''
+          });
+        }
+
+        const screenNumIdx = hasContactCols ? 9 : 7;
+        const ipIdx = hasContactCols ? 10 : 8;
+        const screenNum = parseInt(cols[screenNumIdx], 10) || groupedById.get(id).screens.length + 1;
+        groupedById.get(id).screens.push({
+          screenNumber: screenNum,
+          ip: (cols[ipIdx] || '').trim()
+        });
+      }
+
+      const existingIds = new Set(cinemaRecords.map((c) => c.id));
+      let updatedCount = 0;
+
+      cinemaRecords.forEach((cinema) => {
+        const inc = groupedById.get(cinema.id);
+        if (!inc) return;
+
+        if (hasContactCols) {
+          cinema.contactName = inc.contactName;
+          cinema.contactEmail = inc.contactEmail;
+        }
+        if (inc.screens.length > 0) {
+          inc.screens.sort((a, b) => a.screenNumber - b.screenNumber);
+          cinema.screens = inc.screens.map((s, idx) => ({
+            screenNumber: idx + 1,
+            ip: s.ip
+          }));
+        }
+        cinema.checks = inc.checks;
+        cinema.notes = inc.notes;
+        updatedCount++;
+      });
+
+      groupedById.forEach((inc, id) => {
+        if (existingIds.has(id) || !inc.name || !inc.address) return;
+        inc.screens.sort((a, b) => a.screenNumber - b.screenNumber);
+        cinemaRecords.push({
+          id,
+          name: inc.name,
+          chain: inc.chain,
+          address: inc.address,
+          city: inc.city,
+          region: inc.region || 'Custom Added',
+          contactName: inc.contactName || '',
+          contactEmail: inc.contactEmail || '',
+          isCustom: true,
+          screens: inc.screens.length > 0
+            ? inc.screens.map((s, idx) => ({ screenNumber: idx + 1, ip: s.ip }))
+            : [{ screenNumber: 1, ip: '' }],
+          checks: inc.checks,
+          notes: inc.notes
+        });
+        existingIds.add(id);
+        updatedCount++;
+      });
+
+      saveStateToStorage();
+      renderChainFilters();
+      updateDashboardStats();
+      renderCinemaList();
+      showToast(`Imported configuration for ${updatedCount} cinemas from CSV.`, 'success');
+    }
+
+    // =========================================================================
+    // 7B. OVERVIEW MODAL RENDERING & NAVIGATION
+    // =========================================================================
+    function renderOverviewModal() {
+      const listContainer = document.getElementById('overviewListContainer');
+      const enriched = cinemaRecords.map((cinema) => ({
+        cinema,
+        metrics: getCinemaMetrics(cinema)
+      }));
+
+      const totalCount = enriched.length;
+      const greenCount = enriched.filter((item) => item.metrics.isCompletelyFilled).length;
+      const redCount = totalCount - greenCount;
+
+      document.getElementById('overviewCountAll').textContent = totalCount;
+      document.getElementById('overviewCountGreen').textContent = greenCount;
+      document.getElementById('overviewCountRed').textContent = redCount;
+
+      // Update active filter pill styling
+      document.querySelectorAll('.overview-filter-btn').forEach((btn) => {
+        const filterVal = btn.getAttribute('data-overview-filter');
+        const isActive = filterVal === overviewStatusFilter;
+        if (filterVal === 'ALL') {
+          btn.className = `overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            isActive ? 'bg-white text-black border-white' : 'bg-brand-dark text-gray-200 border-brand-border hover:bg-brand-border'
+          }`;
+        } else if (filterVal === 'GREEN') {
+          btn.className = `overview-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            isActive ? 'bg-brand-mint text-black border-brand-mint' : 'bg-brand-mint/10 text-brand-mint border-brand-mint/30 hover:bg-brand-mint/15'
+          }`;
+        } else if (filterVal === 'RED') {
+          btn.className = `overview-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            isActive ? 'bg-brand-pink text-black border-brand-pink' : 'bg-brand-pink/10 text-brand-pink border-brand-pink/30 hover:bg-brand-pink/15'
+          }`;
+        }
+      });
+
+      const q = overviewSearchQuery.trim().toLowerCase();
+      const filteredItems = enriched.filter(({ cinema, metrics }) => {
+        if (overviewStatusFilter === 'GREEN' && !metrics.isCompletelyFilled) return false;
+        if (overviewStatusFilter === 'RED' && metrics.isCompletelyFilled) return false;
+        if (!q) return true;
+        return (
+          cinema.name.toLowerCase().includes(q) ||
+          cinema.chain.toLowerCase().includes(q) ||
+          cinema.city.toLowerCase().includes(q) ||
+          (cinema.contactName || '').toLowerCase().includes(q) ||
+          (cinema.contactEmail || '').toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('overviewFilteredCount').textContent = filteredItems.length;
+
+      if (filteredItems.length === 0) {
+        listContainer.innerHTML = `
+          <div class="p-10 text-center text-xs text-gray-400">
+            No cinemas match the selected overview filter.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filteredItems
+        .map(({ cinema, metrics }) => {
+          const isComplete = metrics.isCompletelyFilled;
+          const dotHtml = isComplete
+            ? `<span class="w-3.5 h-3.5 rounded-full bg-brand-mint ring-4 ring-brand-mint/45 shrink-0" title="Complete: All fields, auditorium IPs, and checks verified"></span>`
+            : `<span class="w-3.5 h-3.5 rounded-full bg-brand-pink ring-4 ring-brand-pink/45 shrink-0" title="Incomplete: Missing required details"></span>`;
+
+          const contactSummary = cinema.contactName || cinema.contactEmail
+            ? `${escapeHtml(cinema.contactName || 'Unnamed contact')}${cinema.contactEmail ? ` • ${escapeHtml(cinema.contactEmail)}` : ''}`
+            : 'No contact person assigned';
+
+          const statusSummaryHtml = isComplete
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-mint/10 text-brand-mint border border-brand-mint/30 whitespace-nowrap">
+                Complete (${metrics.totalScreens}/${metrics.totalScreens} IPs • 4/4 checks)
+              </span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-brand-pink/10 text-brand-pink border border-brand-pink/30">
+                Missing: ${escapeHtml(metrics.missingItems.join(', '))}
+              </span>`;
+
+          return `
+            <button
+              type="button"
+              data-overview-cinema-id="${cinema.id}"
+              class="overview-row-btn w-full text-left px-5 sm:px-6 py-3.5 hover:bg-brand-card2 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer group"
+            >
+              <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div class="mt-1 sm:mt-0 shrink-0">${dotHtml}</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold text-white group-hover:text-brand-cyan transition">
+                      ${escapeHtml(cinema.name)}
+                    </span>
+                    <span class="text-[11px] text-gray-400 font-medium">
+                      ${escapeHtml(cinema.chain)}${cinema.city ? ` • ${escapeHtml(cinema.city)}` : ''}
+                    </span>
+                  </div>
+                  <div class="text-xs text-gray-400 mt-0.5 truncate">
+                    ${contactSummary}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-2.5 pl-7 sm:pl-0 shrink-0">
+                ${statusSummaryHtml}
+                <svg class="w-4 h-4 text-gray-500 group-hover:text-brand-cyan group-hover:translate-x-0.5 transition shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      listContainer.querySelectorAll('.overview-row-btn').forEach((rowBtn) => {
+        rowBtn.addEventListener('click', () => {
+          const cinemaId = rowBtn.getAttribute('data-overview-cinema-id');
+          closeOverviewModal();
+          jumpToCinemaInMainList(cinemaId);
+        });
+      });
+    }
+
+    function openOverviewModal() {
+      renderOverviewModal();
+      document.getElementById('overviewModal').classList.remove('hidden');
+    }
+
+    function closeOverviewModal() {
+      document.getElementById('overviewModal').classList.add('hidden');
+    }
+
+    function jumpToCinemaInMainList(cinemaId) {
+      // Ensure main filters won't hide the selected cinema
+      selectedChainFilter = 'ALL';
+      selectedStatusFilter = 'ALL';
+      searchQuery = '';
+      document.getElementById('statusFilter').value = 'ALL';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+
+      expandedCinemaIds.add(cinemaId);
+      renderChainFilters();
+      renderCinemaList();
+
+      setTimeout(() => {
+        const cardEl = document.querySelector(`[data-cinema-card-id="${cinemaId}"]`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 60);
+    }
+
+    // =========================================================================
+    // 8. INITIALIZE GLOBAL CONTROLS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+
+      // Expand first cinema by default so users immediately see the IP & checklist controls
+      if (cinemaRecords.length > 0) {
+        expandedCinemaIds.add(cinemaRecords[0].id);
+      }
+
+      renderChainFilters();
+      updateDashboardStats();
+      renderCinemaList();
+
+      // Search input
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+        renderCinemaList();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderCinemaList();
+      });
+
+      // Chain dropdown filter
+      document.getElementById('chainDropdownFilter').addEventListener('change', (e) => {
+        selectedChainFilter = e.target.value;
+        renderChainFilters();
+        renderCinemaList();
+      });
+
+      // Status dropdown filter
+      document.getElementById('statusFilter').addEventListener('change', (e) => {
+        selectedStatusFilter = e.target.value;
+        renderCinemaList();
+      });
+
+      // Expand / Collapse All
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        getFilteredCinemas().forEach((c) => expandedCinemaIds.add(c.id));
+        renderCinemaList();
+      });
+
+      document.getElementById('collapseAllBtn').addEventListener('click', () => {
+        expandedCinemaIds.clear();
+        renderCinemaList();
+      });
+
+      // Export & Import
+      document.getElementById('exportJsonBtn').addEventListener('click', exportAsJson);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportAsCsv);
+      document.getElementById('importFileInput').addEventListener('change', handleFileImport);
+
+      // Reset Confirmation Modal
+      const confirmModal = document.getElementById('confirmModal');
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+      });
+
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        cinemaRecords = DEFAULT_CINEMAS.map(createInitialCinemaRecord);
+        if (selectedChainFilter !== 'ALL' && !cinemaRecords.some((c) => c.chain === selectedChainFilter)) {
+          selectedChainFilter = 'ALL';
+        }
+        saveStateToStorage();
+        renderChainFilters();
+        updateDashboardStats();
+        renderCinemaList();
+        confirmModal.classList.add('hidden');
+        showToast('All cinema data has been reset to defaults.', 'info');
+      });
+
+      // Add New Cinema Modal & Form
+      const createCinemaModal = document.getElementById('createCinemaModal');
+      const createCinemaForm = document.getElementById('createCinemaForm');
+      const newCinemaNameInput = document.getElementById('newCinemaName');
+      const newCinemaAddressInput = document.getElementById('newCinemaAddress');
+      const newCinemaContactNameInput = document.getElementById('newCinemaContactName');
+      const newCinemaContactEmailInput = document.getElementById('newCinemaContactEmail');
+      const newCinemaScreensInput = document.getElementById('newCinemaScreens');
+      const newCinemaRegionInput = document.getElementById('newCinemaRegion');
+      const newCinemaChainSelect = document.getElementById('newCinemaChainSelect');
+      const customChainInputWrapper = document.getElementById('customChainInputWrapper');
+      const newCinemaCustomChainInput = document.getElementById('newCinemaCustomChain');
+
+      // Overview Modal Controls
+      const overviewModal = document.getElementById('overviewModal');
+      document.getElementById('openOverviewBtn').addEventListener('click', openOverviewModal);
+      document.getElementById('closeOverviewModalBtn').addEventListener('click', closeOverviewModal);
+      document.getElementById('closeOverviewFooterBtn').addEventListener('click', closeOverviewModal);
+
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) closeOverviewModal();
+      });
+
+      document.querySelectorAll('.overview-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          overviewStatusFilter = btn.getAttribute('data-overview-filter');
+          renderOverviewModal();
+        });
+      });
+
+      document.getElementById('overviewSearchInput').addEventListener('input', (e) => {
+        overviewSearchQuery = e.target.value;
+        renderOverviewModal();
+      });
+
+      function openCreateCinemaModal() {
+        createCinemaForm.reset();
+        newCinemaScreensInput.value = '1';
+        customChainInputWrapper.classList.add('hidden');
+        createCinemaModal.classList.remove('hidden');
+        setTimeout(() => newCinemaNameInput.focus(), 50);
+      }
+
+      function closeCreateCinemaModal() {
+        createCinemaModal.classList.add('hidden');
+      }
+
+      document.getElementById('openCreateCinemaBtn').addEventListener('click', openCreateCinemaModal);
+      document.getElementById('closeCreateCinemaModalBtn').addEventListener('click', closeCreateCinemaModal);
+      document.getElementById('cancelCreateCinemaBtn').addEventListener('click', closeCreateCinemaModal);
+
+      createCinemaModal.addEventListener('click', (e) => {
+        if (e.target === createCinemaModal) closeCreateCinemaModal();
+      });
+
+      document.getElementById('decreaseNewScreensBtn').addEventListener('click', () => {
+        const current = parseInt(newCinemaScreensInput.value, 10) || 1;
+        newCinemaScreensInput.value = String(Math.max(1, current - 1));
+      });
+
+      document.getElementById('increaseNewScreensBtn').addEventListener('click', () => {
+        const current = parseInt(newCinemaScreensInput.value, 10) || 1;
+        newCinemaScreensInput.value = String(Math.min(30, current + 1));
+      });
+
+      newCinemaChainSelect.addEventListener('change', (e) => {
+        const isCustomChain = e.target.value === '__CUSTOM__';
+        customChainInputWrapper.classList.toggle('hidden', !isCustomChain);
+        if (isCustomChain) {
+          setTimeout(() => newCinemaCustomChainInput.focus(), 30);
+        }
+      });
+
+      createCinemaForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const name = newCinemaNameInput.value.trim();
+        const address = newCinemaAddressInput.value.trim();
+        const contactName = newCinemaContactNameInput.value.trim();
+        const contactEmail = newCinemaContactEmailInput.value.trim();
+        const rawScreens = parseInt(newCinemaScreensInput.value, 10);
+        const screenCount = Math.max(1, Math.min(30, isNaN(rawScreens) ? 1 : rawScreens));
+        const region = newCinemaRegionInput.value.trim() || 'Custom Added';
+
+        if (contactEmail && validateEmailInput(contactEmail) !== 'valid') {
+          showToast('Please enter a valid email address for the contact person.', 'error');
+          newCinemaContactEmailInput.focus();
+          return;
+        }
+
+        let chain = newCinemaChainSelect.value;
+        if (chain === '__CUSTOM__') {
+          chain = newCinemaCustomChainInput.value.trim() || 'Custom / Independent Cinemas';
+        }
+
+        if (!name || !address) {
+          showToast('Please enter both the cinema name and full address.', 'error');
+          return;
+        }
+
+        const slug = name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'cinema';
+        const newId = `custom-${slug}-${Date.now().toString(36)}`;
+
+        const newRecord = createInitialCinemaRecord({
+          id: newId,
+          name,
+          chain,
+          address,
+          city: region,
+          region,
+          contactName,
+          contactEmail,
+          defaultScreens: screenCount,
+          isCustom: true
+        });
+
+        cinemaRecords.push(newRecord);
+        expandedCinemaIds.add(newId);
+
+        if (selectedChainFilter !== 'ALL' && selectedChainFilter !== chain) {
+          selectedChainFilter = 'ALL';
+        }
+        if (selectedStatusFilter === 'READY' || selectedStatusFilter === 'IN_PROGRESS') {
+          selectedStatusFilter = 'ALL';
+          document.getElementById('statusFilter').value = 'ALL';
+        }
+
+        saveStateToStorage();
+        renderChainFilters();
+        updateDashboardStats();
+        renderCinemaList();
+        closeCreateCinemaModal();
+
+        showToast(`Created "${name}" with ${formatAuditoriumsLabel(screenCount)}.`, 'success');
+
+        setTimeout(() => {
+          const cardEl = document.querySelector(`[data-cinema-card-id="${newId}"]`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 80);
+      });
+
+      // Delete Custom Cinema Confirmation Modal
+      const deleteCinemaModal = document.getElementById('deleteCinemaModal');
+      document.getElementById('cancelDeleteCinemaBtn').addEventListener('click', () => {
+        pendingDeleteCinemaId = null;
+        deleteCinemaModal.classList.add('hidden');
+      });
+
+      document.getElementById('confirmDeleteCinemaBtn').addEventListener('click', () => {
+        if (!pendingDeleteCinemaId) return;
+        const target = cinemaRecords.find((c) => c.id === pendingDeleteCinemaId);
+        cinemaRecords = cinemaRecords.filter((c) => c.id !== pendingDeleteCinemaId);
+        expandedCinemaIds.delete(pendingDeleteCinemaId);
+
+        if (selectedChainFilter !== 'ALL' && !cinemaRecords.some((c) => c.chain === selectedChainFilter)) {
+          selectedChainFilter = 'ALL';
+        }
+
+        saveStateToStorage();
+        renderChainFilters();
+        updateDashboardStats();
+        renderCinemaList();
+        deleteCinemaModal.classList.add('hidden');
+        showToast(`Deleted "${target ? target.name : 'the cinema'}".`, 'info');
+        pendingDeleteCinemaId = null;
+      });
+    });
+  </script>
+</body>
+</html>

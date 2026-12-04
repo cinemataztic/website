@@ -1,7 +1,7 @@
 # robots.txt for www.cinemataztic.com
 # All pages may be crawled. The folders and files below are working files that are in the repository
 # (and so on GitHub Pages) but are not part of the site.
-# The music library (page and audio previews) and the deliveries page are for clients only: search engines
+# The music library (page and audio previews), the deliveries page and the onboarding tool are for clients only: search engines
 # read their noindex tag, the audio files are not crawled at all, and AI crawlers may fetch none of it.
 User-agent: *
 Allow: /
@@ -36,5 +36,6 @@ Disallow: /index-v1.html
 Disallow: /assets/music/
 Disallow: /music-library.html
 Disallow: /deliveries.html
+Disallow: /onboarding.html
 
 Sitemap: https://www.cinemataztic.com/sitemap.xml
