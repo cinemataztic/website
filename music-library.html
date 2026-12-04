@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music library — Cinemataztic</title>
+    <meta name="description" content="Listen to the music we can use in your CineGame, sorted by genre.">
+    <!-- A tool for advertisers: kept out of search engines -->
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://www.cinemataztic.com/music-library.html">
+    <!-- Favicon: the Cinemataztic mark (SVG for modern browsers, ICO as fallback, PNG for the iPhone home screen) -->
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <!-- Google Analytics 4 (not on a local preview, so testing doesn't count as visits) -->
+    <script>
+        if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+            const ga = Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-NSK27WGTDK' });
+            document.head.appendChild(ga);
+        }
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-NSK27WGTDK');
+    </script>
+    <!-- Page transition (same as the old site): loads first, so arriving pages start covered -->
+    <script src="assets/js/page-transition.js?v=3"></script>
+    <!-- Menu logo turns into the round mark when scrolling -->
+    <script src="assets/js/site-header.js?v=19" defer></script>
+    <style>
+        /* Premium buttons: light from above, a soft drop shadow, and a light sweep on hover */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.06) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 1px 2px rgba(0, 0, 0, 0.25),
+                0 8px 20px -6px rgba(0, 0, 0, 0.45);
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 600ms ease;
+        }
+        .btn-shine:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 2px 4px rgba(0, 0, 0, 0.25),
+                0 14px 28px -8px rgba(0, 0, 0, 0.5);
+        }
+        .btn-shine:hover::after { transform: translateX(120%); }
+        .btn-shine:active { transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-shine:hover { transform: none; }
+            .btn-shine::after { display: none; }
+        }
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .animate-blink {
+            animation: cursorBlink 1s infinite;
+        }
+        /* Menu sits on the blue hero: blue bar with dark text while the hero is in view */
+        header { transition: background-color 250ms linear, color 250ms linear, border-color 250ms linear; }
+        header.on-hero { background-color: #3dc0c8 !important; border-color: rgba(26, 26, 26, 0.12) !important; color: #1a1a1a; }
+        header.on-hero .text-white { color: #1a1a1a !important; }
+        header.on-hero #mobileDrawer { color: rgba(255, 255, 255, 0.87); }
+        /* Chapter bar: the chapter in view gets a cyan underline */
+        #guideNav a.is-active { color: rgba(255, 255, 255, 0.87); border-color: #3dc0c8; }
+        /* Section headings: one size everywhere, set so the longest word ("TRANSFORMATION")
+           fits the narrow sidebar column; it scales with the screen width */
+        .section-title { font-size: clamp(1.75rem, 8.4vw, 3rem); }
+        @media (min-width: 1024px) { .section-title { font-size: 2.1vw; } }
+        /* Screens with ordinary pixels (like most external monitors): the thin, grey body text gets hard to read
+           there, so text is drawn with normal smoothing, paragraphs a little heavier and the grey a little
+           lighter. Retina screens are unchanged */
+        @media (max-resolution: 1.5dppx), (-webkit-max-device-pixel-ratio: 1.5) {
+            body.antialiased { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+            body p, body li { font-weight: 500; }
+            body .text-gray-400 { color: #d1d5db; }
+        }
+        /* Hero text beside the big heading: 16px up to about 1500px wide, then it grows with the screen (to 24px)
+           so it doesn't look tiny on big screens. The small second paragraph keeps its size relative to it */
+        .hero-copy.text-base { font-size: clamp(1.0625rem, 0.45rem + 0.7vw, 1.7rem); }
+        .hero-copy .text-sm { font-size: 0.875em; }
+    </style>
+
+    <style>
+        /* ---------- MUSIC LIBRARY ---------- */
+        .ml-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+        .ml-chip { padding: 9px 14px; border-radius: 999px; border: 1px solid #3a3a3a; background: #1a1a1a; color: #d1d5db; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+        .ml-chip small { margin-left: 4px; font-size: 11px; color: #6b7280; }
+        .ml-chip:hover { border-color: #6b7280; color: #fff; }
+        .ml-chip.is-on { border-color: #3dc0c8; background: rgba(61, 192, 200, .12); color: #fff; }
+        .ml-chip.is-on small { color: #3dc0c8; }
+
+        .ml-genre + .ml-genre { margin-top: 40px; }
+        .ml-genre h2 { display: flex; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; margin: 0 0 12px; }
+        .ml-genre h2 small { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #6b7280; }
+        .ml-list { border-top: 1px solid #3a3a3a; }
+
+        .ml-track { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 12px 4px; border-bottom: 1px solid #3a3a3a; }
+        .ml-play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #282828; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; transition: background .15s, color .15s; }
+        .ml-play .fa-play { margin-left: 3px; }
+        .ml-play:hover { background: #3dc0c8; color: #111; }
+        .ml-track.is-playing .ml-play { background: #3dc0c8; color: #111; }
+        .ml-title { font-size: 15px; font-weight: 600; color: #fff; overflow-wrap: anywhere; }
+        .ml-track.is-playing .ml-title { color: #3dc0c8; }
+        .ml-time { font-size: 13px; color: #9ca3af; font-variant-numeric: tabular-nums; }
+        /* Progress bar: shown on the playing track, click or drag to jump */
+        .ml-bar { grid-column: 2 / -1; height: 4px; border-radius: 4px; background: #3a3a3a; cursor: pointer; position: relative; display: none; }
+        .ml-bar::after { content: ''; position: absolute; inset: -8px 0; }
+        .ml-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: #3dc0c8; }
+        .ml-track.is-on .ml-bar { display: block; }
+
+        .ml-note { margin-top: 40px; font-size: 13px; color: #9ca3af; }
+    </style>
+    <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS, built once for the whole site (classes from all pages and scripts) -->
+    <link rel="stylesheet" href="assets/css/site.css?v=7">
+</head>
+<body class="bg-brand-dark text-white font-sans antialiased selection:bg-brand-cyan selection:text-black min-h-screen flex flex-col">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/80 backdrop-blur-md border-b border-brand-border">
+        <div class="w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center space-x-2 group">
+                <span class="text-2xl sm:text-3xl font-logo font-bold tracking-[0.05em] uppercase text-white group-hover:opacity-90 transition">
+                    CINEMATAZTIC
+                </span>
+            </a>
+
+            <nav class="hidden md:flex items-center space-x-8 text-xs font-bold tracking-widest uppercase">
+                <a href="cases.html" class="hover:text-brand-cyan transition">Cases</a>
+                <a href="products.html" class="hover:text-brand-cyan transition">Products</a>
+                <a href="technology.html" class="hover:text-brand-cyan transition">Technology</a>
+                <a href="contact.html" class="btn-shine px-5 py-2.5 bg-white text-brand-dark hover:bg-brand-dark hover:text-white transition">Contact</a>
+                <a href="https://support.cinemataztic.com" class="text-lg hover:text-brand-cyan transition" aria-label="Technical support" title="Technical support"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></a>
+            </nav>
+
+            <button id="mobileMenuBtn" class="md:hidden text-2xl text-white focus:outline-none" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobileDrawer" class="hidden md:hidden bg-brand-dark/95 border-b border-brand-border px-6 py-6 space-y-4">
+            <a href="cases.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Cases</a>
+            <a href="products.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Products</a>
+            <a href="technology.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Technology</a>
+            <a href="contact.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Contact</a>
+            <a href="https://support.cinemataztic.com" class="block text-lg font-bold uppercase hover:text-brand-cyan">Support <i class="fa-regular fa-circle-question ml-2" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <main class="flex-grow pt-20">
+
+        <!-- MUSIC LIBRARY: music we can use in a CineGame, to listen to only (low quality, no download). Same layout as the cases page -->
+        <section class="w-full px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-b border-brand-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+
+                <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                    <span class="block text-xs font-bold uppercase tracking-widest text-brand-yellow">For advertisers</span>
+                    <h1 class="section-title font-black uppercase !leading-none">Music library</h1>
+                    <p class="text-sm text-gray-400 leading-relaxed">Don't have music for your game? Pick a track from our library and we'll use it in your CineGame.</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">The tracks here are previews in lower quality. The game uses the full-quality version.</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">Tell us the name of the track you want at <a href="mailto:game@cinemataztic.com" class="text-white underline decoration-brand-orange underline-offset-4 hover:text-brand-cyan">game@cinemataztic.com</a>.</p>
+                    <a href="deliveries.html" class="inline-flex items-center gap-2 text-sm text-white hover:text-brand-cyan transition"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Deliveries</a>
+                </aside>
+
+                <div class="lg:col-span-9">
+                    <div class="ml-chips" id="mlChips" role="group" aria-label="Genre"></div>
+                    <div id="mlList"></div>
+                    <p class="ml-note">Can't find what you're looking for? Send us a reference and we'll find something that fits.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-black border-t border-brand-border text-sm text-gray-500">
+        <!-- LET'S TALK: same sidebar layout as the page sections -->
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28 border-b border-brand-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                <aside class="lg:col-span-3 space-y-6">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Contact</span>
+                    <h2 class="section-title font-black uppercase !leading-none text-white">Let’s Talk</h2>
+                    <a href="contact.html" class="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">Contact</a>
+                    <div class="space-y-1">
+                        <a href="tel:+4531667341" class="block text-lg font-bold text-white hover:text-brand-cyan transition">+45 31 66 73 41</a>
+                        <span class="block text-xs text-gray-400">(Not for support related inquiries)</span>
+                    </div>
+                </aside>
+                <!-- Resources, The App and Partners sit close together and wrap on narrow phones -->
+                <div class="lg:col-span-9 flex flex-wrap gap-10 lg:gap-16">
+                <!-- RESOURCES: links that are not in the top menu -->
+                <nav class="space-y-6" aria-label="Resources">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Resources</span>
+                    <ul class="space-y-2">
+                        <li><a href="docs/index.html" class="text-sm text-gray-400 hover:text-white transition">Docs</a></li>
+                        <li><a href="careers/index.html" class="text-sm text-gray-400 hover:text-white transition">Careers</a></li>
+                        <li><a href="assets.html" class="text-sm text-gray-400 hover:text-white transition">Assets</a></li>
+                        <li><a href="https://support.cinegame.com/" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">End user support</a></li>
+                        <li><a href="https://legal.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Privacy &amp; legal</a></li>
+                        <li><a href="https://www.youtube.com/@cinemataztic" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">YouTube</a></li>
+                        <!-- Apps: the CineGame app in each market (external sites) in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition">Apps <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="https://cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame</a></li>
+                                <li><a href="https://biospil.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Biospil DK</a></li>
+                                <li><a href="https://leffapeli.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">LeffaPeli FI</a></li>
+                                <li><a href="https://cinegame.se" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame SE</a></li>
+                                <li><a href="https://redyplay.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">REDyPLAY DE</a></li>
+                                <li><a href="https://ie.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame IE</a></li>
+                                <li><a href="https://cinegame.pt" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame PT</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- INTERNAL TOOLS: for the team; Playlist, Intra, Alerts and Support Dashboard ask for the shared password -->
+                <nav class="space-y-6" aria-label="Internal tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Internal tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="markets/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist</a></li>
+                        <li><a href="intra/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Intra</a></li>
+                        <!-- Dashboards: Alert and Support in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Dashboards <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="alerts/" class="text-sm text-gray-400 hover:text-white transition">Alert</a></li>
+                                <li><a href="support/" class="text-sm text-gray-400 hover:text-white transition">Support</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- CLIENT TOOLS: a page per country, each with its own password -->
+                <nav class="space-y-6" aria-label="Client tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Client tools</span>
+                    <ul class="space-y-2">
+                        <!-- Playlist: the country pages in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="markets/dk.html" class="text-sm text-gray-400 hover:text-white transition">Denmark</a></li>
+                                <li><a href="markets/fi.html" class="text-sm text-gray-400 hover:text-white transition">Finland</a></li>
+                                <li><a href="markets/se.html" class="text-sm text-gray-400 hover:text-white transition">Sweden</a></li>
+                                <li><a href="markets/de.html" class="text-sm text-gray-400 hover:text-white transition">Germany</a></li>
+                                <li><a href="markets/ie.html" class="text-sm text-gray-400 hover:text-white transition">Ireland</a></li>
+                                <li><a href="markets/pt.html" class="text-sm text-gray-400 hover:text-white transition">Portugal</a></li>
+                            </ul>
+                        </details></li>
+                        <li><a href="market-assets.html" class="text-sm text-gray-400 hover:text-white transition">Market assets</a></li>
+                        <li><a href="https://support.cinemataztic.com" class="text-sm text-gray-400 hover:text-white transition">Technical support</a></li>
+                        <li><a href="order.html" class="text-sm text-gray-400 hover:text-white transition">Order</a></li>
+                    </ul>
+                </nav>
+                <!-- ADVERTISER TOOLS: for advertisers -->
+                <nav class="space-y-6" aria-label="Advertiser tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Advertiser tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="https://app.asana.com/-/login" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Client Portal</a></li>
+                        <li><a href="voucher-builder.html" class="text-sm text-gray-400 hover:text-white transition">Voucher builder</a></li>
+                        <li><a href="deliveries.html" class="text-sm text-gray-400 hover:text-white transition">Deliveries</a></li>
+                    </ul>
+                </nav>
+                </div>
+            </div>
+        </div>
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-xs text-gray-500">
+            <span>© 2026 Cinemataztic ApS. All rights reserved</span>
+            <span class="md:text-center">Hellerupvej 46 - 2900 Hellerup - Denmark - VAT: 37207187</span>
+            <div class="flex items-center md:justify-end gap-5 text-lg">
+                <a href="https://www.facebook.com/CinemaTaztic" target="_blank" rel="noopener" aria-label="Cinemataztic on Facebook" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.linkedin.com/company/cinemataztic" target="_blank" rel="noopener" aria-label="Cinemataztic on LinkedIn" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- FIT TEXT TO NARROW SCREENS ---
+        // A heading with one long word (e.g. "PROGRAMMATIC") can be wider than a phone. Such text keeps
+        // its designed size where it fits and only shrinks as much as needed to stay on screen.
+        (function initFitText() {
+            const SELECTOR = 'h1, h2, h3, dd, li > span';
+            function fit() {
+                document.querySelectorAll(SELECTOR).forEach(el => {
+                    // Keep the size while hero-fade.js moves the heading (its moving lines would count as overflow)
+                    if (el.classList.contains('hx-moving')) return;
+                    el.style.fontSize = '';
+                    if (!el.clientWidth) return;
+                    for (let i = 0; i < 6 && el.scrollWidth > el.clientWidth + 1; i++) {
+                        const size = parseFloat(getComputedStyle(el).fontSize);
+                        el.style.fontSize = `${Math.floor(size * el.clientWidth / el.scrollWidth * 10) / 10}px`;
+                    }
+                });
+            }
+            let frame;
+            const refit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };
+            window.addEventListener('resize', refit);
+            if (document.fonts) document.fonts.ready.then(refit);
+            window.addEventListener('load', refit);
+            refit();
+        })();
+    </script>
+
+    <script>
+        // --- MUSIC LIBRARY ---
+        // One player for the whole page. Tracks are low-quality previews in assets/music, listen only.
+        (function () {
+            const GENRES = ["Rock","Electronic","Ambient and tech","Jazz, funk and soul","Chill and lounge","Acoustic and piano","Cinematic and tension","Fun and quirky"];
+            const TRACKS = [{"s":"energy","t":"Energy","g":"Rock","d":116},{"s":"summer-rock","t":"Summer Rock","g":"Rock","d":115},{"s":"upbeat-rock","t":"Upbeat Rock","g":"Rock","d":100},{"s":"atmospheric-rock","t":"Atmospheric Rock","g":"Rock","d":111},{"s":"minimal-electronic","t":"Minimal Electronic","g":"Electronic","d":122},{"s":"drum-and-bass","t":"Drum and Bass","g":"Electronic","d":117},{"s":"retro-synth-of-the-80s","t":"Retro Synth of the 80s","g":"Electronic","d":142},{"s":"night-pop-deep-house","t":"Night Pop Deep House","g":"Electronic","d":202},{"s":"tokyo-night-pop","t":"Tokyo Night Pop","g":"Electronic","d":136},{"s":"tokyo-night-pop-ii","t":"Tokyo Night Pop II","g":"Electronic","d":156},{"s":"chill-tech","t":"Chill Tech","g":"Electronic","d":234},{"s":"deep-urban","t":"Deep Urban","g":"Electronic","d":268},{"s":"dark-slide","t":"Dark Slide","g":"Electronic","d":142},{"s":"ambient-tech-space-area","t":"Ambient Tech Space Area","g":"Ambient and tech","d":133},{"s":"technology-abstract-ambient","t":"Technology Abstract Ambient","g":"Ambient and tech","d":142},{"s":"gravity-float","t":"Gravity Float","g":"Ambient and tech","d":175},{"s":"cooking","t":"Cooking","g":"Jazz, funk and soul","d":119},{"s":"cooking-show-jazz-funk-mashup","t":"Cooking Show Jazz Funk Mashup","g":"Jazz, funk and soul","d":119},{"s":"jazz-funky-cooking","t":"Jazz Funky Cooking","g":"Jazz, funk and soul","d":119},{"s":"lounge-funky-groove","t":"Lounge Funky Groove","g":"Jazz, funk and soul","d":134},{"s":"down-the-alley","t":"Down the Alley","g":"Jazz, funk and soul","d":132},{"s":"sneaking-out","t":"Sneaking Out","g":"Jazz, funk and soul","d":102},{"s":"fun-upbeat-retro-soul","t":"Fun Upbeat Retro Soul","g":"Jazz, funk and soul","d":103},{"s":"chill-pop-lounge","t":"Chill Pop Lounge","g":"Chill and lounge","d":192},{"s":"chill-dub","t":"Chill Dub","g":"Chill and lounge","d":217},{"s":"liquid-blue","t":"Liquid Blue","g":"Chill and lounge","d":228},{"s":"when-the-sun-goes-down","t":"When the Sun Goes Down","g":"Chill and lounge","d":234},{"s":"warm-glow","t":"Warm Glow","g":"Chill and lounge","d":225},{"s":"rainfall-to-rainbows","t":"Rainfall to Rainbows","g":"Chill and lounge","d":185},{"s":"atmospheric-acoustic-guitar","t":"Atmospheric Acoustic Guitar","g":"Acoustic and piano","d":149},{"s":"soft-and-acoustic","t":"Soft and Acoustic","g":"Acoustic and piano","d":204},{"s":"beautiful-piano-cinematic","t":"Beautiful Piano Cinematic","g":"Acoustic and piano","d":137},{"s":"avenger","t":"Avenger","g":"Cinematic and tension","d":164},{"s":"cinematic-trailer","t":"Cinematic Trailer","g":"Cinematic and tension","d":172},{"s":"can-t-stop-the-clock","t":"Can't Stop the Clock","g":"Cinematic and tension","d":58},{"s":"down-for-the-count","t":"Down for the Count","g":"Cinematic and tension","d":62},{"s":"happy","t":"Happy","g":"Fun and quirky","d":144},{"s":"banjo-ding","t":"Banjo Ding","g":"Fun and quirky","d":129},{"s":"crazy","t":"Crazy","g":"Fun and quirky","d":196},{"s":"woah","t":"WOAH","g":"Fun and quirky","d":127},{"s":"catwalk","t":"Catwalk","g":"Fun and quirky","d":118},{"s":"drums-claps-and-percussion","t":"Drums, Claps and Percussion","g":"Fun and quirky","d":44}];
+            const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+            const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+            const chips = document.getElementById('mlChips');
+            const list = document.getElementById('mlList');
+            const audio = new Audio();
+            audio.preload = 'none';
+            let current = null;
+
+            const used = GENRES.filter(g => TRACKS.some(t => t.g === g));
+            chips.innerHTML = [`<button type="button" class="ml-chip" data-g="">All <small>${TRACKS.length}</small></button>`]
+                .concat(used.map(g => `<button type="button" class="ml-chip" data-g="${esc(g)}">${esc(g)} <small>${TRACKS.filter(t => t.g === g).length}</small></button>`)).join('');
+
+            list.innerHTML = used.map(g => {
+                const inGenre = TRACKS.filter(t => t.g === g).sort((a, b) => a.t.localeCompare(b.t));
+                return `<section class="ml-genre" data-g="${esc(g)}"><h2>${esc(g)} <small>${inGenre.length} ${inGenre.length === 1 ? 'track' : 'tracks'}</small></h2><div class="ml-list">${inGenre.map(t => `
+                    <div class="ml-track" data-s="${t.s}">
+                        <button type="button" class="ml-play" aria-label="Play ${esc(t.t)}"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+                        <span class="ml-title">${esc(t.t)}</span>
+                        <span class="ml-time" data-d="${t.d}">${mmss(t.d)}</span>
+                        <div class="ml-bar" role="slider" aria-label="Position in ${esc(t.t)}" aria-valuemin="0" aria-valuemax="${t.d}" aria-valuenow="0" tabindex="-1"><span></span></div>
+                    </div>`).join('')}</div></section>`;
+            }).join('');
+
+            function filter(g) {
+                chips.querySelectorAll('.ml-chip').forEach(c => { const on = c.dataset.g === g; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on); });
+                list.querySelectorAll('.ml-genre').forEach(s => { s.hidden = !!g && s.dataset.g !== g; });
+            }
+            chips.addEventListener('click', e => { const c = e.target.closest('.ml-chip'); if (c) filter(c.dataset.g); });
+            filter('');
+
+            const icon = (row, playing) => {
+                row.classList.toggle('is-playing', playing);
+                const b = row.querySelector('.ml-play');
+                b.innerHTML = `<i class="fa-solid ${playing ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i>`;
+                b.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + row.querySelector('.ml-title').textContent);
+            };
+
+            list.addEventListener('click', e => {
+                const b = e.target.closest('.ml-play');
+                if (!b) return;
+                const row = b.closest('.ml-track');
+                if (row === current) { audio.paused ? audio.play() : audio.pause(); return; }
+                if (current) { icon(current, false); current.classList.remove('is-on'); current.querySelector('.ml-time').textContent = mmss(+current.querySelector('.ml-time').dataset.d); }
+                current = row;
+                row.classList.add('is-on');
+                audio.src = 'assets/music/' + row.dataset.s + '.m4a';
+                audio.play();
+            });
+
+            audio.addEventListener('play', () => current && icon(current, true));
+            audio.addEventListener('pause', () => current && icon(current, false));
+            audio.addEventListener('timeupdate', () => {
+                if (!current || !audio.duration) return;
+                current.querySelector('.ml-bar span').style.width = (audio.currentTime / audio.duration * 100) + '%';
+                current.querySelector('.ml-bar').setAttribute('aria-valuenow', Math.round(audio.currentTime));
+                current.querySelector('.ml-time').textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration);
+            });
+            audio.addEventListener('ended', () => { if (current) { current.querySelector('.ml-bar span').style.width = '0'; } });
+
+            // Click or drag on the bar to jump
+            let dragging = false;
+            const seek = e => {
+                const bar = current && current.querySelector('.ml-bar');
+                if (!bar || !audio.duration) return;
+                const r = bar.getBoundingClientRect();
+                audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audio.duration;
+            };
+            list.addEventListener('pointerdown', e => { if (e.target.closest('.ml-track.is-on .ml-bar')) { dragging = true; seek(e); } });
+            window.addEventListener('pointermove', e => { if (dragging) seek(e); });
+            window.addEventListener('pointerup', () => { dragging = false; });
+        })();
+    </script>
+</body>
+</html>
