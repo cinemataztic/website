@@ -214,17 +214,6 @@
           </button>
 
           <button
-            id="exportJsonBtn"
-            type="button"
-            class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-card hover:bg-brand-border text-gray-100 border border-brand-border transition inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <svg class="w-4 h-4 text-brand-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>Export JSON</span>
-          </button>
-
-          <button
             id="exportCsvBtn"
             type="button"
             class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-card hover:bg-brand-border text-gray-100 border border-brand-border transition inline-flex items-center gap-1.5 cursor-pointer"
@@ -234,59 +223,11 @@
             </svg>
             <span>Export CSV</span>
           </button>
-
-          <label
-            for="importFileInput"
-            class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-cyan hover:bg-brand-cyan text-black transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            <span>Import JSON</span>
-            <input id="importFileInput" type="file" accept=".json,.csv" class="hidden" />
-          </label>
-
-          <button
-            id="resetAllBtn"
-            type="button"
-            class="px-3 py-2 text-xs font-medium rounded-xl bg-brand-pink/15 hover:bg-brand-pink/15 text-white border border-brand-pink/60 transition inline-flex items-center gap-1.5 cursor-pointer"
-            title="Reset all inputs and custom cinemas to default values"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span>Reset Data</span>
-          </button>
         </div>
             </div>
 
   <!-- Toast Notification Banner -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- Confirmation Dialog for Resetting Data -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-brand-card rounded-2xl max-w-md w-full p-6 shadow-2xl border border-brand-border">
-      <div class="flex items-center gap-3 text-brand-pink mb-3">
-        <div class="w-10 h-10 rounded-full bg-brand-pink/15 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
-        </div>
-        <h3 class="text-base font-bold text-white">Reset all cinema data?</h3>
-      </div>
-      <p class="text-sm text-gray-300 leading-relaxed mb-5">
-        This will erase all entered IP addresses, IP ranges, modified auditorium counts, technical notes, custom-added cinemas, and checklist selections. This action cannot be undone.
-      </p>
-      <div class="flex items-center justify-end gap-2.5">
-        <button id="cancelResetBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-brand-dark hover:bg-brand-border text-gray-200 transition cursor-pointer">
-          Cancel
-        </button>
-        <button id="confirmResetBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-brand-pink hover:bg-brand-pink text-black transition cursor-pointer">
-          Yes, reset all
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Add / Edit Chain Modal -->
   <div id="chainModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" style="z-index:70">
@@ -3087,34 +3028,8 @@
         renderCinemaList();
       });
 
-      // Export & Import
-      document.getElementById('exportJsonBtn').addEventListener('click', exportAsJson);
+      // Export CSV
       document.getElementById('exportCsvBtn').addEventListener('click', exportAsCsv);
-      document.getElementById('importFileInput').addEventListener('change', handleFileImport);
-
-      // Reset Confirmation Modal
-      const confirmModal = document.getElementById('confirmModal');
-      document.getElementById('resetAllBtn').addEventListener('click', () => {
-        confirmModal.classList.remove('hidden');
-      });
-
-      document.getElementById('cancelResetBtn').addEventListener('click', () => {
-        confirmModal.classList.add('hidden');
-      });
-
-      document.getElementById('confirmResetBtn').addEventListener('click', () => {
-        cinemaRecords = DEFAULT_CINEMAS.map(createInitialCinemaRecord);
-        customChains = [];
-        if (selectedChainFilter !== 'ALL' && !cinemaRecords.some((c) => c.chain === selectedChainFilter)) {
-          selectedChainFilter = 'ALL';
-        }
-        saveStateToStorage();
-        renderChainFilters();
-        updateDashboardStats();
-        renderCinemaList();
-        confirmModal.classList.add('hidden');
-        showToast('All cinema data has been reset to defaults.', 'info');
-      });
 
       // Add New Cinema Modal & Form
       const createCinemaModal = document.getElementById('createCinemaModal');
