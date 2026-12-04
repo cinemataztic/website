@@ -870,6 +870,10 @@
     const STORAGE_KEY = 'rai_pubblicita_cinema_deployment_en_v1';
     const LEGACY_STORAGE_KEY = 'rai_pubblicita_cinema_deployment_v1';
 
+    // Google Sheet: the Apps Script web app URL (ends in /exec). Empty = the data is kept in this browser only.
+    // The script and how to set it up: OnboardingSheet.gs (not on the site).
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycby61mukR95GyGywdel52KRUNQea8ncW1Mx7AQTDn_awwPPqrtXjYqNbzJV5qWz9sk6v/exec';
+
     const CHAINS = [
       {
         id: 'Arcadia Cinema',
@@ -1410,14 +1414,108 @@
     function saveStateToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cinemaRecords));
-        const indicator = document.getElementById('saveIndicator');
-        if (indicator) {
-          indicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-brand-mint"></span> Saved`;
+        if (SHEET_URL) {
+          SheetSync.schedule();
+        } else {
+          setSaveIndicator('saved', 'Saved');
         }
       } catch (err) {
         console.error('Error saving state to localStorage:', err);
       }
     }
+
+    // --- Save indicator: saved (mint), saving (yellow), error (pink) ---
+    function setSaveIndicator(state, text) {
+      const el = document.getElementById('saveIndicator');
+      if (!el) return;
+      const colour = { saved: 'brand-mint', saving: 'brand-yellow', error: 'brand-pink' }[state];
+      el.className = `inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-${colour}/15 text-${colour} border border-${colour}/60`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-${colour}"></span> ${text}`;
+    }
+
+    // --- Google Sheet sync ---
+    // Sends only the cinemas that changed since the last sync, so two people editing different cinemas don't overwrite each other.
+    // Reads the sheet when the page opens and when you come back to the tab (unless you have unsaved edits or are typing).
+    const SheetSync = (() => {
+      let synced = new Map();      // id -> JSON of the record as the sheet has it
+      let timer = null, busy = false, again = false;
+
+      const remember = (records) => { synced = new Map(records.map((r) => [String(r.id), JSON.stringify(r)])); };
+      const pending = () => cinemaRecords.some((r) => synced.get(String(r.id)) !== JSON.stringify(r)) ||
+        [...synced.keys()].some((id) => !cinemaRecords.some((r) => String(r.id) === id));
+
+      async function call(body) {
+        const res = await fetch(SHEET_URL, body
+          ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }
+          : { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Sheet error');
+        return data.records;
+      }
+
+      async function push() {
+        timer = null;
+        if (busy) { again = true; return; }
+        busy = true;
+        const upsert = cinemaRecords.filter((r) => synced.get(String(r.id)) !== JSON.stringify(r));
+        const remove = [...synced.keys()].filter((id) => !cinemaRecords.some((r) => String(r.id) === id));
+        try {
+          if (upsert.length || remove.length) {
+            setSaveIndicator('saving', 'Saving…');
+            await call({ upsert, remove });
+            upsert.forEach((r) => synced.set(String(r.id), JSON.stringify(r)));
+            remove.forEach((id) => synced.delete(id));
+          }
+          setSaveIndicator('saved', 'Saved to Google Sheet');
+        } catch (err) {
+          console.error('Google Sheet save failed:', err);
+          setSaveIndicator('error', 'Not saved to sheet – retrying');
+          clearTimeout(timer);
+          timer = setTimeout(push, 10000);
+        } finally {
+          busy = false;
+          if (again) { again = false; push(); }
+        }
+      }
+
+      function schedule() {
+        setSaveIndicator('saving', 'Saving…');
+        clearTimeout(timer);
+        timer = setTimeout(push, 800);
+      }
+
+      async function pull({ quiet } = {}) {
+        if (!quiet) setSaveIndicator('saving', 'Loading from sheet…');
+        try {
+          const records = await call();
+          if (records.length) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            loadStateFromStorage();
+            remember(records);
+            renderChainFilters();
+            updateDashboardStats();
+            renderCinemaList();
+          } else {
+            // Empty sheet: fill it with what this browser has
+            remember([]);
+            await push();
+          }
+          setSaveIndicator('saved', 'Saved to Google Sheet');
+        } catch (err) {
+          console.error('Google Sheet load failed:', err);
+          setSaveIndicator('error', 'Sheet offline – saved in this browser');
+        }
+      }
+
+      if (SHEET_URL) {
+        document.addEventListener('visibilitychange', () => {
+          const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#onboarding input, #onboarding textarea');
+          if (document.visibilityState === 'visible' && !busy && !timer && !typing && !pending()) pull({ quiet: true });
+        });
+        window.addEventListener('beforeunload', (e) => { if (pending()) { push(); e.preventDefault(); e.returnValue = ''; } });
+      }
+      return { schedule, pull };
+    })();
 
     function getAllChainDefinitions() {
       const knownIds = new Set(CHAINS.map((c) => c.id));
@@ -2872,6 +2970,7 @@
       renderChainFilters();
       updateDashboardStats();
       renderCinemaList();
+      if (SHEET_URL) SheetSync.pull();
 
       // Search input
       const searchInput = document.getElementById('searchInput');
