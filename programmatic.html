@@ -725,6 +725,8 @@
         })();
     </script>
     <script>
+        // 2026-12-04: the network is off, so every page has the front page's dots. Set to true to bring the network back on big screens.
+        const PROGRAMMATIC_HERO_TRY = false;
         // --- HERO ON PHONES AND TABLETS: CONSTELLATION MESH ---
         // Below 1024px the hero text covers the whole width, so the network animation (below) would be under the
         // text; there, these softly drifting dots are drawn instead. Each animation only draws on its own screens.
@@ -732,7 +734,7 @@
             const canvas = document.getElementById('heroCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            const onPhone = window.matchMedia('(max-width: 1023px)');
+            const onPhone = PROGRAMMATIC_HERO_TRY ? window.matchMedia('(max-width: 1023px)') : { matches: true, addEventListener() {} };
 
             let width, height;
             let particles = [];
@@ -869,6 +871,7 @@
         (function initHeroNetwork() {
             const canvas = document.getElementById('heroCanvas');
             if (!canvas) return;
+            if (!PROGRAMMATIC_HERO_TRY) return;
             const ctx = canvas.getContext('2d');
             const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const INK = '26, 26, 26';                                   // brand dark, for the lines on the cyan hero

@@ -334,7 +334,7 @@
                     this.vx = (Math.random() - 0.5) * 0.8;
                     this.vy = (Math.random() - 0.5) * 0.8;
                     this.radius = Math.random() * 2 + 1.5;
-                    this.color = Math.random() > 0.3 ? '#3dc0c8' : '#ffffff';
+                    this.color = Math.random() > 0.3 ? '#fece00' : '#f869b9';
                 }
 
                 update() {
@@ -391,7 +391,7 @@
                             ctx.beginPath();
                             ctx.moveTo(particles[a].x, particles[a].y);
                             ctx.lineTo(particles[b].x, particles[b].y);
-                            ctx.strokeStyle = `rgba(61, 192, 200, ${opacity * 0.35})`;
+                            ctx.strokeStyle = `rgba(254, 206, 0, ${opacity * 0.25})`;
                             ctx.lineWidth = 1;
                             ctx.stroke();
                         }
@@ -407,7 +407,7 @@
                             ctx.beginPath();
                             ctx.moveTo(particles[a].x, particles[a].y);
                             ctx.lineTo(mouse.x, mouse.y);
-                            ctx.strokeStyle = `rgba(255, 255, 255, ${mOpacity * 0.5})`;
+                            ctx.strokeStyle = `rgba(248, 105, 185, ${mOpacity * 0.4})`;
                             ctx.lineWidth = 1.2;
                             ctx.stroke();
                         }
