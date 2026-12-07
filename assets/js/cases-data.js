@@ -77,6 +77,7 @@ const caseLogos = {
     "Bepanthen": { src: "assets/logos/bepanthen-white.png" }, // supplied by the user, made white on transparent
     "Teknicar": { src: "assets/logos/teknicar-white.png" }, // supplied by the user, the name cut out of a white badge
     "3F": { src: "assets/logos/3f.png" }, // logo from 3f.dk
+    "UCI": { src: "assets/logos/uci-white.png" }, // supplied by the user, the letters cut out of the yellow ellipse, made white on transparent
     "Hitster": { src: "assets/logos/hitster-white.png" }, // from hitstergame.com, the neon letters made white on transparent
     "Jordan": { src: "assets/logos/jordan.svg" }, // from jordanoralcare.com, made white
     "Re-turn": { src: "assets/logos/return.svg" }, // the white logo from re-turn.ie
