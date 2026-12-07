@@ -113,6 +113,7 @@ const caseLogos = {
     "Rituals": { src: "assets/logos/rituals-white.png" }, // Wikimedia Commons, File:Rituals Cosmetics logo.png, the letters made white
     "Ally": { src: "assets/logos/ally-white.png" }, // taken from the pitch images, made white
     "DS Group": { src: "assets/logos/dsgroup-white.png" }, // taken from the pitch images, made white
+    "Dr. Scholl's": { src: "assets/logos/drscholls-white.png" }, // taken from the pitch images, the white letters and oval on transparent
     "Lynx": { src: "assets/logos/lynx-white.png" }, // supplied by the user, made white
     "Mr Green": { src: "assets/logos/mrgreen-white.png" }, // supplied by the user, made white
     "Fisherman's Friend": { src: "assets/logos/fishermansfriend-white.png" }, // taken from the pitch images, made white

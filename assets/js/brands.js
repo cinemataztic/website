@@ -172,5 +172,6 @@ const siteBrands = [
     { name: "Targobank", logo: "assets/logos/targobank.svg", group: "Finance & Insurance", pitch: true },
     { name: "7-Eleven", logo: "assets/logos/7eleven.svg", group: "Retail", pitch: true },
     { name: "2degrees", logo: "assets/logos/2degrees.svg", group: "TelCo & Tech", pitch: true },
-    { name: "Wolt", logo: "assets/cases/pitch/logo_wolt.png", group: "Logistics & Delivery", pitch: true }
+    { name: "Wolt", logo: "assets/cases/pitch/logo_wolt.png", group: "Logistics & Delivery", pitch: true },
+    { name: "Dr. Scholl's", logo: "assets/logos/drscholls-white.png", group: "Health & Pharma", pitch: true }
 ];

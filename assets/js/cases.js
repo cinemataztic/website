@@ -2954,5 +2954,22 @@ const siteCases = [
             "assets/cases/pitch/mcd_foodora2.jpg"
         ],
         description: "A CineGame pitch for McDonald's: DinnerDash."
+    },
+    {
+        id: "pitch-drscholls",
+        title: "Dr. Scholl's – Rhythm Game",
+        client: "Dr. Scholl's",
+        category: "Pitch",
+        mediaType: "image",
+        cover: "assets/cases/pitch/drscholls-1.jpg",
+        video: "",
+        images: [
+            "assets/cases/pitch/drscholls-1.jpg",
+            "assets/cases/pitch/drscholls-2.jpg",
+            "assets/cases/pitch/drscholls-3.jpg",
+            "assets/cases/pitch/drscholls-4.jpg",
+            "assets/cases/pitch/drscholls-5.jpg"
+        ],
+        description: "A CineGame pitch for Dr. Scholl's All-in-One Insoles. The audience dances to the rhythm, running and walking fast, and swipes left, down or right to hit the soles, for a chance to win their own Dr. Scholl's."
     }
 ];
