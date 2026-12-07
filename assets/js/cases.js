@@ -126,8 +126,19 @@ const siteCases = [
         description: "130,000 impressions and 14,000 vouchers with a 23.1% CTR. Leads: club members."
     },
     {
-        id: "flimmer",
+        id: "uci-popcorn-flipper",
         featured: true,
+        title: "UCI – Popcorn Flipper",
+        client: "UCI",
+        category: "CineFun",
+        mediaType: "video",
+        cover: "",
+        video: "https://storage.googleapis.com/cinemataztic-public/video/GC_PopcornFlipper_EN_Recording_1.mp4",
+        preview: "assets/video/previews/uci-popcorn-flipper.mp4",
+        description: "Popcorn Flipper, a CineFun game for the cinema chain UCI."
+    },
+    {
+        id: "flimmer",
         title: "Flimmer",
         client: "Flimmer",
         category: "CineFun",
