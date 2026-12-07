@@ -95,6 +95,7 @@ const siteBrands = [
     { name: "Scream VI", logo: "assets/logos/scream.png", group: "Movies" },
     { name: "Visit Germany", logo: "assets/logos/visitgermany.png", badge: true, group: "Travel & Transport" },
     { name: "Bundeswehr", logo: "assets/logos/bundeswehr.png", group: "Public & NGO" },
+    { name: "UCI", logo: "assets/logos/uci-white.png", group: "Media & Entertainment" },
     // Pitch clients: only on all-brands.html, not on the front page brand wall (pitch: true)
     { name: "Atlante", logo: "assets/logos/atlante-white.png", group: "Energy", pitch: true },
     { name: "Very", logo: "assets/logos/very-white.png", group: "Retail", pitch: true },
