@@ -69,9 +69,14 @@
         .animate-blink {
             animation: cursorBlink 1s infinite;
         }
-        /* Menu sits on the grey hero: grey bar (card colour) while the hero is in view */
-        header { transition: background-color 250ms linear, color 250ms linear, border-color 250ms linear; }
-        header.on-hero { background-color: #282828 !important; }
+        /* Hero colour cycles blue → pink → green like the Products page; the menu bar takes the same colour while the hero is in view */
+        :root { --hero-bg: #3dc0c8; }
+        #hero { background-color: var(--hero-bg); transition: background-color 1200ms ease-in-out; }
+        header { transition: background-color 1200ms ease-in-out, color 250ms linear, border-color 250ms linear; }
+        header.on-hero { background-color: var(--hero-bg) !important; border-color: rgba(26, 26, 26, 0.12) !important; color: #1a1a1a; }
+        header.on-hero .text-white,
+        header.on-hero nav > a.text-brand-cyan { color: #1a1a1a !important; }
+        header.on-hero #mobileDrawer { color: rgba(255, 255, 255, 0.87); }
         /* Case cards: text sits on the image over a blur that fades in towards the bottom */
         .case-blur {
             position: absolute;
@@ -171,10 +176,20 @@
         @media (max-width: 1023px) { .tech-diagram { padding-left: 28px; } }
         @media (prefers-reduced-motion: reduce) { .tech-link::after { animation: none; opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .tech-loop-dot { display: none; } }
+        /* The cards beside the sidebar that hold the diagram and the timeline (min-width 0 so the timeline can scroll inside) */
+        .tech-card { min-width: 0; padding: 16px; border-radius: 1rem; background: #282828; border: 1px solid #3a3a3a; }
+        @media (min-width: 640px) { .tech-card { padding: 40px; } }
+        @media (min-width: 1280px) { .tech-card { padding: 48px; } }
+        /* Narrow phones: a smaller trading desk and TMS beside the cloud server and screen-server, so they fit inside the card */
+        @media (max-width: 639px) {
+            .tech-branch .tech-link { width: 12px; margin-left: 2px; margin-right: 2px; }
+            .tech-branch .tech-icon { width: 54px; height: 54px; border-radius: 15px; }
+            .tech-branch .tech-node { max-width: 78px; }
+        }
         /* Preshow timeline: where the Cinemataztic Show sits in the preshow. Blocks are placed in % of the
            timeline; on narrow screens the timeline keeps its width and scrolls sideways. */
         .preshow-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
-        .preshow { position: relative; min-width: 1040px; padding-top: 2.25rem; padding-bottom: 36px; }
+        .preshow { position: relative; min-width: 820px; padding-top: 2.25rem; padding-bottom: 36px; }
         .preshow-row { position: relative; height: 112px; margin-top: 2.5rem; }
         .preshow-row + .preshow-row { margin-top: 5.5rem; }
         .preshow-row-label { position: absolute; left: 0; top: -2.4rem; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #9ca3af; white-space: nowrap; }
@@ -190,7 +205,7 @@
         .preshow-show figcaption { align-self: center; padding: 0 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.021em; color: rgba(255, 255, 255, 0.87); text-align: center; white-space: nowrap; line-height: 1; }
         .preshow-block--vertical { padding: 0; writing-mode: vertical-rl; }
         .preshow-show--narrow { padding-left: 10px; padding-right: 10px; }
-        .preshow-show--narrow figcaption { font-size: 10px; padding: 0; }
+        .preshow-show--narrow figcaption { font-size: 9px; padding: 0; }
         .preshow-start { position: absolute; top: 1.4rem; bottom: 0; width: 0; border-left: 2px dashed #fece00; }
         .preshow-start::after { content: ''; position: absolute; left: -4.5px; top: 0; width: 7px; height: 7px; border-radius: 999px; background: #fece00; box-shadow: 0 0 10px #fece00; animation: tech-flow-v 3.2s linear infinite; }
         .preshow-start span { position: absolute; bottom: calc(100% + 0.4rem); left: -1px; transform: translateX(-50%); font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fece00; white-space: nowrap; }
@@ -240,22 +255,22 @@
     </header>
 
     <main class="flex-grow pt-20">
-        <!-- HERO: same animated hero as the front page, in the card grey -->
-        <section id="hero" class="relative overflow-hidden border-b border-brand-border bg-brand-card">
+        <!-- HERO: same animated hero as the front page; the background cycles blue, pink and green like the Products page -->
+        <section id="hero" class="relative overflow-hidden border-b border-brand-border">
             <!-- Canvas Interactive Background -->
             <canvas id="heroCanvas" class="absolute inset-0 z-0 w-full h-full"></canvas>
             <div class="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-28 lg:pb-32">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
                     <div class="lg:col-span-8 space-y-8">
-                        <span class="inline-flex items-center space-x-2 text-[10px] font-bold uppercase tracking-widest text-brand-yellow">
-                            <span class="w-2 h-2 rounded-full bg-brand-yellow animate-ping"></span>
+                        <span class="inline-flex items-center space-x-2 text-[10px] font-bold uppercase tracking-widest text-brand-dark">
+                            <span class="w-2 h-2 rounded-full bg-brand-dark animate-ping"></span>
                             <span>Technology</span>
                         </span>
-                        <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tighter !leading-none text-white">
+                        <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tighter !leading-none text-black">
                             What’s next?
                         </h1>
                     </div>
-                    <div class="hero-copy lg:col-span-4 space-y-5 text-gray-300 text-base leading-relaxed lg:pb-3">
+                    <div class="hero-copy lg:col-span-4 space-y-5 text-brand-dark text-base leading-relaxed lg:pb-3">
                         <p>
                             The future success of the cinema media depends on a successful digital transformation of the cinema experience and the creation of new digital revenue streams.
                         </p>
@@ -264,29 +279,37 @@
             </div>
         </section>
 
-        <!-- PLATFORM: full-width cards, one per topic -->
+        <!-- PLATFORM: the text in the sidebar, the animated platform diagram beside it -->
         <section id="connecting" class="border-b border-brand-border scroll-mt-20">
             <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-                <article class="p-8 sm:p-12 lg:p-16 rounded-2xl bg-brand-card border border-brand-border">
-                    <div class="space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                    <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Platform</span>
                         <h2 class="section-title font-black uppercase !leading-none">Connecting the audience</h2>
-                        <div class="max-w-3xl space-y-5 text-lg sm:text-xl text-gray-300 !leading-relaxed">
-                            <p>All Cinemataztic products are powered by the Digital Cinema Hub, the CineGame App and the Cinemataztic Cloud.</p>
-                            <p>With the Cinemataztic platform the cinema journey is digitized and the cinema screen is transformed to an interactive space.</p>
-                        </div>
-                    </div>
-                </article>
-                <article class="mt-6 p-8 sm:p-12 lg:p-16 rounded-2xl bg-brand-card border border-brand-border">
-                    <div class="space-y-8">
-                        <h2 class="section-title font-black uppercase !leading-none">The digital transformation</h2>
-                        <div class="max-w-3xl space-y-5 text-lg sm:text-xl text-gray-300 !leading-relaxed">
-                            <p>The Cinemataztic platform is a plug &amp; play solution delivering a digital infrastructure from where all user interactions and digital content are processed.</p>
-                            <p>The Digital Cinema Hub is a hardware unit integrated with the cinema screen-server providing content to the cinema screen. The CineGame app is the gateway of user interactions, data collection and content.</p>
-                            <p>The hub and the app are connected by a unique 4-digit code displayed on each cinema screen.</p>
-                            <p>Cinemataztic deliver a white-label app – to be tailored for each market. The app is the corner stone for interactivity and audience profiling.</p>
-                        </div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            All Cinemataztic products are powered by the Digital Cinema Hub, the CineGame App and the Cinemataztic Cloud.
+                        </p>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            With the Cinemataztic platform the cinema journey is digitized and the cinema screen is transformed to an interactive space.
+                        </p>
+                        <h3 class="pt-2 text-xs font-bold uppercase tracking-widest text-white">The digital transformation</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            The Cinemataztic platform is a plug &amp; play solution delivering a digital infrastructure from where all user interactions and digital content are processed.
+                        </p>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            The Digital Cinema Hub is a hardware unit integrated with the cinema screen-server providing content to the cinema screen. The CineGame app is the gateway of user interactions, data collection and content.
+                        </p>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            The hub and the app are connected by a unique 4-digit code displayed on each cinema screen.
+                        </p>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Cinemataztic deliver a white-label app – to be tailored for each market. The app is the corner stone for interactivity and audience profiling.
+                        </p>
+                    </aside>
+
+                    <div class="tech-card lg:col-span-9 lg:self-start">
                         <!-- Platform diagram: the new Cinemataztic platform (left of the yellow line) plugs into the cinema's existing setup (right) -->
-                        <div class="tech-diagram pt-10" role="img" aria-label="Diagram. New platform: the CineGame app on the audience's phones, the cloud server, with the trading desk (DSP, SSP and cleanroom) connected to it, and the Cinemataztic Digital Cinema Hub. Existing setup: the cinema's screen-server, fed by its TMS (Theatre Management System), the cinema screen showing the game and a 4-digit code, and the audience. The audience's engagement flows back to the CineGame app.">
+                        <div class="tech-diagram" role="img" aria-label="Diagram. New platform: the CineGame app on the audience's phones, the cloud server, with the trading desk (DSP, SSP and cleanroom) connected to it, and the Cinemataztic Digital Cinema Hub. Existing setup: the cinema's screen-server, fed by its TMS (Theatre Management System), the cinema screen showing the game and a 4-digit code, and the audience. The audience's engagement flows back to the CineGame app.">
                             <figure class="tech-node" data-loop="to">
                                 <div class="tech-icon gap-2">
                                     <svg width="20" height="34" viewBox="0 0 22 36" fill="none" stroke="#3dc0c8" stroke-width="3"><rect x="1.5" y="1.5" width="19" height="33" rx="4"/><path d="M8 29h6" stroke-linecap="round"/></svg>
@@ -358,16 +381,32 @@
                             <span class="tech-loop-dot" aria-hidden="true"></span>
                         </div>
                     </div>
-                </article>
-                <article class="mt-6 p-8 sm:p-12 lg:p-16 rounded-2xl bg-brand-card border border-brand-border">
-                    <div class="space-y-8">
+                </div>
+            </div>
+        </section>
+
+        <!-- PRESHOW: the text in the sidebar, the preshow timeline beside it -->
+        <section id="preshow" class="border-b border-brand-border scroll-mt-20">
+            <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                    <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Preshow</span>
                         <h2 class="section-title font-black uppercase !leading-none">CineGame in your preshow?</h2>
-                        <div class="max-w-3xl space-y-5 text-lg sm:text-xl text-gray-300 !leading-relaxed">
-                            <p>No cinemas are the same – and the Cinemataztic platform allow you to place the CineGame wherever you see fit. It can be before the regular preshow starts – as it is done in cinemas in Denmark &amp; Finland. It can be a combination of starting before the announce start-time and in the beginning of the preshow – as it is done in Germany.</p>
-                        </div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            No cinemas are the same – and the Cinemataztic platform allow you to place the CineGame wherever you see fit.
+                        </p>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            It can be before the regular preshow starts – as it is done in cinemas in Denmark &amp; Finland.
+                        </p>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            It can be a combination of starting before the announce start-time and in the beginning of the preshow – as it is done in Germany.
+                        </p>
+                    </aside>
+
+                    <div class="tech-card lg:col-span-9 lg:self-start">
                         <!-- Preshow timeline: the Cinemataztic Show before the preshow (DK/FI) or across the announced start time (DE) -->
-                        <p class="md:hidden pt-4 -mb-2 text-[10px] font-bold uppercase text-gray-400">Swipe to see the whole preshow <i class="fa-solid fa-arrow-right ml-1"></i></p>
-                        <div class="preshow-scroll pt-6" role="img" aria-label="Timeline of the cinema preshow. A programmatic CineAd can run right after the announced start time, followed by local ads, the ad-reel, premium placement, trailers, the golden spot and the feature. In Denmark and Finland the Cinemataztic Show with CineGame and CineAd runs before the announced start time, followed by local ads, the ad-reel, premium placement, trailers, the golden spot and the feature. In Germany the Cinemataztic Show starts before the announced start time and continues into the beginning of the preshow, followed by the ad-reel, premium placement, trailers, the golden spot and the feature.">
+                        <p class="md:hidden mb-6 text-[10px] font-bold uppercase text-gray-400">Swipe to see the whole preshow <i class="fa-solid fa-arrow-right ml-1"></i></p>
+                        <div class="preshow-scroll" role="img" aria-label="Timeline of the cinema preshow. A programmatic CineAd can run right after the announced start time, followed by local ads, the ad-reel, premium placement, trailers, the golden spot and the feature. In Denmark and Finland the Cinemataztic Show with CineGame and CineAd runs before the announced start time, followed by local ads, the ad-reel, premium placement, trailers, the golden spot and the feature. In Germany the Cinemataztic Show starts before the announced start time and continues into the beginning of the preshow, followed by the ad-reel, premium placement, trailers, the golden spot and the feature.">
                             <div class="preshow" aria-hidden="true">
                                 <span class="preshow-start" style="left: 14.8%"><span>Announced start time</span></span>
                                 <div class="preshow-row">
@@ -418,7 +457,7 @@
                             </div>
                         </div>
                     </div>
-                </article>
+                </div>
             </div>
         </section>
 
@@ -566,7 +605,7 @@
                     this.vy = (Math.random() - 0.5) * 0.8;
                     this.radius = Math.random() * 2 + 1.5;
                     // All five site colours: pink, blue, green, orange, yellow
-                    this.color = ['#f869b9', '#3dc0c8', '#6ceec4', '#fea917', '#fece00'][Math.floor(Math.random() * 5)];
+                    this.color = Math.random() > 0.3 ? '#0a0a0c' : '#ffffff';
                 }
 
                 update() {
@@ -623,7 +662,7 @@
                             ctx.beginPath();
                             ctx.moveTo(particles[a].x, particles[a].y);
                             ctx.lineTo(particles[b].x, particles[b].y);
-                            ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.25})`;
+                            ctx.strokeStyle = `rgba(10, 10, 12, ${opacity * 0.3})`;
                             ctx.lineWidth = 1;
                             ctx.stroke();
                         }
@@ -662,6 +701,19 @@
                 header.classList.toggle('on-hero', entry.isIntersecting);
             }, { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` });
             observer.observe(hero);
+        })();
+
+        // --- HERO COLOUR CYCLE ---
+        // Blue → pink → green, one step every 4 seconds (as on the Products page); the hero and the menu bar fade between them.
+        (function initHeroColours() {
+            const colours = ['#3dc0c8', '#f869b9', '#6ceec4'];
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            let i = 0;
+            setInterval(() => {
+                if (document.hidden) return;
+                i = (i + 1) % colours.length;
+                document.documentElement.style.setProperty('--hero-bg', colours[i]);
+            }, 4000);
         })();
 
         // --- HOW ADVERTISERS BUY: 6-STEP RING ---
