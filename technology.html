@@ -180,6 +180,94 @@
         .tech-card { min-width: 0; padding: 16px; border-radius: 1rem; background: #282828; border: 1px solid #3a3a3a; }
         @media (min-width: 640px) { .tech-card { padding: 40px; } }
         @media (min-width: 1280px) { .tech-card { padding: 48px; } }
+        /* The App: a phone in the middle shows one thing the app does at a time; the four tiles around it
+           (same look as the platform diagram) light up in turn, and a dot runs along the link to the phone.
+           Click a tile to show it. Phone on top with the tiles in a 2 × 2 grid below 768px. */
+        .app-demo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2.5rem; }
+        .app-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; width: 100%; max-width: 420px; }
+        .app-feature { display: flex; align-items: center; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+        .app-feature .tech-node { width: 100%; }
+        .app-feature .tech-icon { color: #9ca3af; font-size: 24px; transition: border-color 300ms, box-shadow 300ms, color 300ms; }
+        .app-feature figcaption { transition: color 300ms; }
+        .app-feature.is-on .tech-icon { color: var(--c); border-color: var(--c); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 12px color-mix(in srgb, var(--c) 18%, transparent); }
+        .app-feature.is-on figcaption b { color: #fff; }
+        .app-feature:focus-visible { outline: 2px solid #3dc0c8; outline-offset: 6px; border-radius: 22px; }
+        .app-feature .tech-link { display: none; }
+        .app-feature .tech-link::after { visibility: hidden; }
+        .app-feature.is-on .tech-link::after { visibility: visible; background: var(--c); box-shadow: 0 0 10px var(--c); }
+
+        /* The phone */
+        .app-phone { position: relative; width: 210px; height: 420px; flex: none; border-radius: 34px; background: #0a0a0c; border: 1px solid #3a3a3a; box-shadow: 0 0 40px rgba(61, 192, 200, 0.12); padding: 12px; }
+        .app-phone::before { content: ''; position: absolute; top: 18px; left: 50%; width: 56px; height: 6px; margin-left: -28px; border-radius: 99px; background: #282828; z-index: 2; }
+        .app-screen-wrap { position: relative; width: 100%; height: 100%; border-radius: 24px; overflow: hidden; background: #1a1a1a; }
+        .app-screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 38px 16px 18px; opacity: 0; transform: translateY(12px); transition: opacity 450ms ease, transform 450ms ease; }
+        .app-screen.is-on { opacity: 1; transform: none; }
+        .app-kicker { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; }
+        .app-title { margin-top: 4px; font-size: 15px; font-weight: 800; text-transform: uppercase; color: #fff; line-height: 1.05; }
+
+        /* 1. Playing on the big screen: connected to the screen code, tap the button, score goes up */
+        .app-live { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #6ceec4; }
+        .app-live::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: #6ceec4; box-shadow: 0 0 8px #6ceec4; }
+        .app-score { margin-top: 18px; font-size: 30px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; line-height: 1; }
+        .app-score small { display: block; margin-top: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #9ca3af; }
+        .app-tap { position: relative; margin: auto auto 6px; width: 112px; height: 112px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; text-transform: uppercase; color: #f869b9; border: 2px solid rgba(248, 105, 185, 0.7); background: rgba(248, 105, 185, 0.1); box-shadow: 0 0 22px rgba(248, 105, 185, 0.35); }
+        .app-screen.is-on .app-tap { animation: app-tap 0.9s ease-in-out infinite; }
+        .app-tap::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #f869b9; opacity: 0; }
+        .app-screen.is-on .app-tap::after { animation: app-ripple 0.9s ease-out infinite; }
+        @keyframes app-tap { 0%, 100% { transform: scale(1); } 15% { transform: scale(0.92); } }
+        @keyframes app-ripple { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+
+        /* 2. A prize: a voucher with a barcode, and confetti */
+        .app-sources { display: flex; gap: 6px; margin-top: 10px; }
+        .app-sources span { padding: 3px 8px; border-radius: 99px; border: 1px solid var(--c); color: var(--c); font-size: 8px; font-weight: 700; text-transform: uppercase; background: color-mix(in srgb, var(--c) 10%, transparent); }
+        .app-voucher { position: relative; margin-top: 12px; padding: 14px 12px 12px; border-radius: 16px; border: 1px solid rgba(254, 206, 0, 0.7); background: rgba(254, 206, 0, 0.08); box-shadow: 0 0 22px rgba(254, 206, 0, 0.2); text-align: center; }
+        .app-voucher i { font-size: 30px; color: #fece00; }
+        .app-voucher b { display: block; margin-top: 8px; font-size: 15px; font-weight: 800; text-transform: uppercase; color: #fff; }
+        .app-voucher span { display: block; margin-top: 2px; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #9ca3af; }
+        .app-barcode { height: 34px; margin-top: 12px; border-radius: 4px; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 8px, #fff 8px 11px, transparent 11px 12px); opacity: 0.85; }
+        .app-screen.is-on .app-voucher { animation: app-pop 600ms cubic-bezier(.2, 1.4, .4, 1) both; }
+        @keyframes app-pop { from { transform: scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+        .app-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .app-confetti span { position: absolute; top: -10px; width: 6px; height: 10px; border-radius: 2px; opacity: 0; }
+        .app-screen.is-on .app-confetti span { animation: app-fall 2.4s linear infinite; }
+        @keyframes app-fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(400px) rotate(540deg); } }
+
+        /* 3. CineFun: a grid of games; one lights up after the other */
+        .app-games { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .app-game { aspect-ratio: 1; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid #3a3a3a; background: #0a0a0c; color: var(--c); font-size: 20px; transition: border-color 300ms, box-shadow 300ms, background 300ms; }
+        .app-game span { font-size: 8px; font-weight: 700; text-transform: uppercase; color: #9ca3af; }
+        .app-game.is-lit { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, #0a0a0c); box-shadow: 0 0 16px color-mix(in srgb, var(--c) 40%, transparent); }
+        .app-game.is-lit span { color: #fff; }
+
+        /* 4. Push messages: a lock screen, the messages slide in one by one */
+        .app-clock { margin-top: 10px; text-align: center; font-size: 40px; font-weight: 700; color: #fff; line-height: 1; letter-spacing: -0.02em; }
+        .app-date { text-align: center; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #9ca3af; margin-top: 4px; }
+        .app-pushes { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+        .app-push { display: flex; gap: 8px; align-items: flex-start; padding: 9px 10px; border-radius: 14px; background: rgba(40, 40, 40, 0.95); border: 1px solid #3a3a3a; opacity: 0; transform: translateY(-14px); }
+        .app-push i { flex: none; width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #0a0a0c; background: var(--c); }
+        .app-push b { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #9ca3af; }
+        .app-push p { margin: 2px 0 0; font-size: 10.5px; line-height: 1.3; color: #fff; }
+        .app-screen.is-on .app-push { animation: app-push 500ms ease forwards; }
+        .app-screen.is-on .app-push:nth-child(2) { animation-delay: 900ms; }
+        .app-screen.is-on .app-push:nth-child(3) { animation-delay: 1800ms; }
+        @keyframes app-push { to { opacity: 1; transform: none; } }
+
+        @media (min-width: 768px) {
+            .app-demo { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0; }
+            .app-side { display: flex; flex-direction: column; gap: 3.5rem; max-width: none; }
+            .app-side--left { order: 0; }
+            .app-phone { order: 1; }
+            .app-side--right { order: 2; }
+            .app-feature { width: 100%; }
+            .app-feature .tech-node { width: 104px; flex: none; }
+            .app-feature .tech-link { display: block; flex: 1; width: auto; height: 1px; margin: 0 0.5rem 2.6rem; min-width: 24px; background: linear-gradient(to right, rgba(61, 192, 200, 0.12), rgba(61, 192, 200, 0.45), rgba(61, 192, 200, 0.12)); }
+            .app-feature .tech-link::after { left: 0; top: -3px; animation-name: tech-flow-h; }
+            .app-side--left .tech-link::after { animation-direction: reverse; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .app-screen, .app-screen * { animation: none !important; transition: none !important; }
+            .app-push { opacity: 1; transform: none; }
+        }
         /* Narrow phones: a smaller trading desk and TMS beside the cloud server and screen-server, so they fit inside the card */
         @media (max-width: 639px) {
             .tech-branch .tech-link { width: 12px; margin-left: 2px; margin-right: 2px; }
@@ -461,6 +549,77 @@
             </div>
         </section>
 
+        <!-- THE APP: the text in the sidebar; the graphic beside it comes later (two phones in the meantime) -->
+        <section id="app" class="border-b border-brand-border scroll-mt-20">
+            <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                    <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">CineGame app</span>
+                        <h2 class="section-title font-black uppercase !leading-none">The App</h2>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            The Cinemataztic CineGame app, together with Cinemataztic’s DCH, is the cornerstone of the digital transformation of cinemas’ preshows.
+                        </p>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            The CineGame app is the connection between the screen and the guests. It makes it possible to add a wealth of digital earning opportunities and, of course, relevant entertainment for your guests.
+                        </p>
+                        <a href="https://www.cinegame.com" target="_blank" rel="noopener" class="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">
+                            Visit cinegame.com <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i>
+                        </a>
+                    </aside>
+
+                    <div class="tech-card lg:col-span-9 lg:self-start">
+                        <!-- App demo: what the audience does in the app, one at a time (run by initAppDemo) -->
+                        <div class="app-demo" role="group" aria-label="What the audience can do in the CineGame app">
+                            <div class="app-side app-side--left">
+                                <button type="button" class="app-feature" data-step="0" style="--c: #f869b9" aria-pressed="false"><figure class="tech-node"><div class="tech-icon"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></div><figcaption><b>Play games</b>In the cinema</figcaption></figure><span class="tech-link" aria-hidden="true"></span></button>
+                                <button type="button" class="app-feature" data-step="1" style="--c: #fece00" aria-pressed="false"><figure class="tech-node"><div class="tech-icon"><i class="fa-solid fa-gift" aria-hidden="true"></i></div><figcaption><b>Win prizes</b>From games &amp; CineAds</figcaption></figure><span class="tech-link" aria-hidden="true"></span></button>
+                            </div>
+                            <div class="app-phone" aria-hidden="true">
+                                <div class="app-screen-wrap">
+                                    <div class="app-screen" data-step="0">
+                                        <span class="app-live">Screen 4719 · Live</span>
+                                        <span class="app-title">Play on the big screen</span>
+                                        <div class="app-score" data-score>0<small>Points</small></div>
+                                        <div class="app-tap">Tap!</div>
+                                    </div>
+                                    <div class="app-screen" data-step="1">
+                                        <div class="app-confetti"><span style="left: 4%; background: #3dc0c8; animation-delay: 0.00s"></span><span style="left: 11%; background: #f869b9; animation-delay: 0.37s"></span><span style="left: 18%; background: #fece00; animation-delay: 0.74s"></span><span style="left: 25%; background: #6ceec4; animation-delay: 1.11s"></span><span style="left: 32%; background: #fea917; animation-delay: 1.48s"></span><span style="left: 39%; background: #3dc0c8; animation-delay: 1.85s"></span><span style="left: 46%; background: #f869b9; animation-delay: 2.22s"></span><span style="left: 53%; background: #fece00; animation-delay: 0.19s"></span><span style="left: 60%; background: #6ceec4; animation-delay: 0.56s"></span><span style="left: 67%; background: #fea917; animation-delay: 0.93s"></span><span style="left: 74%; background: #3dc0c8; animation-delay: 1.30s"></span><span style="left: 81%; background: #f869b9; animation-delay: 1.67s"></span><span style="left: 88%; background: #fece00; animation-delay: 2.04s"></span><span style="left: 95%; background: #6ceec4; animation-delay: 0.01s"></span></div>
+                                        <span class="app-kicker">Congratulations</span>
+                                        <span class="app-title">You won!</span>
+                                        <div class="app-sources"><span style="--c: #f869b9">CineGame</span><span style="--c: #3dc0c8">CineAd</span></div>
+                                        <div class="app-voucher"><i class="fa-solid fa-gift"></i><b>Free popcorn</b><span>Show at the concession</span><div class="app-barcode"></div></div>
+                                    </div>
+                                    <div class="app-screen" data-step="2">
+                                        <span class="app-kicker">CineFun</span>
+                                        <span class="app-title">Casual games on the go</span>
+                                        <div class="app-games">
+                                            <div class="app-game" style="--c: #3dc0c8"><i class="fa-solid fa-brain"></i><span>Quiz</span></div>
+                                            <div class="app-game" style="--c: #f869b9"><i class="fa-solid fa-puzzle-piece"></i><span>Puzzle</span></div>
+                                            <div class="app-game" style="--c: #6ceec4"><i class="fa-solid fa-dice"></i><span>Lucky</span></div>
+                                            <div class="app-game" style="--c: #fea917"><i class="fa-solid fa-bolt"></i><span>Arcade</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="app-screen" data-step="3">
+                                        <div class="app-clock">19:42</div>
+                                        <div class="app-date">Friday</div>
+                                        <div class="app-pushes">
+                                            <div class="app-push" style="--c: #3dc0c8"><i class="fa-solid fa-film"></i><div><b>CineGame · now</b><p>The game starts before your movie. Get ready!</p></div></div>
+                                            <div class="app-push" style="--c: #fece00"><i class="fa-solid fa-gift"></i><div><b>CineGame · now</b><p>You won a free popcorn from the CineAd.</p></div></div>
+                                            <div class="app-push" style="--c: #6ceec4"><i class="fa-solid fa-ticket"></i><div><b>CineGame · 1 min</b><p>20% off your next cinema ticket.</p></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="app-side app-side--right">
+                                <button type="button" class="app-feature" data-step="2" style="--c: #6ceec4" aria-pressed="false"><span class="tech-link" aria-hidden="true"></span><figure class="tech-node"><div class="tech-icon"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i></div><figcaption><b>CineFun</b>Play while you wait</figcaption></figure></button>
+                                <button type="button" class="app-feature" data-step="3" style="--c: #3dc0c8" aria-pressed="false"><span class="tech-link" aria-hidden="true"></span><figure class="tech-node"><div class="tech-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></div><figcaption><b>Push messages</b>News &amp; offers</figcaption></figure></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <footer class="bg-black border-t border-brand-border text-sm text-gray-500">
@@ -729,6 +888,44 @@
         // An arrow from the audience back to the CineGame app, with a dot running along it. Measured from the
         // nodes, so it follows the diagram: under it when it runs left to right, down its left side when it
         // runs top to bottom.
+        // --- THE APP: one feature at a time on the phone, every 4 seconds; a click on a tile shows it ---
+        (function initAppDemo() {
+            const demo = document.querySelector('.app-demo');
+            if (!demo) return;
+            const tiles = [...demo.querySelectorAll('.app-feature')];
+            const screens = [...demo.querySelectorAll('.app-screen')];
+            const games = [...demo.querySelectorAll('.app-game')];
+            const score = demo.querySelector('[data-score]');
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let step = 0, points = 0, lit = 0, timer = null;
+
+            function show(n) {
+                step = n;
+                tiles.forEach((t) => { const on = +t.dataset.step === n; t.classList.toggle('is-on', on); t.setAttribute('aria-pressed', on); });
+                screens.forEach((sc) => {
+                    const on = +sc.dataset.step === n;
+                    // Restart the screen's CSS animations each time it comes back
+                    if (on) { sc.classList.remove('is-on'); void sc.offsetWidth; }
+                    sc.classList.toggle('is-on', on);
+                });
+                if (n === 0) points = 0;
+            }
+            function next() { show((step + 1) % screens.length); }
+            function start() { clearInterval(timer); if (!reduce) timer = setInterval(next, 4000); }
+
+            tiles.forEach((t) => t.addEventListener('click', () => { show(+t.dataset.step); start(); }));
+
+            // Points go up while the game screen shows; the CineFun games light up one by one
+            setInterval(() => {
+                if (document.hidden) return;
+                if (step === 0) { points += 40 + Math.floor(Math.random() * 60); score.firstChild.nodeValue = points.toLocaleString('en-US'); }
+                if (step === 2) { lit = (lit + 1) % games.length; games.forEach((g, k) => g.classList.toggle('is-lit', k === lit)); }
+            }, reduce ? 100000 : 900);
+
+            show(0);
+            start();
+        })();
+
         (function initTechLoop() {
             const diagram = document.querySelector('.tech-diagram');
             if (!diagram) return;
