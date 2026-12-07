@@ -262,11 +262,27 @@
         .app-screen.is-on .app-push:nth-child(3) { animation-delay: 2.6s; }
 
         /* The push tile sits under the phone */
-        .app-bottom { display: flex; justify-content: center; width: 100%; }
-        .app-bottom .app-feature { width: 50%; max-width: 210px; flex-direction: column; }
+        /* Push messages and the survey sit under the phone, side by side */
+        .app-bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; width: 100%; max-width: 420px; }
+        .app-bottom .app-feature { flex-direction: column; }
+        .app-soon { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.35); color: #d1d5db; font-size: 8.5px; }
+
+        /* 6. Survey (coming Q1 2027): a simple question, the answer is picked, then the results fill in */
+        .app-question { margin-top: 16px; font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3; }
+        .app-options { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .app-opt { position: relative; overflow: hidden; display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a3a3a; background: #0a0a0c; font-size: 11px; font-weight: 600; color: #e5e7eb; transition: border-color 300ms; }
+        .app-opt::before { content: ''; position: absolute; inset: 0; width: 0; background: rgba(255, 255, 255, 0.1); transition: width 900ms ease; }
+        .app-opt span { position: relative; }
+        .app-opt em { position: relative; font-style: normal; font-weight: 800; color: #fff; opacity: 0; transition: opacity 400ms 500ms; }
+        .app-opt.is-picked { border-color: #fff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.25); }
+        .app-options.is-results .app-opt::before { width: var(--p); }
+        .app-options.is-results .app-opt.is-picked::before { background: rgba(255, 255, 255, 0.22); }
+        .app-options.is-results .app-opt em { opacity: 1; }
+        .app-thanks { margin-top: auto; text-align: center; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #9ca3af; opacity: 0; transition: opacity 400ms; }
+        .app-options.is-results + .app-thanks { opacity: 1; }
 
         @media (min-width: 768px) {
-            .app-bottom { grid-column: 2; }
+            .app-bottom { grid-column: 2; display: flex; justify-content: center; gap: 1.25rem; max-width: none; }
             .app-bottom .app-feature { width: auto; }
             .app-bottom .app-feature .tech-link { flex: none; width: 1px; height: 28px; min-width: 0; margin: 0 0 0.75rem; background: linear-gradient(to bottom, rgba(61, 192, 200, 0.12), rgba(61, 192, 200, 0.45), rgba(61, 192, 200, 0.12)); }
             .app-bottom .app-feature .tech-link::after { left: -3px; top: 0; animation-name: tech-flow-v; animation-direction: reverse; }
@@ -629,6 +645,17 @@
                                             <div class="app-push" style="--c: #3dc0c8"><i class="fa-solid fa-plane"></i><div><b>CineGame · now</b><p>You have 20% off at TravelFun.</p></div></div>
                                         </div>
                                     </div>
+                                    <div class="app-screen" data-step="5">
+                                        <span class="app-kicker" style="--c: #ffffff">Survey · Coming Q1 2027</span>
+                                        <span class="app-title">Quick question</span>
+                                        <p class="app-question">How did you like the trailer you just saw?</p>
+                                        <div class="app-options" data-survey>
+                                            <div class="app-opt" style="--p: 64%"><span>Loved it</span><em>64%</em></div>
+                                            <div class="app-opt" style="--p: 27%"><span>It was OK</span><em>27%</em></div>
+                                            <div class="app-opt" style="--p: 9%"><span>Not for me</span><em>9%</em></div>
+                                        </div>
+                                        <p class="app-thanks">Thanks for your answer!</p>
+                                    </div>
                                 </div>
                             </div>
                             <div class="app-side app-side--right">
@@ -637,6 +664,7 @@
                             </div>
                             <div class="app-bottom">
                                 <button type="button" class="app-feature" data-step="4" style="--c: #fece00" aria-pressed="false"><span class="tech-link" aria-hidden="true"></span><figure class="tech-node"><div class="tech-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></div><figcaption><b>Push messages</b>News, offers &amp; prizes</figcaption></figure></button>
+                                <button type="button" class="app-feature" data-step="5" style="--c: #ffffff" aria-pressed="false"><span class="tech-link" aria-hidden="true"></span><figure class="tech-node"><div class="tech-icon"><i class="fa-solid fa-square-poll-horizontal" aria-hidden="true"></i></div><figcaption><b>Survey Module</b><span class="app-soon">Coming Q1 2027</span></figcaption></figure></button>
                             </div>
                         </div>
                     </div>
@@ -923,6 +951,18 @@
             const fields = [...demo.querySelectorAll('[data-type]')];
             const check = demo.querySelector('[data-check]');
             const join = demo.querySelector('[data-join]');
+            const survey = demo.querySelector('[data-survey]');
+            let surveyTimers = [];
+
+            // Survey: the first answer is picked, then everyone's answers fill in
+            function runSurvey() {
+                surveyTimers.forEach(clearTimeout);
+                const opts = [...survey.children];
+                survey.classList.remove('is-results');
+                opts.forEach((o) => o.classList.remove('is-picked'));
+                if (reduce) { opts[0].classList.add('is-picked'); survey.classList.add('is-results'); return; }
+                surveyTimers = [setTimeout(() => opts[0].classList.add('is-picked'), 1300), setTimeout(() => survey.classList.add('is-results'), 2000)];
+            }
             const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             let step = 0, points = 0, lit = 0, timer = null, typing = [];
 
@@ -956,6 +996,7 @@
                 });
                 if (n === 0) points = 0;
                 if (n === 3) runForm();
+                if (n === 5) runSurvey();
             }
             function next() { show((step + 1) % screens.length); }
             function start() { clearInterval(timer); if (!reduce) timer = setInterval(next, 5000); }
