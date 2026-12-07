@@ -114,6 +114,15 @@
         .pf-progress { bottom: auto; height: 0; background: linear-gradient(to bottom, #fece00, #f869b9, #3dc0c8); box-shadow: 0 0 10px rgba(61, 192, 200, 0.5); transition: height 900ms ease; }
         .pf-step { position: relative; display: flex; align-items: center; gap: 20px; }
         .pf-list > li + li, .pf-sub > li + li { margin-top: 18px; }
+        /* The locks between steps 1-2 and 6-7: closed until the step before is done, then open and mint */
+        .pf-list > li.pf-gate, .pf-list > li.pf-gate + li { margin-top: 12px; }
+        .pf-gate { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; }
+        .pf-lock { flex: none; width: 32px; height: 32px; margin-left: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fea917; background: #0a0a0c; border: 1px solid #fea917; box-shadow: 0 0 12px rgba(254, 169, 23, 0.35); transition: color 400ms, border-color 400ms, box-shadow 400ms; }
+        .pf-gate-text { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; padding-left: 18px; }
+        .pf-gate.is-open .pf-lock { color: #6ceec4; border-color: #6ceec4; box-shadow: 0 0 12px rgba(108, 238, 196, 0.35); }
+        .pf-gate.is-open .pf-lock i { animation: pf-unlock 500ms ease; }
+        @keyframes pf-unlock { 40% { transform: translateY(-3px) rotate(-12deg); } }
+        @media (max-width: 639px) { .pf-lock { margin-left: 8px; } .pf-gate-text { padding-left: 2px; } }
         /* Steps 2-6: a dashed frame with the Client Portal button; the numbers stay on the line */
         .pf-group { position: relative; margin-left: -12px; padding: 14px 12px; border: 1px dashed #4b5563; border-radius: 20px; transition: border-color 400ms, background 400ms; }
         .pf-group.is-active { border-color: rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.02); }
@@ -219,6 +228,10 @@
                                 <div class="pf-node"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span class="pf-num">1</span></div>
                                 <div class="pf-body"><div class="pf-text"><b>Book the game</b><span class="pf-who">Ad network or cinema</span></div><a href="order.html" class="pf-btn">Order <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
                             </li>
+                            <li class="pf-gate" data-gate="1">
+                                <span class="pf-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+                                <span class="pf-gate-text">Step 2 starts when the game is booked</span>
+                            </li>
                             <li class="pf-group">
                                 <ol class="pf-sub">
                             <li class="pf-step" style="--c: #f869b9">
@@ -246,6 +259,10 @@
                                     <span>Steps 2–6: briefs, drafts and approvals are shared in the Client Portal</span>
                                     <a href="https://app.asana.com/-/login" target="_blank" rel="noopener" class="pf-btn"><i class="fa-solid fa-lock" aria-hidden="true"></i> Client Portal <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
                                 </div>
+                            </li>
+                            <li class="pf-gate" data-gate="6">
+                                <span class="pf-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+                                <span class="pf-gate-text">Step 7 starts when the customer has approved the game</span>
                             </li>
                             <li class="pf-step" style="--c: #3dc0c8">
                                 <div class="pf-node"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="pf-num">7</span></div>
@@ -408,6 +425,11 @@
                 steps.forEach((s, k) => { s.classList.toggle('is-done', k <= n); s.classList.toggle('is-now', k === n); });
                 const group = list.querySelector('.pf-group');
                 if (group) group.classList.toggle('is-active', group.contains(steps[n]));
+                list.querySelectorAll('.pf-gate').forEach((g) => {
+                    const open = n >= Number(g.dataset.gate);
+                    g.classList.toggle('is-open', open);
+                    g.querySelector('i').className = 'fa-solid ' + (open ? 'fa-lock-open' : 'fa-lock');
+                });
                 const node = steps[n].querySelector('.pf-node');
                 const top = list.getBoundingClientRect().top;
                 const first = steps[0].querySelector('.pf-node').getBoundingClientRect();
