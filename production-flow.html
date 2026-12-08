@@ -127,7 +127,7 @@
         .pf-group { position: relative; margin: 0 -12px; padding: 14px 12px; border: 1px dashed #4b5563; border-radius: 20px; transition: border-color 400ms, background 400ms; }
         .pf-group.is-active { border-color: rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.02); }
         .pf-sub { list-style: none; margin: 0; padding: 0; }
-        .pf-group-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-left: 84px; padding-right: 18px; }
+        .pf-group-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-left: 84px; padding-right: 56px; }
         .pf-group-foot span { font-size: 12px; color: #9ca3af; line-height: 1.4; }
         @media (max-width: 639px) { .pf-group-foot { padding-left: 0; padding-right: 0; flex-direction: column; align-items: stretch; } .pf-group-foot .pf-btn { justify-content: center; } }
         .pf-node { position: relative; z-index: 1; flex: none; width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: #0a0a0c; border: 1px solid #3a3a3a; color: #6b7280; font-size: 20px; transition: border-color 400ms, color 400ms, box-shadow 400ms; }
@@ -148,6 +148,7 @@
         .pf-end { flex: none; display: flex; align-items: center; gap: 10px; }
         /* On phones the button and arrow drop below the title when there is no room beside it */
         @media (max-width: 639px) { .pf-more summary { flex-wrap: wrap; row-gap: 10px; } .pf-more summary .pf-text { flex: 1 1 130px; } .pf-end { margin-left: auto; } }
+        .pf-chev--space { visibility: hidden; }
         .pf-more summary:hover .pf-chev { border-color: #3dc0c8; }
         .pf-more[open] .pf-chev i { transform: rotate(180deg); }
         .pf-more p { margin-top: 10px; font-size: 13px; line-height: 1.55; color: #9ca3af; max-width: 60ch; }
@@ -242,7 +243,7 @@
                         <span class="pf-progress" aria-hidden="true"></span>
                             <li class="pf-step" style="--c: #fece00">
                                 <div class="pf-node"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span class="pf-num">1</span></div>
-                                <div class="pf-body"><div class="pf-text"><b>Book the game</b><span class="pf-who">Ad network or cinema</span></div><a href="order.html" class="pf-btn">Order <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Book the game</b><span class="pf-who">Ad network or cinema</span></span><span class="pf-end"><a href="order.html" class="pf-btn">Order <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>Production can only start once the game has been booked by the ad network or the cinema.</p></details></div>
                             </li>
                             <li class="pf-gate" data-gate="1">
                                 <span class="pf-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
@@ -256,19 +257,19 @@
                                 <ol class="pf-sub">
                             <li class="pf-step" style="--c: #f869b9">
                                 <div class="pf-node"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span class="pf-num">3</span></div>
-                                <div class="pf-body"><div class="pf-text"><b>Brief and material from the customer</b><span class="pf-who">Brand</span></div><a href="deliveries.html" class="pf-btn">Deliveries <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Brief and material from the customer</b><span class="pf-who">Brand</span></span><span class="pf-end"><a href="deliveries.html" class="pf-btn">Deliveries <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>A short brief and any campaign elements are often enough.</p></details></div>
                             </li>
                             <li class="pf-step" style="--c: #f869b9">
                                 <div class="pf-node"><i class="fa-solid fa-gift" aria-hidden="true"></i><span class="pf-num">4</span></div>
-                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Create the prizes</b><span class="pf-who">Brand</span></span><span class="pf-end"><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span><a href="voucher-builder.html" class="pf-btn">Voucher builder <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></span></summary><p>To make sure the prizes live up to your requirements, we ask you to enter all the texts yourself. You are also welcome to upload the prize graphics, but we are of course happy to help with those.</p></details></div>
-                            </li>
-                            <li class="pf-step" style="--c: #f869b9">
-                                <div class="pf-node"><i class="fa-solid fa-music" aria-hidden="true"></i><span class="pf-num">5</span></div>
-                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Choose or upload music</b><span class="pf-who">Brand</span></span><span class="pf-end"><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span><a href="music-library.html" class="pf-btn">Music library <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></span></summary><p>We support all types of music files.<br>We recommend music that is at least 1 minute long, otherwise it loops too often.<br>If you don't choose or upload a track, we will suggest the music that suits the game best.</p></details></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Create the prizes</b><span class="pf-who">Brand</span></span><span class="pf-end"><a href="voucher-builder.html" class="pf-btn">Voucher builder <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>To make sure the prizes live up to your requirements, we ask you to enter all the texts yourself. You are also welcome to upload the prize graphics, but we are of course happy to help with those.</p></details></div>
                             </li>
                             <li class="pf-step" style="--c: #3dc0c8">
-                                <div class="pf-node"><i class="fa-solid fa-pen-ruler" aria-hidden="true"></i><span class="pf-num">6</span></div>
-                                <div class="pf-body"><div class="pf-text"><b>Gameplay and design drafts</b><span class="pf-who">Cinemataztic</span></div></div>
+                                <div class="pf-node"><i class="fa-solid fa-pen-ruler" aria-hidden="true"></i><span class="pf-num">5</span></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Gameplay and design drafts</b><span class="pf-who">Cinemataztic</span></span><span class="pf-end"><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>Based on the brief, the material you have sent and a kick-off meeting, if there is one, Cinemataztic makes the first draft of the game.</p></details></div>
+                            </li>
+                            <li class="pf-step" style="--c: #f869b9">
+                                <div class="pf-node"><i class="fa-solid fa-music" aria-hidden="true"></i><span class="pf-num">6</span></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Choose or upload music</b><span class="pf-who">Brand</span></span><span class="pf-end"><a href="music-library.html" class="pf-btn">Music library <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>We support all types of music files.<br>We recommend music that is at least 1 minute long, otherwise it loops too often.<br>If you don't choose or upload a track, we will suggest the music that suits the game best.</p></details></div>
                             </li>
                             <li class="pf-step" style="--c: #f869b9">
                                 <div class="pf-node"><i class="fa-solid fa-language" aria-hidden="true"></i><span class="pf-num">7</span></div>
@@ -276,7 +277,7 @@
                             </li>
                             <li class="pf-step" style="--c: #f869b9">
                                 <div class="pf-node"><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i><span class="pf-num">8</span></div>
-                                <div class="pf-body"><div class="pf-text"><b>Design approval by the customer</b><span class="pf-who">Brand</span></div></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Design approval by the customer</b><span class="pf-who">Brand</span></span><span class="pf-end"><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>Once the design has been finally approved, it is locked and the production itself can begin.</p></details></div>
                             </li>
                             <li class="pf-step" style="--c: #3dc0c8">
                                 <div class="pf-node"><i class="fa-solid fa-code" aria-hidden="true"></i><span class="pf-num">9</span></div>
@@ -284,7 +285,7 @@
                             </li>
                             <li class="pf-step" style="--c: #f869b9">
                                 <div class="pf-node"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span class="pf-num">10</span></div>
-                                <div class="pf-body"><div class="pf-text"><b>Final customer approval</b><span class="pf-who">Brand</span></div></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Final customer approval</b><span class="pf-who">Brand</span></span><span class="pf-end"><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>In the Client Portal you will find a link to a recording of the game as it will look in the cinema. This recording is what the final approval is based on.</p></details></div>
                             </li>
                                 </ol>
                                 <div class="pf-group-foot">
@@ -298,7 +299,7 @@
                             </li>
                             <li class="pf-step" style="--c: #3dc0c8">
                                 <div class="pf-node"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="pf-num">11</span></div>
-                                <div class="pf-body"><div class="pf-text"><b>QC by the Cinemataztic QC team</b><span class="pf-who">Cinemataztic</span></div></div>
+                                <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>QC by the Cinemataztic QC team</b><span class="pf-who">Cinemataztic</span></span><span class="pf-end"><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>Our QC team goes through the game, the prizes and any links to landing pages, and makes sure everything works.</p></details></div>
                             </li>
                             <li class="pf-step" style="--c: #3dc0c8">
                                 <div class="pf-node"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span class="pf-num">12</span></div>
