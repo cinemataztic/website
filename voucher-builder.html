@@ -185,6 +185,9 @@
         .vb-toggle input:focus-visible + span { outline: 2px solid #3dc0c8; outline-offset: 2px; }
         .vb-check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #d1d5db; }
         .vb-check input { width: 18px; height: 18px; accent-color: #3dc0c8; }
+        .vb-check--img { margin-top: 16px; }
+        .vb-uploads.is-off { opacity: 0.35; filter: grayscale(1); pointer-events: none; transition: opacity 200ms; }
+        .vb-check--img input { flex: none; }
 
         .vb-done { padding: 28px 24px; border-radius: 16px; border: 1px solid #3a3a3a; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
         .vb-done__main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -524,6 +527,8 @@
                                 </label>
                             </div>
                             <button type="button" class="vb-link" id="vbResetImgs" hidden>Use the example image again</button>
+                            <!-- Ticked: the ZIP tells us to make a proposal for the prize image -->
+                            <label class="vb-check vb-check--img"><input type="checkbox" id="vbImgProposal"> <span>We would like Cinemataztic to make a proposal for the prize image</span></label>
                         </fieldset>
 
                         <fieldset class="vb-step">
@@ -846,6 +851,7 @@
                 expMode: 'date', date: iso(plus(60)), days: 30,
                 codeKind: 'static', codeFormat: 'text', code: 'COFFEE24',
                 linkOn: true, url: '',
+                imgProposal: false,   // ticked: Cinemataztic makes a proposal for the prize image
                 screen: 'prize',
             };
 
@@ -905,12 +911,13 @@
             // ---------- Form: website button ----------
             $('#vbLinkOn').addEventListener('change', e => { state.linkOn = e.target.checked; render(); });
             $('#vbUrl').addEventListener('input', e => { state.url = e.target.value.trim(); });
+            $('#vbImgProposal').addEventListener('change', e => { state.imgProposal = e.target.checked; render(); });
 
             // ---------- Saved in this browser only (so the customer can come back to it) ----------
             // The texts and choices go in localStorage, the image (too big for that) in IndexedDB.
             // Either can be missing or blocked (private windows), so the page works without them.
             const DRAFT_KEY = 'vb-draft-v1';
-            const SAVED = ['app', 'recipient', 'type', 'title', 'desc', 'info', 'edited', 'expMode', 'date', 'days', 'codeKind', 'codeFormat', 'code', 'linkOn', 'url'];
+            const SAVED = ['app', 'recipient', 'type', 'title', 'desc', 'info', 'edited', 'expMode', 'date', 'days', 'codeKind', 'codeFormat', 'code', 'linkOn', 'url', 'imgProposal'];
             let saveTimer = null;
             function saveDraft() {
                 clearTimeout(saveTimer);
@@ -986,7 +993,7 @@
             const imageFrom = list => Array.from(list || []).find(f => f.type && f.type.startsWith('image/'));
             document.addEventListener('paste', e => {
                 const file = imageFrom(e.clipboardData && e.clipboardData.files);
-                if (!file) return;   // plain text pastes into the fields as normal
+                if (!file || state.imgProposal) return;   // plain text pastes into the fields as normal; no image while we make the proposal
                 e.preventDefault();
                 const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
                 setImage(file, file.name && file.name !== 'image.png' ? file.name : `pasted-image.${ext}`, true);
@@ -996,6 +1003,7 @@
             ['dragleave', 'drop'].forEach(t => upBox.addEventListener(t, () => upBox.classList.remove('is-drag')));
             upBox.addEventListener('drop', e => {
                 e.preventDefault();
+                if (state.imgProposal) return;
                 const file = imageFrom(e.dataTransfer && e.dataTransfer.files);
                 if (file) setImage(file, file.name, true);
             });
@@ -1152,6 +1160,9 @@
                 $$('.js-prize-bg', phone).forEach(el => { el.style.backgroundImage = `url("${img}")`; });
                 $('#vbPrizeThumb').src = img;
                 $('#vbResetImgs').hidden = !state.prizeImg;
+                // Cinemataztic makes the image proposal: the upload is greyed out
+                $('.vb-uploads').classList.toggle('is-off', !!state.imgProposal);
+                $('#vbPrizeFile').disabled = !!state.imgProposal;
 
                 // Buttons at the bottom of the prize
                 $('.js-link-btn', phone).hidden = !state.linkOn;
@@ -1191,6 +1202,7 @@
                     state.expMode === 'days' ? `Expiry: ${state.days} days after it's won` : `Expiry: ${isNaN(d) ? '' : iso(d)}`,
                     type.code ? !hasCode(type) ? 'Code: none' : `Code (${isQr(type) ? 'QR code' : 'shown as text'}): ${state.codeKind === 'unique' ? 'unique codes, list to follow' : codeValue()}` : null,
                     state.linkOn ? `Website button: ${state.url || '(address to follow)'}` : 'Website button: none',
+                    state.imgProposal ? 'Prize image proposal: Yes, we would like Cinemataztic to make a proposal for the prize image' : null,
                 ].filter(Boolean).join('\n');
             }
 
@@ -1331,6 +1343,7 @@
                 $('#vbDate').value = state.date; $('#vbDays').value = state.days; $('#vbCode').value = state.code;
                 $('#vbRecipient').value = state.recipient === 'all' ? 'all' : 'winner';
                 $('#vbLinkOn').checked = state.linkOn; $('#vbUrl').value = state.url;
+                $('#vbImgProposal').checked = !!state.imgProposal;
             }
             const draft = loadDraft();
             if (draft && APPS[draft.app] && TYPES.some(x => x.id === draft.type)) {
