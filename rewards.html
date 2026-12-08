@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewards — Cinemataztic</title>
+    <meta name="description" content="All Cinemataztic products can award prizes: the prize formats, CineGame prizes, GoldCoins, the CoinShop and samples.">
+    <!-- The one address search engines should use for this page (same as in sitemap.xml) -->
+    <link rel="canonical" href="https://www.cinemataztic.com/rewards.html">
+    <!-- Favicon: the Cinemataztic mark (SVG for modern browsers, ICO as fallback, PNG for the iPhone home screen) -->
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <!-- Google Analytics 4 (not on a local preview, so testing doesn't count as visits) -->
+    <script>
+        if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+            const ga = Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-NSK27WGTDK' });
+            document.head.appendChild(ga);
+        }
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-NSK27WGTDK');
+    </script>
+    <!-- Page transition (same as the old site): loads first, so arriving pages start covered -->
+    <script src="assets/js/page-transition.js?v=3"></script>
+    <!-- Menu logo turns into the round mark when scrolling -->
+    <script src="assets/js/site-header.js?v=19" defer></script>
+    <style>
+        /* Premium buttons: light from above, a soft drop shadow, and a light sweep on hover */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.06) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 1px 2px rgba(0, 0, 0, 0.25),
+                0 8px 20px -6px rgba(0, 0, 0, 0.45);
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 600ms ease;
+        }
+        .btn-shine:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+                0 2px 4px rgba(0, 0, 0, 0.25),
+                0 14px 28px -8px rgba(0, 0, 0, 0.5);
+        }
+        .btn-shine:hover::after { transform: translateX(120%); }
+        .btn-shine:active { transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-shine:hover { transform: none; }
+            .btn-shine::after { display: none; }
+        }
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .animate-blink {
+            animation: cursorBlink 1s infinite;
+        }
+        /* Hero colour cycles blue → pink → green like the Products page; the menu bar takes the same colour while the hero is in view */
+        :root { --hero-bg: #3dc0c8; }
+        #hero { background-color: var(--hero-bg); transition: background-color 1200ms ease-in-out; }
+        header { transition: background-color 1200ms ease-in-out, color 250ms linear, border-color 250ms linear; }
+        header.on-hero { background-color: var(--hero-bg) !important; border-color: rgba(26, 26, 26, 0.12) !important; color: #1a1a1a; }
+        header.on-hero .text-white,
+        header.on-hero nav > a.text-brand-cyan { color: #1a1a1a !important; }
+        header.on-hero #mobileDrawer { color: rgba(255, 255, 255, 0.87); }
+        /* Case cards: text sits on the image over a blur that fades in towards the bottom */
+        .case-blur {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 55%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0) 100%);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            -webkit-mask-image: linear-gradient(to top, #000 50%, transparent 100%);
+            mask-image: linear-gradient(to top, #000 50%, transparent 100%);
+            pointer-events: none;
+        }
+        /* Section headings: one size everywhere, set so the longest word ("TRANSFORMATION")
+           fits the narrow sidebar column; it scales with the screen width */
+        .section-title { font-size: clamp(1.75rem, 8.4vw, 3rem); }
+        @media (min-width: 1024px) { .section-title { font-size: 2.1vw; } }
+        /* Screens with ordinary pixels (like most external monitors): the thin, grey body text gets hard to read
+           there, so text is drawn with normal smoothing, paragraphs a little heavier and the grey a little
+           lighter. Retina screens are unchanged */
+        @media (max-resolution: 1.5dppx), (-webkit-max-device-pixel-ratio: 1.5) {
+            body.antialiased { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+            body p, body li { font-weight: 500; }
+            body .text-gray-400 { color: #d1d5db; }
+        }
+        /* The cards beside the sidebar (same as Technology) */
+        .tech-card { min-width: 0; padding: 16px; border-radius: 1rem; background: #282828; border: 1px solid #3a3a3a; }
+        @media (min-width: 640px) { .tech-card { padding: 40px; } }
+        @media (min-width: 1280px) { .tech-card { padding: 48px; } }
+        /* Card text (from the Docs) */
+        .rw-body p, .rw-body li { color: #9ca3af; line-height: 1.75; }
+        .rw-body p { margin-bottom: 1rem; }
+        .rw-body .docs-lead { font-size: 1.15rem; color: #d1d5db; }
+        .rw-body ul, .rw-body ol { margin: 0 0 1rem 1.25rem; }
+        .rw-body ul { list-style: disc; }
+        .rw-body ol { list-style: decimal; }
+        .rw-body li { margin-bottom: 0.15rem; line-height: 1.6; }
+        .rw-body strong { color: rgba(255, 255, 255, 0.87); }
+        .rw-body a { color: rgba(255, 255, 255, 0.87); text-decoration: underline; text-decoration-color: #fea917; text-underline-offset: 4px; }
+        .rw-body a:hover { color: #3dc0c8; }
+        .rw-body > :last-child { margin-bottom: 0; }
+        /* The six voucher types on Prizes (same look as in the Voucher builder), with the phone beside them */
+        .rw-prizes { display: grid; gap: 24px; }
+        @media (min-width: 1024px) { .rw-prizes { grid-template-columns: minmax(0, 1fr) 250px; align-items: start; gap: 32px; } }
+        @media (min-width: 1536px) { .rw-prizes { grid-template-columns: minmax(0, 1fr) 290px; } }
+        .rw-body ul.rw-types { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0; list-style: none; align-content: start; }
+        @media (min-width: 640px) { .rw-body ul.rw-types { grid-template-columns: 1fr 1fr; } }
+        .rw-body .rw-type { margin: 0; padding: 14px 16px; border-radius: 12px; border: 1px solid #3a3a3a; background: #1a1a1a; display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: border-color .15s, background .15s; }
+        .rw-body .rw-type:hover { border-color: #6b7280; }
+        .rw-body .rw-type.is-on { border-color: #3dc0c8; background: rgba(61, 192, 200, .08); }
+        .rw-type:focus { outline: none; }
+        .rw-type:focus-visible { outline: 2px solid #3dc0c8; outline-offset: 2px; }
+        .rw-type b { font-size: 14px; color: #fff; display: flex; align-items: center; gap: 10px; }
+        .rw-type b i { color: #3dc0c8; width: 16px; text-align: center; }
+        .rw-type span { font-size: 12px; color: #9ca3af; line-height: 1.45; }
+        .rw-builder { margin-top: 28px; padding-top: 24px; border-top: 1px solid #3a3a3a; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+        .rw-body .rw-builder p { margin: 0; max-width: 40rem; }
+        .rw-body .rw-builder a { color: #000; text-decoration: none; }
+        .rw-body .rw-builder a:hover { color: #000; }
+        .rw-phone { margin: 0 auto; width: 100%; max-width: 290px; }
+        .rw-phone img { display: block; width: 100%; height: auto; }
+        /* More rewards: GoldCoins, CoinShop and Samples side by side, one colour each */
+        .rw-cards { display: grid; gap: 16px; }
+        @media (min-width: 768px) { .rw-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .tech-card.rw-card { border-top: 3px solid var(--accent); }
+        @media (min-width: 640px) { .tech-card.rw-card { padding: 28px; } }
+        .rw-card-icon { display: block; margin-bottom: 16px; font-size: 22px; color: var(--accent); }
+        .rw-card h3 { margin-bottom: 12px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: #fff; }
+        .rw-body.rw-card p, .rw-body.rw-card li { font-size: 0.9rem; }
+        .rw-body.rw-card > :last-child { margin-bottom: 0; }
+    </style>
+    <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS, built once for the whole site (classes from all pages and scripts) -->
+    <link rel="stylesheet" href="assets/css/site.css?v=7">
+</head>
+<body class="bg-brand-dark text-white font-sans antialiased selection:bg-brand-cyan selection:text-black min-h-screen flex flex-col">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/80 backdrop-blur-md border-b border-brand-border">
+        <div class="w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center space-x-2 group">
+                <span class="text-2xl sm:text-3xl font-logo font-bold tracking-[0.05em] uppercase text-white group-hover:opacity-90 transition">
+                    CINEMATAZTIC
+                </span>
+            </a>
+
+            <nav class="hidden md:flex items-center space-x-8 text-xs font-bold tracking-widest uppercase">
+                <a href="cases.html" class="hover:text-brand-cyan transition">Cases</a>
+                <a href="products.html" class="hover:text-brand-cyan transition">Products</a>
+                <a href="technology.html" class="hover:text-brand-cyan transition">Technology</a>
+                <a href="contact.html" class="btn-shine px-5 py-2.5 bg-white text-brand-dark hover:bg-brand-dark hover:text-white transition">Contact</a>
+                <a href="https://support.cinemataztic.com" class="text-lg hover:text-brand-cyan transition" aria-label="Technical support" title="Technical support"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></a>
+            </nav>
+
+            <button id="mobileMenuBtn" class="md:hidden text-2xl text-white focus:outline-none" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobileDrawer" class="hidden md:hidden bg-brand-dark/95 border-b border-brand-border px-6 py-6 space-y-4">
+            <a href="cases.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Cases</a>
+            <a href="products.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Products</a>
+            <a href="technology.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Technology</a>
+            <a href="contact.html" class="block text-lg font-bold uppercase hover:text-brand-cyan">Contact</a>
+            <a href="https://support.cinemataztic.com" class="block text-lg font-bold uppercase hover:text-brand-cyan">Support <i class="fa-regular fa-circle-question ml-2" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <main class="flex-grow pt-20">
+        <!-- Built like Technology without its hero: label, heading and text in the sidebar, a card beside it.
+             Same content as docs/rewards.html -->
+        <section id="prizes" class="border-b border-brand-border scroll-mt-20">
+            <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                    <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Rewards</span>
+                        <h1 class="section-title font-black uppercase !leading-none">Prizes</h1>
+                        <p class="text-sm text-gray-400 leading-relaxed"><strong class="text-white">All Cinemataztic products can award prizes:</strong><br>
+                            A CineGame always awards a prize to the winner of the game but can also award prizes to anyone who participates. CineCard and Programmatic can hand out prizes to everyone who has seen them, and you can win prizes in all CineFun products</p>
+                        <p class="text-sm text-gray-400 leading-relaxed"><strong class="text-white">CineGame prizes:</strong><br>
+                            A CineGame always awards a prize to the winner, but can also award prizes to everyone who takes part.</p>
+                        <p class="text-sm text-gray-400 leading-relaxed"><strong class="text-white">Programmatic prizes:</strong><br>
+                            Everyone with a CineGame app can receive prizes from a programmatic ad.</p>
+                    </aside>
+                    <div class="tech-card rw-body lg:col-span-9 lg:self-start">
+                        <!-- The six voucher types, the same as in the Voucher builder -->
+                        <div class="rw-prizes">
+                            <div>
+                                <ul class="rw-types" aria-label="Voucher types">
+                                    <li class="rw-type is-on" data-type="raffle" tabindex="0"><b><i class="fa-solid fa-gift" aria-hidden="true"></i>Voucher prize</b><span>For raffles. Nothing to redeem. Disappears on the expiry date.</span></li>
+                                    <li class="rw-type" data-type="code" tabindex="0"><b><i class="fa-solid fa-hashtag" aria-hidden="true"></i>Code</b><span>A code, a QR code or no code, to use on a website, in an app or in a store. Disappears on the expiry date.</span></li>
+                                    <li class="rw-type" data-type="swipe" tabindex="0"><b><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>Swipe</b><span>Redeemed in a store by swiping. Disappears after the swipe.</span></li>
+                                    <li class="rw-type" data-type="swipecode" tabindex="0"><b><i class="fa-solid fa-cash-register" aria-hidden="true"></i>Swipe + code</b><span>Swipe in a store; a code or QR code can show for the checkout. Disappears after the swipe.</span></li>
+                                    <li class="rw-type" data-type="qr" tabindex="0"><b><i class="fa-solid fa-qrcode" aria-hidden="true"></i>QR code</b><span>Scanned when redeemed in a store. Disappears on the expiry date.</span></li>
+                                    <li class="rw-type" data-type="qr30" tabindex="0"><b><i class="fa-solid fa-stopwatch" aria-hidden="true"></i>QR code, 30 sec.</b><span>Asks "use it now?". The QR code shows for 30 seconds, then the voucher is gone.</span></li>
+                                </ul>
+                                <!-- Voucher builder: under the voucher types -->
+                                <div class="rw-builder">
+                                    <h3 class="text-sm font-bold uppercase tracking-widest text-white">Voucher builder</h3>
+                                    <p class="text-sm text-gray-400 leading-relaxed">Build your prize and see exactly how it looks in the CineGame app, before you send it to us. Pick the app and the voucher type, add your image and texts. The phone updates as you type. Nothing you add leaves your browser.</p>
+                                    <a href="voucher-builder.html" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">Voucher builder <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                </div>
+                            </div>
+                            <!-- The phone shows the voucher type the mouse is over (pictures of the Voucher builder phone) -->
+                            <figure class="rw-phone">
+                                <img id="rwPhone" src="assets/rewards/raffle.jpg" width="368" height="764" alt="A voucher prize in the CineGame app">
+                            </figure>
+                        </div>
+                        </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MORE REWARDS: GoldCoins, CoinShop and Samples as three cards -->
+        <section id="more-rewards" class="border-b border-brand-border scroll-mt-20">
+            <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                    <aside class="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Rewards</span>
+                        <h2 class="section-title font-black uppercase !leading-none">More rewards</h2>
+                        <p class="text-sm text-gray-400 leading-relaxed">Every time you use your CineGame app you will be rewarded.</p>
+                    </aside>
+                    <div class="rw-cards lg:col-span-9 lg:self-start">
+                        <article id="goldcoins" class="tech-card rw-body rw-card scroll-mt-28" style="--accent: #fece00">
+                            <i class="fa-solid fa-coins rw-card-icon" aria-hidden="true"></i>
+                            <h3>GoldCoins</h3>
+                            <ul>
+                                <li>If you participate in a CineGame you will get a Gold Coin, if you win - you get 5.</li>
+                                <li>If you use a CineFun product, you will get a Gold Coin.</li>
+                            </ul>
+                            <p>The gold coins can be used in the CineGames CoinShop</p>
+                        </article>
+                        <article id="coinshop" class="tech-card rw-body rw-card scroll-mt-28" style="--accent: #fea917">
+                            <i class="fa-solid fa-store rw-card-icon" aria-hidden="true"></i>
+                            <h3>CoinShop</h3>
+                            <p>In CineGames CoinShop, you can “buy” products from the cinema and their partners with your Gold Coins.
+                                It can be popcorn, sodas, discounts on movie tickets, value coupons for both physical stores and online stores.</p>
+                        </article>
+                        <article id="samples" class="tech-card rw-body rw-card scroll-mt-28" style="--accent: #3dc0c8">
+                            <i class="fa-solid fa-paper-plane rw-card-icon" aria-hidden="true"></i>
+                            <h3>Samples</h3>
+                            <p>The cinema and their partners can send digital samples to all users of their app. This is a powerful tool for driving traffic to both cinemas, shops and online sellers.
+                                A Sample works in the same way as a CineGame prize, it is just distributed to all users or to a specific target group. All recipients of a sample receive a push message that draws attention to it.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-black border-t border-brand-border text-sm text-gray-500">
+        <!-- LET'S TALK: same sidebar layout as the page sections -->
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-28 border-b border-brand-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                <aside class="lg:col-span-3 space-y-6">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Contact</span>
+                    <h2 class="section-title font-black uppercase !leading-none text-white">Let’s Talk</h2>
+                    <a href="contact.html" class="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-black hover:bg-brand-cyan transition">Contact</a>
+                    <div class="space-y-1">
+                        <a href="tel:+4531667341" class="block text-lg font-bold text-white hover:text-brand-cyan transition">+45 31 66 73 41</a>
+                        <span class="block text-xs text-gray-400">(Not for support related inquiries)</span>
+                    </div>
+                </aside>
+                <!-- Resources, The App and Partners sit close together and wrap on narrow phones -->
+                <div class="lg:col-span-9 flex flex-wrap gap-10 lg:gap-16">
+                <!-- RESOURCES: links that are not in the top menu -->
+                <nav class="space-y-6" aria-label="Resources">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Resources</span>
+                    <ul class="space-y-2">
+                        <li><a href="docs/index.html" class="text-sm text-gray-400 hover:text-white transition">Docs</a></li>
+                        <li><a href="careers/index.html" class="text-sm text-gray-400 hover:text-white transition">Careers</a></li>
+                        <li><a href="assets.html" class="text-sm text-gray-400 hover:text-white transition">Assets</a></li>
+                        <li><a href="https://support.cinegame.com/" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">End user support</a></li>
+                        <li><a href="https://legal.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Privacy &amp; legal</a></li>
+                        <li><a href="https://www.youtube.com/@cinemataztic" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">YouTube</a></li>
+                        <!-- Apps: the CineGame app in each market (external sites) in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition">Apps <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="https://cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame</a></li>
+                                <li><a href="https://biospil.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">Biospil DK</a></li>
+                                <li><a href="https://leffapeli.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">LeffaPeli FI</a></li>
+                                <li><a href="https://cinegame.se" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame SE</a></li>
+                                <li><a href="https://redyplay.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">REDyPLAY DE</a></li>
+                                <li><a href="https://ie.cinegame.com" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame IE</a></li>
+                                <li><a href="https://cinegame.pt" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition">CineGame PT</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- INTERNAL TOOLS: for the team; Playlist, Intra, Alerts and Support Dashboard ask for the shared password -->
+                <nav class="space-y-6" aria-label="Internal tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Internal tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="markets/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist</a></li>
+                        <li><a href="intra/" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Intra</a></li>
+                        <!-- Dashboards: Alert and Support in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Dashboards <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="alerts/" class="text-sm text-gray-400 hover:text-white transition">Alert</a></li>
+                                <li><a href="support/" class="text-sm text-gray-400 hover:text-white transition">Support</a></li>
+                            </ul>
+                        </details></li>
+                    </ul>
+                </nav>
+                <!-- CLIENT TOOLS: a page per country, each with its own password -->
+                <nav class="space-y-6" aria-label="Client tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Client tools</span>
+                    <ul class="space-y-2">
+                        <!-- Playlist: the country pages in a dropdown -->
+                        <li><details class="footer-dd">
+                            <summary class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Playlist <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <ul>
+                                <li><a href="markets/dk.html" class="text-sm text-gray-400 hover:text-white transition">Denmark</a></li>
+                                <li><a href="markets/fi.html" class="text-sm text-gray-400 hover:text-white transition">Finland</a></li>
+                                <li><a href="markets/se.html" class="text-sm text-gray-400 hover:text-white transition">Sweden</a></li>
+                                <li><a href="markets/de.html" class="text-sm text-gray-400 hover:text-white transition">Germany</a></li>
+                                <li><a href="markets/ie.html" class="text-sm text-gray-400 hover:text-white transition">Ireland</a></li>
+                                <li><a href="markets/pt.html" class="text-sm text-gray-400 hover:text-white transition">Portugal</a></li>
+                            </ul>
+                        </details></li>
+                        <li><a href="market-assets.html" class="text-sm text-gray-400 hover:text-white transition">Market assets</a></li>
+                        <li><a href="https://support.cinemataztic.com" class="text-sm text-gray-400 hover:text-white transition">Technical support</a></li>
+                        <li><a href="order.html" class="text-sm text-gray-400 hover:text-white transition">Order</a></li>
+                    </ul>
+                </nav>
+                <!-- ADVERTISER TOOLS: for advertisers -->
+                <nav class="space-y-6" aria-label="Advertiser tools">
+                    <span class="block text-[10px] font-bold uppercase tracking-widest text-brand-yellow">Advertiser tools</span>
+                    <ul class="space-y-2">
+                        <li><a href="production-flow.html" class="text-sm text-gray-400 hover:text-white transition">Production flow</a></li>
+                        <li><a href="https://app.asana.com/-/login" target="_blank" rel="noopener" class="text-sm text-gray-400 hover:text-white transition"><i class="fa-solid fa-lock footer-lock" aria-hidden="true"></i>Client Portal</a></li>
+                        <li><a href="deliveries.html" class="text-sm text-gray-400 hover:text-white transition">Deliveries</a></li>
+                        <li><a href="voucher-builder.html" class="text-sm text-gray-400 hover:text-white transition">Voucher builder</a></li>
+                    </ul>
+                </nav>
+                </div>
+            </div>
+        </div>
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-xs text-gray-500">
+            <span>© 2026 Cinemataztic ApS. All rights reserved</span>
+            <span class="md:text-center">Hellerupvej 46 - 2900 Hellerup - Denmark - VAT: 37207187</span>
+            <div class="flex items-center md:justify-end gap-5 text-lg">
+                <a href="https://www.facebook.com/CinemaTaztic" target="_blank" rel="noopener" aria-label="Cinemataztic on Facebook" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.linkedin.com/company/cinemataztic" target="_blank" rel="noopener" aria-label="Cinemataztic on LinkedIn" class="text-gray-400 hover:text-brand-cyan transition"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('mobileDrawer').classList.toggle('hidden');
+        });
+    </script>
+    <script>
+        // Prizes: the phone shows the voucher type the mouse is over (or that is tapped or focused)
+        (function initPrizePhone() {
+            const img = document.getElementById('rwPhone');
+            if (!img) return;
+            const items = [...document.querySelectorAll('.rw-type')];
+            items.forEach(li => { new Image().src = `assets/rewards/${li.dataset.type}.jpg`; });   // load them all, so the swap is instant
+            const show = li => {
+                items.forEach(x => x.classList.toggle('is-on', x === li));
+                img.src = `assets/rewards/${li.dataset.type}.jpg`;
+                img.alt = `${li.querySelector('b').textContent} in the CineGame app`;
+            };
+            items.forEach(li => ['mouseenter', 'focus', 'click'].forEach(ev => li.addEventListener(ev, () => show(li))));
+        })();
+    </script>
+</body>
+</html>
