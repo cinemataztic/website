@@ -101,6 +101,8 @@
         .dl-block h2 { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; margin: 0 0 16px; }
         .dl-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
         @media (min-width: 768px) { .dl-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        /* Side by side, the boxes at the bottom of the cards line up: the card is a column and the box is pushed to the bottom */
+        @media (min-width: 768px) { .dl-card { display: flex; flex-direction: column; } .dl-card > .dl-alert { margin-top: auto; } .dl-card > ul:has(+ .dl-alert) { margin-bottom: 20px; } }
         .dl-card { border: 1px solid #3a3a3a; background: #282828; border-radius: 16px; padding: 22px 22px 24px; }
         .dl-card h3 { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: #fff; margin: 0 0 12px; }
         .dl-card h3 i { color: #3dc0c8; font-size: 14px; width: 18px; text-align: center; }
@@ -132,6 +134,8 @@
         .dl-alert { margin-top: 20px; padding: 16px; border-radius: 12px; border: 1px solid rgba(61, 192, 200, .45); background: rgba(61, 192, 200, .1); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
         .dl-alert p { display: flex; gap: 10px; font-size: 14px; line-height: 1.5; color: #e5e7eb; margin: 0; }
         .dl-alert p i { color: #3dc0c8; margin-top: 4px; }
+        /* The button fills the box, with the same space on the left and right */
+        .dl-alert .dl-cases { align-self: stretch; justify-content: center; }
     </style>
     <!-- General Sans (Indian Type Foundry, free via Fontshare) -->
     <link rel="preconnect" href="https://api.fontshare.com">
@@ -199,9 +203,9 @@
                     <div class="dl-block">
                         <h2>Recommended deliveries</h2>
                         <div class="dl-cards">
-                            <div class="dl-card"><h3><i class="fa-solid fa-palette" aria-hidden="true"></i>Graphics</h3><ul class="dl-list"><li>Logo</li><li>Color codes</li><li>Fonts</li><li>Design guide and brand manual</li><li>Campaign graphics</li><li>3D elements, preferably the work files</li></ul></div>
+                            <div class="dl-card"><h3><i class="fa-solid fa-palette" aria-hidden="true"></i>Graphics</h3><ul class="dl-list"><li>Logo</li><li>Color codes</li><li>Fonts</li><li>Design guide and brand manual</li><li>Campaign graphics</li><li>3D elements, preferably the work files</li></ul><aside class="dl-alert"><p><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>Upload your graphics and files in our Client Portal.</p><a class="dl-cases" href="client/" target="_blank" rel="noopener"><i class="fa-solid fa-lock" aria-hidden="true"></i>Client Portal <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></aside></div>
                             <div class="dl-card"><h3><i class="fa-solid fa-film" aria-hidden="true"></i>Film and sound</h3><ul class="dl-list"><li>Music</li><li>Sounds</li><li>Campaign film</li></ul><aside class="dl-alert"><p><i class="fa-solid fa-music" aria-hidden="true"></i>Don't have music for your game? Pick a track from our library and we'll use it in your CineGame.</p><a class="dl-cases" href="music-library.html" rel="nofollow">Music library <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></aside></div>
-                            <div class="dl-card"><h3><i class="fa-solid fa-gift" aria-hidden="true"></i>Prize</h3><ul class="dl-list"><li>What is the prize?</li><li>Picture of the prize</li><li>Description of the prize</li><li>Prize information</li><li>Place of redemption</li><li>Redemption deadline</li><li>Barcodes, if needed</li></ul></div>
+                            <div class="dl-card"><h3><i class="fa-solid fa-gift" aria-hidden="true"></i>Prize</h3><ul class="dl-list"><li>What is the prize?</li><li>Picture of the prize</li><li>Description of the prize</li><li>Prize information</li><li>Place of redemption</li><li>Redemption deadline</li><li>Barcodes, if needed</li></ul><aside class="dl-alert"><p><i class="fa-solid fa-gift" aria-hidden="true"></i>Make the prize yourself and see exactly how it looks in the app.</p><a class="dl-cases" href="voucher-builder.html">Voucher builder <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></aside></div>
                         </div>
                     </div>
 
