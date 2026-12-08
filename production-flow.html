@@ -115,7 +115,7 @@
         .pf-step { position: relative; display: flex; align-items: center; gap: 20px; }
         .pf-list > li + li, .pf-sub > li + li { margin-top: 18px; }
         /* The locks between steps 1-2 and 6-7: closed until the step before is done, then open and mint */
-        .pf-list > li.pf-gate, .pf-list > li.pf-gate + li { margin-top: 12px; }
+        .pf-list > li.pf-gate, .pf-list > li.pf-gate + li, .pf-sub > li.pf-gate, .pf-sub > li.pf-gate + li { margin-top: 12px; }
         .pf-gate { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; }
         .pf-lock { flex: none; width: 32px; height: 32px; margin-left: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fea917; background: #0a0a0c; border: 1px solid #fea917; box-shadow: 0 0 12px rgba(254, 169, 23, 0.35); transition: color 400ms, border-color 400ms, box-shadow 400ms; }
         .pf-gate-text { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; padding-left: 18px; }
@@ -278,6 +278,10 @@
                             <li class="pf-step" style="--c: #f869b9">
                                 <div class="pf-node"><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i><span class="pf-num">8</span></div>
                                 <div class="pf-body"><details class="pf-more"><summary><span class="pf-text"><b>Design approval by the customer</b><span class="pf-who">Brand</span></span><span class="pf-end"><span class="pf-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></span></summary><p>Once the design has been finally approved, it is locked and the production itself can begin.</p></details></div>
+                            </li>
+                            <li class="pf-gate" data-gate="8">
+                                <span class="pf-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+                                <span class="pf-gate-text">Design locked</span>
                             </li>
                             <li class="pf-step" style="--c: #3dc0c8">
                                 <div class="pf-node"><i class="fa-solid fa-code" aria-hidden="true"></i><span class="pf-num">9</span></div>
