@@ -36,6 +36,7 @@ Disallow: /index-v1.html
 Disallow: /assets/music/
 Disallow: /music-library.html
 Disallow: /production-flow.html
+Disallow: /client/
 Disallow: /deliveries.html
 Disallow: /onboarding.html
 
