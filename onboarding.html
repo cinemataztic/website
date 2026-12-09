@@ -378,6 +378,17 @@
           </div>
         </div>
 
+        <!-- POS (free text) -->
+        <div>
+          <label for="newCinemaPos" class="block text-xs font-bold text-gray-200 mb-1">POS</label>
+          <input
+            id="newCinemaPos"
+            type="text"
+            placeholder="e.g. the point of sale system the cinema uses"
+            class="w-full px-3.5 py-2.5 text-sm bg-brand-card2 border border-brand-line rounded-xl focus:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+          />
+        </div>
+
         <!-- Number of Auditoriums & City / Region -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -1255,7 +1266,8 @@
     function createInitialCinemaRecord(base) {
       const screens = Array.from({ length: base.defaultScreens }, (_, idx) => ({
         screenNumber: idx + 1,
-        ip: ''
+        ip: '',
+        screenserver: ''
       }));
 
       return {
@@ -1269,6 +1281,7 @@
         region: base.region || '',
         contactName: typeof base.contactName === 'string' ? base.contactName : '',
         contactEmail: typeof base.contactEmail === 'string' ? base.contactEmail : '',
+        pos: typeof base.pos === 'string' ? base.pos : '',
         isCustom: Boolean(base.isCustom),
         screens,
         checks: {
@@ -1315,7 +1328,8 @@
           const validScreens = Array.isArray(saved.screens) && saved.screens.length > 0
             ? saved.screens.map((s, idx) => ({
                 screenNumber: idx + 1,
-                ip: typeof s.ip === 'string' ? s.ip : ''
+                ip: typeof s.ip === 'string' ? s.ip : '',
+                screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
               }))
             : createInitialCinemaRecord(base).screens;
 
@@ -1330,6 +1344,7 @@
             region: base.region,
             contactName: typeof saved.contactName === 'string' ? saved.contactName : '',
             contactEmail: typeof saved.contactEmail === 'string' ? saved.contactEmail : '',
+            pos: typeof saved.pos === 'string' ? saved.pos : '',
             isCustom: false,
             screens: validScreens,
             checks: {
@@ -1348,9 +1363,10 @@
             const validScreens = Array.isArray(saved.screens) && saved.screens.length > 0
               ? saved.screens.map((s, idx) => ({
                   screenNumber: idx + 1,
-                  ip: typeof s.ip === 'string' ? s.ip : ''
+                  ip: typeof s.ip === 'string' ? s.ip : '',
+                  screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
                 }))
-              : [{ screenNumber: 1, ip: '' }];
+              : [{ screenNumber: 1, ip: '', screenserver: '' }];
 
             return {
               id: String(saved.id),
@@ -1363,6 +1379,7 @@
               region: String(saved.region || 'Custom Added'),
               contactName: typeof saved.contactName === 'string' ? saved.contactName : '',
               contactEmail: typeof saved.contactEmail === 'string' ? saved.contactEmail : '',
+              pos: typeof saved.pos === 'string' ? saved.pos : '',
               isCustom: true,
               screens: validScreens,
               checks: {
@@ -1787,7 +1804,7 @@
 
         // Search filter (name, chain, address, city, region, contact, IP addresses)
         if (!q) return true;
-        const matchesIp = cinema.screens.some((s) => s.ip.toLowerCase().includes(q));
+        const matchesIp = cinema.screens.some((s) => s.ip.toLowerCase().includes(q) || (s.screenserver || '').toLowerCase().includes(q));
         return (
           cinema.name.toLowerCase().includes(q) ||
           cinema.chain.toLowerCase().includes(q) ||
@@ -1796,6 +1813,7 @@
           cinema.region.toLowerCase().includes(q) ||
           (cinema.contactName || '').toLowerCase().includes(q) ||
           (cinema.contactEmail || '').toLowerCase().includes(q) ||
+          (cinema.pos || '').toLowerCase().includes(q) ||
           matchesIp
         );
       });
@@ -2035,6 +2053,26 @@
             ${coordStatus(cinema.latitude, 90) === 'valid' && coordStatus(cinema.longitude, 180) === 'valid'
               ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(cinema.latitude.replace(',', '.') + ',' + cinema.longitude.replace(',', '.'))}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1.5 text-xs text-brand-cyan hover:text-white transition"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Show on Google Maps</a>`
               : ''}
+
+            <!-- POS: the cinema's point of sale system (free text) -->
+            <div class="mt-3 bg-brand-card p-3 rounded-xl border border-brand-border shadow-2xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="pos-${cinema.id}" class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${(cinema.pos || '').trim() ? 'bg-brand-mint' : 'bg-brand-line'}"></span>
+                  <span>POS</span>
+                </label>
+                ${(cinema.pos || '').trim() ? '<span class="text-[10px] font-medium text-brand-mint">Provided</span>' : '<span class="text-[10px] text-gray-500">Free text</span>'}
+              </div>
+              <input
+                id="pos-${cinema.id}"
+                type="text"
+                value="${escapeHtml(cinema.pos || '')}"
+                placeholder="e.g. the point of sale system the cinema uses"
+                data-action="update-pos"
+                data-cinema-id="${cinema.id}"
+                class="w-full px-3 py-1.5 text-xs bg-brand-card border border-brand-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
+              />
+            </div>
           </div>
 
           <!-- Section 2: Auditorium IP Configuration -->
@@ -2140,6 +2178,18 @@
                         data-cinema-id="${cinema.id}"
                         data-screen-index="${index}"
                         class="w-full px-3 py-1.5 text-xs font-mono-ip rounded-lg border transition focus:outline-none focus:ring-2 ${borderStyle}"
+                      />
+                      <!-- Screenserver: the auditorium's screen server (free text) -->
+                      <label for="ss-${cinema.id}-${index}" class="block pt-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Screenserver</label>
+                      <input
+                        id="ss-${cinema.id}-${index}"
+                        type="text"
+                        value="${escapeHtml(screen.screenserver || '')}"
+                        placeholder="e.g. Doremi IMS3000"
+                        data-action="update-screenserver"
+                        data-cinema-id="${cinema.id}"
+                        data-screen-index="${index}"
+                        class="w-full px-3 py-1.5 text-xs bg-brand-card border border-brand-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition"
                       />
                     </div>
                   `;
@@ -2435,6 +2485,30 @@
         });
       });
 
+      // Update POS (free text)
+      container.querySelectorAll('[data-action="update-pos"]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const cinema = cinemaRecords.find((c) => c.id === e.target.getAttribute('data-cinema-id'));
+          if (!cinema) return;
+          cinema.pos = e.target.value;
+          saveStateToStorage();
+        });
+        input.addEventListener('blur', () => {
+          renderCinemaList();
+        });
+      });
+
+      // Update an auditorium's Screenserver (free text)
+      container.querySelectorAll('[data-action="update-screenserver"]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const cinema = cinemaRecords.find((c) => c.id === e.target.getAttribute('data-cinema-id'));
+          const idx = Number(e.target.getAttribute('data-screen-index'));
+          if (!cinema || !cinema.screens[idx]) return;
+          cinema.screens[idx].screenserver = e.target.value;
+          saveStateToStorage();
+        });
+      });
+
       // Edit Auditorium IP / Range
       container.querySelectorAll('[data-action="update-screen-ip"]').forEach((input) => {
         input.addEventListener('input', (e) => {
@@ -2561,7 +2635,7 @@
 
       if (nextCount > currentCount) {
         for (let i = currentCount + 1; i <= nextCount; i++) {
-          cinema.screens.push({ screenNumber: i, ip: '' });
+          cinema.screens.push({ screenNumber: i, ip: '', screenserver: '' });
         }
       } else if (nextCount < currentCount) {
         cinema.screens = cinema.screens.slice(0, nextCount);
@@ -2611,9 +2685,11 @@
         'Region',
         'Contact Person Name',
         'Contact Person Email',
+        'POS',
         'Total Auditoriums',
         'Auditorium Number',
         'IP Address / Range',
+        'Screenserver',
         'Macro Ready',
         'Unit Connect to S&P',
         'Internet Connect',
@@ -2645,9 +2721,11 @@
               cinema.region,
               cinema.contactName || '',
               cinema.contactEmail || '',
+              cinema.pos || '',
               cinema.screens.length,
               screen.screenNumber,
               screen.ip,
+              screen.screenserver || '',
               cinema.checks.macroReady ? 'Yes' : 'No',
               cinema.checks.unitConnectSP ? 'Yes' : 'No',
               cinema.checks.internetConnect ? 'Yes' : 'No',
@@ -2710,10 +2788,14 @@
         if (typeof inc.contactEmail === 'string') {
           cinema.contactEmail = inc.contactEmail;
         }
+        if (typeof inc.pos === 'string') {
+          cinema.pos = inc.pos;
+        }
         if (Array.isArray(inc.screens) && inc.screens.length > 0) {
           cinema.screens = inc.screens.map((s, idx) => ({
             screenNumber: idx + 1,
-            ip: typeof s.ip === 'string' ? s.ip : ''
+            ip: typeof s.ip === 'string' ? s.ip : '',
+            screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
           }));
         }
         if (inc.checks) {
@@ -2733,9 +2815,10 @@
         const validScreens = Array.isArray(inc.screens) && inc.screens.length > 0
           ? inc.screens.map((s, idx) => ({
               screenNumber: idx + 1,
-              ip: typeof s.ip === 'string' ? s.ip : ''
+              ip: typeof s.ip === 'string' ? s.ip : '',
+              screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
             }))
-          : [{ screenNumber: 1, ip: '' }];
+          : [{ screenNumber: 1, ip: '', screenserver: '' }];
 
         cinemaRecords.push({
           id: String(inc.id),
@@ -2746,6 +2829,7 @@
           region: String(inc.region || 'Custom Added'),
           contactName: typeof inc.contactName === 'string' ? inc.contactName : '',
           contactEmail: typeof inc.contactEmail === 'string' ? inc.contactEmail : '',
+          pos: typeof inc.pos === 'string' ? inc.pos : '',
           isCustom: true,
           screens: validScreens,
           checks: {
@@ -2798,40 +2882,51 @@
       };
 
       const headerCols = parseLine(lines[0]).map((h) => h.trim().toLowerCase());
-      const hasContactCols = headerCols.includes('contact person name');
+      // Columns are found by their header (as written by Export CSV), so it doesn't matter which columns there are or in which order
+      const colIndex = (name) => headerCols.indexOf(name);
+      const get = (cols, name) => {
+        const i = colIndex(name);
+        return i >= 0 ? (cols[i] || '').trim() : '';
+      };
+      const yes = (v) => /^(yes|ja|true|1)$/i.test(v);
+      const hasContactCols = colIndex('contact person name') >= 0;
+      const hasPosCol = colIndex('pos') >= 0;
+      const hasCoordCols = colIndex('latitude') >= 0;
 
       const groupedById = new Map();
       for (let i = 1; i < lines.length; i++) {
         const cols = parseLine(lines[i]);
-        const id = cols[0]?.trim();
+        const id = get(cols, 'cinema id');
         if (!id) continue;
 
         if (!groupedById.has(id)) {
           groupedById.set(id, {
-            chain: normalizeChainName((cols[1] || '').trim()),
-            name: (cols[2] || '').trim(),
-            address: (cols[3] || '').trim(),
-            city: (cols[4] || '').trim(),
-            region: (cols[5] || '').trim(),
-            contactName: hasContactCols ? (cols[6] || '').trim() : '',
-            contactEmail: hasContactCols ? (cols[7] || '').trim() : '',
+            chain: normalizeChainName(get(cols, 'chain / group')),
+            name: get(cols, 'cinema name'),
+            address: get(cols, 'address'),
+            latitude: get(cols, 'latitude'),
+            longitude: get(cols, 'longitude'),
+            city: get(cols, 'city'),
+            region: get(cols, 'region'),
+            contactName: get(cols, 'contact person name'),
+            contactEmail: get(cols, 'contact person email'),
+            pos: get(cols, 'pos'),
             screens: [],
             checks: {
-              macroReady: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 11 : 9]?.trim() || ''),
-              unitConnectSP: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 12 : 10]?.trim() || ''),
-              internetConnect: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 13 : 11]?.trim() || ''),
-              portsOpen: /^(yes|ja|true|1)$/i.test(cols[hasContactCols ? 14 : 12]?.trim() || '')
+              macroReady: yes(get(cols, 'macro ready')),
+              unitConnectSP: yes(get(cols, 'unit connect to s&p')),
+              internetConnect: yes(get(cols, 'internet connect')),
+              portsOpen: yes(get(cols, 'ports open'))
             },
-            notes: cols[hasContactCols ? 15 : 13] || ''
+            notes: colIndex('technical notes') >= 0 ? cols[colIndex('technical notes')] || '' : ''
           });
         }
 
-        const screenNumIdx = hasContactCols ? 9 : 7;
-        const ipIdx = hasContactCols ? 10 : 8;
-        const screenNum = parseInt(cols[screenNumIdx], 10) || groupedById.get(id).screens.length + 1;
+        const screenNum = parseInt(get(cols, 'auditorium number'), 10) || groupedById.get(id).screens.length + 1;
         groupedById.get(id).screens.push({
           screenNumber: screenNum,
-          ip: (cols[ipIdx] || '').trim()
+          ip: get(cols, 'ip address / range'),
+          screenserver: get(cols, 'screenserver')
         });
       }
 
@@ -2846,11 +2941,17 @@
           cinema.contactName = inc.contactName;
           cinema.contactEmail = inc.contactEmail;
         }
+        if (hasPosCol) cinema.pos = inc.pos;
+        if (hasCoordCols) {
+          cinema.latitude = inc.latitude;
+          cinema.longitude = inc.longitude;
+        }
         if (inc.screens.length > 0) {
           inc.screens.sort((a, b) => a.screenNumber - b.screenNumber);
           cinema.screens = inc.screens.map((s, idx) => ({
             screenNumber: idx + 1,
-            ip: s.ip
+            ip: s.ip,
+            screenserver: s.screenserver
           }));
         }
         cinema.checks = inc.checks;
@@ -2866,14 +2967,17 @@
           name: inc.name,
           chain: inc.chain,
           address: inc.address,
+          latitude: inc.latitude || '',
+          longitude: inc.longitude || '',
           city: inc.city,
           region: inc.region || 'Custom Added',
           contactName: inc.contactName || '',
           contactEmail: inc.contactEmail || '',
+          pos: inc.pos || '',
           isCustom: true,
           screens: inc.screens.length > 0
-            ? inc.screens.map((s, idx) => ({ screenNumber: idx + 1, ip: s.ip }))
-            : [{ screenNumber: 1, ip: '' }],
+            ? inc.screens.map((s, idx) => ({ screenNumber: idx + 1, ip: s.ip, screenserver: s.screenserver }))
+            : [{ screenNumber: 1, ip: '', screenserver: '' }],
           checks: inc.checks,
           notes: inc.notes
         });
@@ -3226,6 +3330,7 @@
         const address = newCinemaAddressInput.value.trim();
         const contactName = newCinemaContactNameInput.value.trim();
         const contactEmail = newCinemaContactEmailInput.value.trim();
+        const pos = document.getElementById('newCinemaPos').value.trim();
         const latitudeInput = document.getElementById('newCinemaLatitude');
         const longitudeInput = document.getElementById('newCinemaLongitude');
         const latitude = latitudeInput.value.trim();
@@ -3275,6 +3380,7 @@
           region,
           contactName,
           contactEmail,
+          pos,
           defaultScreens: screenCount,
           isCustom: true
         });
