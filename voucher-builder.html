@@ -501,7 +501,13 @@
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>02</span> Prize recipient</legend>
+                            <legend><span>02</span> Brand name</legend>
+                            <label class="vb-field"><span>Which brand is the prize from?</span><input type="text" id="vbBrand" maxlength="60" placeholder="e.g. Coca-Cola" autocomplete="organization"></label>
+                            <p class="vb-note">Only used to name the file you download. It isn't shown on the prize.</p>
+                        </fieldset>
+
+                        <fieldset class="vb-step">
+                            <legend><span>03</span> Prize recipient</legend>
                             <label class="vb-field"><span>Who is the prize for?</span>
                                 <select id="vbRecipient">
                                     <option value="winner">The winner of the game</option>
@@ -512,12 +518,12 @@
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>03</span> Voucher type</legend>
+                            <legend><span>04</span> Voucher type</legend>
                             <div class="vb-types" id="vbTypes"></div>
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>04</span> Image</legend>
+                            <legend><span>05</span> Image</legend>
                             <!-- The app uses one image for the prize, the home screen and the wallet -->
                             <div class="vb-uploads">
                                 <label class="vb-upload">
@@ -532,14 +538,14 @@
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>05</span> Texts</legend>
+                            <legend><span>06</span> Texts</legend>
                             <label class="vb-field"><span>Headline <small id="vbTitleCount"></small></span><input type="text" id="vbTitle" maxlength="60"></label>
                             <label class="vb-field"><span>What is the prize?</span><textarea id="vbDesc" rows="3"></textarea></label>
                             <label class="vb-field"><span>Information and conditions <small>optional</small></span><textarea id="vbInfo" rows="3"></textarea></label>
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span>06</span> Expiry</legend>
+                            <legend><span>07</span> Expiry</legend>
                             <div class="vb-toggle" role="radiogroup">
                                 <label><input type="radio" name="vbExp" value="date" checked> <span>A fixed date</span></label>
                                 <label><input type="radio" name="vbExp" value="days"> <span>Days after it's won</span></label>
@@ -550,7 +556,7 @@
                         </fieldset>
 
                         <fieldset class="vb-step js-code-step">
-                            <legend><span>07</span> Code</legend>
+                            <legend><span>08</span> Code</legend>
                             <!-- No code, a code or a QR code (the QR types always have a QR code) -->
                             <div class="vb-toggle js-format" role="radiogroup" aria-label="Shown as">
                                 <label><input type="radio" name="vbCodeFormat" value="none"> <span>No code</span></label>
@@ -567,7 +573,7 @@
                         </fieldset>
 
                         <fieldset class="vb-step">
-                            <legend><span class="js-link-no">08</span> Website button</legend>
+                            <legend><span class="js-link-no">09</span> Website button</legend>
                             <label class="vb-check"><input type="checkbox" id="vbLinkOn" checked> <span>Show a button that opens a website</span></label>
                             <label class="vb-field js-link-url"><span>Web address</span><input type="url" id="vbUrl" placeholder="https://"></label>
                         </fieldset>
@@ -852,7 +858,7 @@
             const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
             const state = {
-                app: 'dk', recipient: 'winner', type: 'code',
+                app: 'dk', brand: '', recipient: 'winner', type: 'code',
                 prizeImg: '',   // empty: the example image for the voucher type
                 title: '', desc: '', info: '', edited: { title: false, desc: false, info: false },
                 expMode: 'date', date: iso(plus(60)), days: 30,
@@ -906,6 +912,7 @@
 
             // ---------- Form: code ----------
             $$('input[name="vbCodeKind"]').forEach(r => r.addEventListener('change', () => { state.codeKind = r.value; render(); }));
+            $('#vbBrand').addEventListener('input', e => { state.brand = e.target.value; saveDraft(); });
             $('#vbRecipient').addEventListener('change', e => { state.recipient = e.target.value; render(); });
             $$('input[name="vbCodeFormat"]').forEach(r => r.addEventListener('change', () => { state.codeFormat = r.value; closeSheet(); resetSwipe(); render(); }));
             // A QR code: the two QR types always, the code types when the customer picks QR
@@ -924,7 +931,7 @@
             // The texts and choices go in localStorage, the image (too big for that) in IndexedDB.
             // Either can be missing or blocked (private windows), so the page works without them.
             const DRAFT_KEY = 'vb-draft-v1';
-            const SAVED = ['app', 'recipient', 'type', 'title', 'desc', 'info', 'edited', 'expMode', 'date', 'days', 'codeKind', 'codeFormat', 'code', 'linkOn', 'url', 'imgProposal'];
+            const SAVED = ['app', 'brand', 'recipient', 'type', 'title', 'desc', 'info', 'edited', 'expMode', 'date', 'days', 'codeKind', 'codeFormat', 'code', 'linkOn', 'url', 'imgProposal'];
             let saveTimer = null;
             function saveDraft() {
                 clearTimeout(saveTimer);
@@ -1184,7 +1191,7 @@
                 $$('.js-has-code').forEach(el => { el.hidden = !hasCode(type); });
                 $('.js-no-code').hidden = hasCode(type);
                 $('.js-unique-note').hidden = !hasCode(type) || state.codeKind !== 'unique';
-                $('.js-link-no').textContent = type.code ? '08' : '07';
+                $('.js-link-no').textContent = type.code ? '09' : '08';
                 $$('.js-exp-date').forEach(el => { el.hidden = state.expMode !== 'date'; });
                 $$('.js-exp-days').forEach(el => { el.hidden = state.expMode !== 'days'; });
                 $('.js-link-url').hidden = !state.linkOn;
@@ -1308,7 +1315,8 @@
                 }
                 return out;
             }
-            const slug = s => (s || 'voucher').toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'voucher';
+            // The ZIP is named after the brand and who gets the prize, e.g. CocaCola_Winner.zip or CocaCola_All.zip
+            const zipName = () => `${(state.brand || '').replace(/[\s\\/:*?"<>|.]+/g, '') || 'Voucher'}_${state.recipient === 'all' ? 'All' : 'Winner'}.zip`;
             $('#vbDownload').addEventListener('click', async () => {
                 const btn = $('#vbDownload'); const label = $('span', btn);
                 btn.disabled = true; label.textContent = 'Preparing…';
@@ -1324,7 +1332,7 @@
                     const pngs = await previewPngs();
                     Object.entries(pngs).forEach(([name, png]) => { if (png) zip.file(`preview-${name}.png`, png); });
                     const blob = await zip.generateAsync({ type: 'blob' });
-                    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `voucher-${slug(state.title.trim() || sampleFor().title)}.zip` });
+                    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: zipName() });
                     document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
                     label.textContent = 'Downloaded';
@@ -1348,6 +1356,7 @@
                 const check = (name, v) => { const r = $(`input[name="${name}"][value="${v}"]`); if (r) r.checked = true; };
                 check('vbExp', state.expMode); check('vbCodeKind', state.codeKind); check('vbCodeFormat', state.codeFormat);
                 $('#vbDate').value = state.date; $('#vbDays').value = state.days; $('#vbCode').value = state.code;
+                $('#vbBrand').value = state.brand || '';
                 $('#vbRecipient').value = state.recipient === 'all' ? 'all' : 'winner';
                 $('#vbLinkOn').checked = state.linkOn; $('#vbUrl').value = state.url;
                 $('#vbImgProposal').checked = !!state.imgProposal;
