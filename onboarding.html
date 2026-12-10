@@ -1855,7 +1855,36 @@
     // =========================================================================
     // 5. RENDER CINEMA LIST & EXPANDABLE TECHNICAL CARDS
     // =========================================================================
+    // The list is drawn again when the sheet's data comes in (on load, or when you come back to the tab).
+    // If you are typing in one of its fields then, the same field gets the focus and the caret back, so no keystrokes are lost.
+    let renderingList = false;
     function renderCinemaList() {
+      if (renderingList) return;   // a field's blur handler firing while the list is being replaced
+      const container = document.getElementById('cinemaGroupsContainer');
+      const active = document.activeElement;
+      let refocus = null;
+      if (active && container.contains(active) && /^(INPUT|TEXTAREA)$/.test(active.tagName) && active.type !== 'checkbox') {
+        refocus = { id: active.id, attrs: ['data-action', 'data-cinema-id', 'data-screen-index'].map((n) => [n, active.getAttribute(n)]).filter(([, v]) => v !== null) };
+        try { refocus.start = active.selectionStart; refocus.end = active.selectionEnd; } catch (e) { /* email fields have no caret position */ }
+      }
+      renderingList = true;
+      try {
+        renderCinemaListNow();
+      } finally {
+        renderingList = false;
+      }
+      if (refocus) {
+        const el = refocus.id
+          ? document.getElementById(refocus.id)
+          : container.querySelector(refocus.attrs.map(([n, v]) => `[${n}="${CSS.escape(v)}"]`).join(''));
+        if (el) {
+          el.focus({ preventScroll: true });
+          try { if (refocus.start != null) el.setSelectionRange(refocus.start, refocus.end); } catch (e) { /* no caret position */ }
+        }
+      }
+    }
+
+    function renderCinemaListNow() {
       const container = document.getElementById('cinemaGroupsContainer');
       const filtered = getFilteredCinemas();
 
