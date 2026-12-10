@@ -1881,7 +1881,8 @@
       const active = document.activeElement;
       let refocus = null;
       if (active && container.contains(active) && /^(INPUT|TEXTAREA)$/.test(active.tagName) && active.type !== 'checkbox') {
-        refocus = { id: active.id, attrs: ['data-action', 'data-cinema-id', 'data-screen-index'].map((n) => [n, active.getAttribute(n)]).filter(([, v]) => v !== null) };
+        // Every data- attribute, so fields that share an action (latitude and longitude) are told apart
+        refocus = { id: active.id, attrs: [...active.attributes].filter((at) => at.name.startsWith('data-')).map((at) => [at.name, at.value]) };
         try { refocus.start = active.selectionStart; refocus.end = active.selectionEnd; } catch (e) { /* email fields have no caret position */ }
       }
       renderingList = true;
