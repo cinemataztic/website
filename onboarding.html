@@ -1855,6 +1855,23 @@
     // =========================================================================
     // 5. RENDER CINEMA LIST & EXPANDABLE TECHNICAL CARDS
     // =========================================================================
+    // Leaving a field redraws the list (to show the field's new status). If you left it by pressing on something
+    // (a checkbox, a button), the list is redrawn only after that click has happened: redrawing in the middle of the
+    // click would replace what you pressed, and the click would be lost.
+    let pointerIsDown = false;
+    document.addEventListener('pointerdown', () => { pointerIsDown = true; }, true);
+    document.addEventListener('pointerup', () => { setTimeout(() => { pointerIsDown = false; }, 0); }, true);
+    document.addEventListener('pointercancel', () => { pointerIsDown = false; }, true);
+    let blurRenderTimer = null;
+    function renderAfterBlur() {
+      clearTimeout(blurRenderTimer);
+      const later = () => {
+        if (pointerIsDown) { blurRenderTimer = setTimeout(later, 50); return; }
+        renderCinemaList();
+      };
+      blurRenderTimer = setTimeout(later, 0);
+    }
+
     // The list is drawn again when the sheet's data comes in (on load, or when you come back to the tab).
     // If you are typing in one of its fields then, the same field gets the focus and the caret back, so no keystrokes are lost.
     let renderingList = false;
@@ -2549,9 +2566,7 @@
           saveStateToStorage();
         });
 
-        input.addEventListener('blur', () => {
-          renderCinemaList();
-        });
+        input.addEventListener('blur', renderAfterBlur);
       });
 
       // Update Contact Person Email
@@ -2565,9 +2580,7 @@
           saveStateToStorage();
         });
 
-        input.addEventListener('blur', () => {
-          renderCinemaList();
-        });
+        input.addEventListener('blur', renderAfterBlur);
       });
 
       // Update Latitude / Longitude
@@ -2581,9 +2594,7 @@
           saveStateToStorage();
         });
 
-        input.addEventListener('blur', () => {
-          renderCinemaList();
-        });
+        input.addEventListener('blur', renderAfterBlur);
       });
 
       // Update POS (free text)
@@ -2594,9 +2605,7 @@
           cinema.pos = e.target.value;
           saveStateToStorage();
         });
-        input.addEventListener('blur', () => {
-          renderCinemaList();
-        });
+        input.addEventListener('blur', renderAfterBlur);
       });
 
       // Update an auditorium's Screenserver (free text)
@@ -2623,9 +2632,7 @@
           updateDashboardStats();
         });
 
-        input.addEventListener('blur', () => {
-          renderCinemaList();
-        });
+        input.addEventListener('blur', renderAfterBlur);
       });
 
       // Auto-fill +1 across all auditoriums from Auditorium 1
