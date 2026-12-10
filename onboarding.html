@@ -485,7 +485,7 @@
           <div>
             <h3 class="text-base sm:text-lg font-bold text-white">Cinema Network Readiness Overview</h3>
             <p class="text-xs text-gray-400">
-              Green indicates all auditorium IPs, contact details, and all 4 technical checks are complete. Click any row to edit.
+              Green indicates all auditorium IPs, contact details, and all 4 technical checks on every auditorium are complete. Click any row to edit.
             </p>
           </div>
         </div>
@@ -624,10 +624,10 @@
         </div>
       </div>
 
-      <!-- KPI 3: Fully Configured (4/4 checks) -->
+      <!-- KPI 3: Fully Configured (all checks) -->
       <div class="bg-brand-card rounded-2xl p-4 border border-brand-border shadow-2xs">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Fully Configured (4/4 checks)</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Fully Configured (all checks)</span>
           <span class="w-8 h-8 rounded-xl bg-brand-mint/10 text-brand-mint flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -645,7 +645,7 @@
 
       <!-- KPI 4: Technical Checklist Breakdown -->
       <div class="bg-brand-card rounded-2xl p-4 border border-brand-border shadow-2xs flex flex-col justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Readiness Breakdown</span>
+        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Readiness Breakdown <span class="normal-case tracking-normal font-medium text-gray-500">(auditoriums)</span></span>
         <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[11px]">
           <div class="flex items-center justify-between bg-brand-card2 px-2 py-1 rounded-lg">
             <span class="text-gray-300 truncate" title="Macro Ready">Macro Ready</span>
@@ -866,6 +866,27 @@
       { key: 'internetConnect', label: 'Internet connect' },
       { key: 'portsOpen', label: 'Ports open' }
     ];
+
+    // The technical checks are kept per auditorium (screen.checks). cinema.checks is worked out from them when saving:
+    // a check is true for the cinema when every auditorium has it.
+    function makeChecks(src) {
+      const out = {};
+      TECH_CHECKLIST_ITEMS.forEach((item) => { out[item.key] = Boolean(src && src[item.key]); });
+      return out;
+    }
+    // Saved auditoriums from before the checks moved to the auditorium have none: they get the cinema's old checks
+    function screenChecks(screen, cinemaChecks) {
+      return makeChecks(screen && screen.checks && typeof screen.checks === 'object' ? screen.checks : cinemaChecks);
+    }
+    function syncCinemaChecks(cinema) {
+      cinema.screens.forEach((s) => { s.checks = screenChecks(s, cinema.checks); });
+      const all = {};
+      TECH_CHECKLIST_ITEMS.forEach((item) => {
+        all[item.key] = cinema.screens.length > 0 && cinema.screens.every((s) => s.checks[item.key]);
+      });
+      cinema.checks = all;
+    }
+    const screenIsChecked = (s) => TECH_CHECKLIST_ITEMS.every((item) => s.checks && s.checks[item.key]);
 
     const DEFAULT_CINEMAS = [
       // --- 1. Arcadia Cinema (4 cinemas) ---
@@ -1267,7 +1288,8 @@
       const screens = Array.from({ length: base.defaultScreens }, (_, idx) => ({
         screenNumber: idx + 1,
         ip: '',
-        screenserver: ''
+        screenserver: '',
+        checks: makeChecks()
       }));
 
       return {
@@ -1329,7 +1351,8 @@
             ? saved.screens.map((s, idx) => ({
                 screenNumber: idx + 1,
                 ip: typeof s.ip === 'string' ? s.ip : '',
-                screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
+                screenserver: typeof s.screenserver === 'string' ? s.screenserver : '',
+                checks: screenChecks(s, saved.checks)
               }))
             : createInitialCinemaRecord(base).screens;
 
@@ -1364,9 +1387,10 @@
               ? saved.screens.map((s, idx) => ({
                   screenNumber: idx + 1,
                   ip: typeof s.ip === 'string' ? s.ip : '',
-                  screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
+                  screenserver: typeof s.screenserver === 'string' ? s.screenserver : '',
+                  checks: screenChecks(s, saved.checks)
                 }))
-              : [{ screenNumber: 1, ip: '', screenserver: '' }];
+              : [{ screenNumber: 1, ip: '', screenserver: '', checks: makeChecks() }];
 
             return {
               id: String(saved.id),
@@ -1393,6 +1417,7 @@
           });
 
         cinemaRecords = [...baseRecords, ...customRecords];
+        cinemaRecords.forEach(syncCinemaChecks);
       } catch (err) {
         console.error('Error loading state from localStorage:', err);
         cinemaRecords = DEFAULT_CINEMAS.map(createInitialCinemaRecord);
@@ -1400,6 +1425,7 @@
     }
 
     function saveStateToStorage() {
+      cinemaRecords.forEach(syncCinemaChecks);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cinemaRecords));
         localStorage.setItem(CHAIN_STORAGE_KEY, JSON.stringify(customChains));
@@ -1622,11 +1648,15 @@
       const totalScreens = cinema.screens.length;
       const configuredScreens = cinema.screens.filter((s) => s.ip.trim().length > 0).length;
       const validIpScreens = cinema.screens.filter((s) => validateIpInput(s.ip) === 'valid').length;
-      const checkedCount = TECH_CHECKLIST_ITEMS.reduce(
-        (acc, item) => acc + (cinema.checks[item.key] ? 1 : 0),
-        0
-      );
-      const isFullyReady = checkedCount === 4;
+      // Per check: how many auditoriums have it. checkedCount = checks every auditorium has (0-4)
+      const checkCounts = {};
+      TECH_CHECKLIST_ITEMS.forEach((item) => {
+        checkCounts[item.key] = cinema.screens.filter((s) => s.checks && s.checks[item.key]).length;
+      });
+      const checkedCount = TECH_CHECKLIST_ITEMS.filter((item) => totalScreens > 0 && checkCounts[item.key] === totalScreens).length;
+      const checkedScreens = cinema.screens.filter(screenIsChecked).length;
+      const anyCheck = Object.values(checkCounts).some((n) => n > 0);
+      const isFullyReady = totalScreens > 0 && checkedScreens === totalScreens;
       const hasContactName = (cinema.contactName || '').trim().length > 0;
       const emailStatus = validateEmailInput(cinema.contactEmail);
       const hasValidContactEmail = emailStatus === 'valid';
@@ -1649,19 +1679,21 @@
         const missingIpCount = totalScreens - validIpScreens;
         missingItems.push(`${missingIpCount}/${totalScreens} auditorium ${missingIpCount === 1 ? 'IP' : 'IPs'}`);
       }
-      if (checkedCount < 4) {
-        missingItems.push(`${checkedCount}/4 checks`);
+      if (checkedScreens < totalScreens) {
+        missingItems.push(`${checkedScreens}/${totalScreens} auditoriums checked`);
       }
 
       const isInProgress =
         !isFullyReady &&
-        (checkedCount > 0 || configuredScreens > 0 || hasContactName || (cinema.contactEmail || '').trim().length > 0);
+        (anyCheck || configuredScreens > 0 || hasContactName || (cinema.contactEmail || '').trim().length > 0);
 
       return {
         totalScreens,
         configuredScreens,
         validIpScreens,
         checkedCount,
+        checkCounts,
+        checkedScreens,
         isFullyReady,
         isInProgress,
         hasContactName,
@@ -1697,10 +1729,10 @@
         totalScreens += m.totalScreens;
         configuredScreens += m.configuredScreens;
         if (m.isFullyReady) readyCinemas++;
-        if (cinema.checks.macroReady) macroCount++;
-        if (cinema.checks.unitConnectSP) unitCount++;
-        if (cinema.checks.internetConnect) internetCount++;
-        if (cinema.checks.portsOpen) portsCount++;
+        macroCount += m.checkCounts.macroReady;
+        unitCount += m.checkCounts.unitConnectSP;
+        internetCount += m.checkCounts.internetConnect;
+        portsCount += m.checkCounts.portsOpen;
       });
 
       document.getElementById('kpiTotalCinemas').textContent = totalCinemas;
@@ -1717,10 +1749,11 @@
       const readyPct = totalCinemas > 0 ? Math.round((readyCinemas / totalCinemas) * 100) : 0;
       document.getElementById('kpiReadyCinemasBar').style.width = `${readyPct}%`;
 
-      document.getElementById('statMacro').textContent = `${macroCount}/${totalCinemas}`;
-      document.getElementById('statUnit').textContent = `${unitCount}/${totalCinemas}`;
-      document.getElementById('statInternet').textContent = `${internetCount}/${totalCinemas}`;
-      document.getElementById('statPorts').textContent = `${portsCount}/${totalCinemas}`;
+      // Readiness breakdown: auditoriums with each check
+      document.getElementById('statMacro').textContent = `${macroCount}/${totalScreens}`;
+      document.getElementById('statUnit').textContent = `${unitCount}/${totalScreens}`;
+      document.getElementById('statInternet').textContent = `${internetCount}/${totalScreens}`;
+      document.getElementById('statPorts').textContent = `${portsCount}/${totalScreens}`;
     }
 
     function renderChainFilters() {
@@ -1903,7 +1936,7 @@
 
       // Mini-checklist pills for collapsed header
       const miniChecksHtml = TECH_CHECKLIST_ITEMS.map((item) => {
-        const ok = cinema.checks[item.key];
+        const ok = metrics.totalScreens > 0 && metrics.checkCounts[item.key] === metrics.totalScreens;
         const shortLabel =
           item.key === 'macroReady'
             ? 'Macro'
@@ -1918,8 +1951,8 @@
               ? 'bg-brand-mint/10 text-brand-mint border-brand-mint/30'
               : 'bg-brand-card2 text-gray-500 border-brand-border'
           }">
-            <span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-brand-mint' : 'bg-brand-line'}"></span>
-            ${shortLabel}
+            <span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-brand-mint' : metrics.checkCounts[item.key] > 0 ? 'bg-brand-yellow' : 'bg-brand-line'}"></span>
+            ${shortLabel} <span class="tabular-nums opacity-80">${metrics.checkCounts[item.key]}/${metrics.totalScreens}</span>
           </span>
         `;
       }).join('');
@@ -1928,21 +1961,21 @@
       const statusBadgeHtml = metrics.isCompletelyFilled
         ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-mint/15 text-brand-mint border border-brand-mint/30">
             <span class="w-2 h-2 rounded-full bg-brand-mint"></span>
-            Complete (${metrics.configuredScreens}/${metrics.totalScreens} IPs &bull; 4/4)
+            Complete (${metrics.configuredScreens}/${metrics.totalScreens} IPs &bull; all checks)
           </span>`
         : metrics.isFullyReady
         ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/30">
             <span class="w-2 h-2 rounded-full bg-brand-cyan"></span>
-            4/4 Checks (${metrics.configuredScreens}/${metrics.totalScreens} IPs)
+            All checks (${metrics.configuredScreens}/${metrics.totalScreens} IPs)
           </span>`
         : metrics.isInProgress
         ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30">
             <span class="w-2 h-2 rounded-full bg-brand-yellow"></span>
-            In Progress (${metrics.checkedCount}/4 &bull; ${metrics.configuredScreens}/${metrics.totalScreens} IPs)
+            In Progress (${metrics.checkedScreens}/${metrics.totalScreens} checked &bull; ${metrics.configuredScreens}/${metrics.totalScreens} IPs)
           </span>`
         : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-dark text-gray-300 border border-brand-border">
             <span class="w-2 h-2 rounded-full bg-gray-500"></span>
-            Not Started (0/4)
+            Not Started
           </span>`;
 
       // Expanded Configuration Panel
@@ -2198,53 +2231,71 @@
             </div>
           </div>
 
-          <!-- Section 3: Technical Readiness Checklist -->
+          <!-- Section 3: Technical Readiness Checklist, one row per auditorium -->
           <div class="pt-2 border-t border-brand-border">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-gray-200">
                   3. Technical Readiness Checklist
                 </h4>
-                <p class="text-xs text-gray-400">Verify network connectivity, macros, and S&amp;P integration status</p>
+                <p class="text-xs text-gray-400">Verify network connectivity, macros, and S&amp;P integration for each auditorium. Click a check's name to set it for all auditoriums.</p>
               </div>
               <button
                 type="button"
                 data-action="toggle-all-checks"
                 data-cinema-id="${cinema.id}"
-                class="self-start sm:self-auto px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-card hover:bg-brand-dark text-gray-200 border border-brand-line transition cursor-pointer"
+                class="self-start sm:self-auto px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-card hover:bg-brand-dark text-gray-200 border border-brand-line transition cursor-pointer whitespace-nowrap"
               >
-                ${metrics.checkedCount === 4 ? 'Uncheck all' : 'Mark all 4 ready'}
+                ${metrics.isFullyReady ? 'Uncheck all' : 'Mark all auditoriums ready'}
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              ${TECH_CHECKLIST_ITEMS.map((item) => {
-                const isChecked = cinema.checks[item.key];
-                return `
-                  <label class="flex items-center gap-3 p-3.5 rounded-xl border transition cursor-pointer select-none ${
-                    isChecked
-                      ? 'bg-brand-mint/10 border-brand-mint/50 shadow-2xs'
-                      : 'bg-brand-card border-brand-border hover:border-brand-cyan/50'
-                  }">
-                    <input
-                      type="checkbox"
-                      class="tech-checkbox"
-                      data-action="toggle-check"
-                      data-cinema-id="${cinema.id}"
-                      data-check-key="${item.key}"
-                      ${isChecked ? 'checked' : ''}
-                    />
-                    <div class="min-w-0">
-                      <div class="text-sm font-semibold ${isChecked ? 'text-brand-mint' : 'text-white'}">
-                        ${item.label}
-                      </div>
-                      <div class="text-[11px] ${isChecked ? 'text-brand-mint font-medium' : 'text-gray-500'}">
-                        ${isChecked ? 'Verified / Ready' : 'Pending'}
-                      </div>
+            <div class="overflow-x-auto rounded-xl border border-brand-border">
+              <div class="min-w-[560px] divide-y divide-brand-border text-xs">
+                <div class="grid grid-cols-[minmax(110px,1.3fr)_repeat(4,minmax(80px,1fr))_64px] items-center gap-2 px-3.5 py-2 bg-brand-card2 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span>Auditorium</span>
+                  ${TECH_CHECKLIST_ITEMS.map((item) => {
+                    const n = metrics.checkCounts[item.key];
+                    const all = n === metrics.totalScreens;
+                    return `
+                      <button type="button" data-action="toggle-check-column" data-cinema-id="${cinema.id}" data-check-key="${item.key}"
+                        title="${all ? 'Uncheck' : 'Mark'} ${escapeHtml(item.label)} for all auditoriums"
+                        class="text-center uppercase tracking-wider hover:text-brand-cyan transition cursor-pointer ${all ? 'text-brand-mint' : ''}">
+                        ${escapeHtml(item.label)}<span class="block font-semibold normal-case tracking-normal tabular-nums ${all ? 'text-brand-mint' : 'text-gray-500'}">${n}/${metrics.totalScreens}</span>
+                      </button>`;
+                  }).join('')}
+                  <span class="text-center">All</span>
+                </div>
+                ${cinema.screens.map((screen, index) => {
+                  const rowDone = screenIsChecked(screen);
+                  return `
+                    <div class="grid grid-cols-[minmax(110px,1.3fr)_repeat(4,minmax(80px,1fr))_64px] items-center gap-2 px-3.5 py-2 ${rowDone ? 'bg-brand-mint/5' : 'bg-brand-card'}">
+                      <span class="flex items-center gap-2 font-semibold ${rowDone ? 'text-brand-mint' : 'text-white'}">
+                        <span class="w-1.5 h-1.5 rounded-full ${rowDone ? 'bg-brand-mint' : 'bg-brand-line'}"></span>
+                        Auditorium ${screen.screenNumber}
+                      </span>
+                      ${TECH_CHECKLIST_ITEMS.map((item) => `
+                        <label class="flex justify-center py-1 cursor-pointer" title="${escapeHtml(item.label)} – Auditorium ${screen.screenNumber}">
+                          <input
+                            type="checkbox"
+                            class="tech-checkbox"
+                            aria-label="${escapeHtml(item.label)}, Auditorium ${screen.screenNumber}"
+                            data-action="toggle-check"
+                            data-cinema-id="${cinema.id}"
+                            data-screen-index="${index}"
+                            data-check-key="${item.key}"
+                            ${screen.checks && screen.checks[item.key] ? 'checked' : ''}
+                          />
+                        </label>
+                      `).join('')}
+                      <button type="button" data-action="toggle-screen-checks" data-cinema-id="${cinema.id}" data-screen-index="${index}"
+                        class="justify-self-center px-2 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${rowDone ? 'border-brand-mint/40 text-brand-mint hover:bg-brand-dark' : 'border-brand-line text-gray-300 hover:border-brand-cyan hover:text-brand-cyan'}">
+                        ${rowDone ? 'Clear' : 'All 4'}
+                      </button>
                     </div>
-                  </label>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+              </div>
             </div>
           </div>
 
@@ -2403,37 +2454,58 @@
         });
       });
 
-      // Toggle Technical Checkboxes
+      // Technical checks, per auditorium
+      const afterCheckChange = () => {
+        saveStateToStorage();
+        updateDashboardStats();
+        renderCinemaList();
+      };
       container.querySelectorAll('[data-action="toggle-check"]').forEach((checkbox) => {
         checkbox.addEventListener('change', (e) => {
-          const id = e.target.getAttribute('data-cinema-id');
+          const cinema = cinemaRecords.find((c) => c.id === e.target.getAttribute('data-cinema-id'));
+          const screen = cinema && cinema.screens[parseInt(e.target.getAttribute('data-screen-index'), 10)];
           const key = e.target.getAttribute('data-check-key');
-          const cinema = cinemaRecords.find((c) => c.id === id);
-          if (!cinema || !(key in cinema.checks)) return;
-
-          cinema.checks[key] = e.target.checked;
-          saveStateToStorage();
-          updateDashboardStats();
-          renderCinemaList();
+          if (!screen || !TECH_CHECKLIST_ITEMS.some((item) => item.key === key)) return;
+          screen.checks = screenChecks(screen, cinema.checks);
+          screen.checks[key] = e.target.checked;
+          afterCheckChange();
         });
       });
 
-      // Toggle All 4 Technical Checkboxes at Once
+      // All 4 checks for one auditorium
+      container.querySelectorAll('[data-action="toggle-screen-checks"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cinema = cinemaRecords.find((c) => c.id === btn.getAttribute('data-cinema-id'));
+          const screen = cinema && cinema.screens[parseInt(btn.getAttribute('data-screen-index'), 10)];
+          if (!screen) return;
+          const target = !screenIsChecked(screen);
+          screen.checks = makeChecks(Object.fromEntries(TECH_CHECKLIST_ITEMS.map((item) => [item.key, target])));
+          afterCheckChange();
+        });
+      });
+
+      // One check for all auditoriums
+      container.querySelectorAll('[data-action="toggle-check-column"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cinema = cinemaRecords.find((c) => c.id === btn.getAttribute('data-cinema-id'));
+          const key = btn.getAttribute('data-check-key');
+          if (!cinema || !TECH_CHECKLIST_ITEMS.some((item) => item.key === key)) return;
+          const target = !cinema.screens.every((s) => s.checks && s.checks[key]);
+          cinema.screens.forEach((s) => { s.checks = screenChecks(s, cinema.checks); s.checks[key] = target; });
+          afterCheckChange();
+        });
+      });
+
+      // All checks for all auditoriums
       container.querySelectorAll('[data-action="toggle-all-checks"]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-cinema-id');
-          const cinema = cinemaRecords.find((c) => c.id === id);
+          const cinema = cinemaRecords.find((c) => c.id === btn.getAttribute('data-cinema-id'));
           if (!cinema) return;
-
-          const allChecked = TECH_CHECKLIST_ITEMS.every((item) => cinema.checks[item.key]);
-          const targetVal = !allChecked;
-          TECH_CHECKLIST_ITEMS.forEach((item) => {
-            cinema.checks[item.key] = targetVal;
+          const target = !cinema.screens.every(screenIsChecked);
+          cinema.screens.forEach((s) => {
+            s.checks = makeChecks(Object.fromEntries(TECH_CHECKLIST_ITEMS.map((item) => [item.key, target])));
           });
-
-          saveStateToStorage();
-          updateDashboardStats();
-          renderCinemaList();
+          afterCheckChange();
         });
       });
 
@@ -2635,7 +2707,7 @@
 
       if (nextCount > currentCount) {
         for (let i = currentCount + 1; i <= nextCount; i++) {
-          cinema.screens.push({ screenNumber: i, ip: '', screenserver: '' });
+          cinema.screens.push({ screenNumber: i, ip: '', screenserver: '', checks: makeChecks() });
         }
       } else if (nextCount < currentCount) {
         cinema.screens = cinema.screens.slice(0, nextCount);
@@ -2726,10 +2798,10 @@
               screen.screenNumber,
               screen.ip,
               screen.screenserver || '',
-              cinema.checks.macroReady ? 'Yes' : 'No',
-              cinema.checks.unitConnectSP ? 'Yes' : 'No',
-              cinema.checks.internetConnect ? 'Yes' : 'No',
-              cinema.checks.portsOpen ? 'Yes' : 'No',
+              screen.checks && screen.checks.macroReady ? 'Yes' : 'No',
+              screen.checks && screen.checks.unitConnectSP ? 'Yes' : 'No',
+              screen.checks && screen.checks.internetConnect ? 'Yes' : 'No',
+              screen.checks && screen.checks.portsOpen ? 'Yes' : 'No',
               cinema.notes || ''
             ]
               .map(escapeCsv)
@@ -2795,14 +2867,12 @@
           cinema.screens = inc.screens.map((s, idx) => ({
             screenNumber: idx + 1,
             ip: typeof s.ip === 'string' ? s.ip : '',
-            screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
+            screenserver: typeof s.screenserver === 'string' ? s.screenserver : '',
+            checks: screenChecks(s, inc.checks)
           }));
         }
-        if (inc.checks) {
-          cinema.checks.macroReady = Boolean(inc.checks.macroReady);
-          cinema.checks.unitConnectSP = Boolean(inc.checks.unitConnectSP);
-          cinema.checks.internetConnect = Boolean(inc.checks.internetConnect);
-          cinema.checks.portsOpen = Boolean(inc.checks.portsOpen);
+        if (inc.checks && !(Array.isArray(inc.screens) && inc.screens.length > 0)) {
+          cinema.screens.forEach((s) => { s.checks = makeChecks(inc.checks); });
         }
         if (typeof inc.notes === 'string') {
           cinema.notes = inc.notes;
@@ -2816,9 +2886,10 @@
           ? inc.screens.map((s, idx) => ({
               screenNumber: idx + 1,
               ip: typeof s.ip === 'string' ? s.ip : '',
-              screenserver: typeof s.screenserver === 'string' ? s.screenserver : ''
+              screenserver: typeof s.screenserver === 'string' ? s.screenserver : '',
+              checks: screenChecks(s, inc.checks)
             }))
-          : [{ screenNumber: 1, ip: '', screenserver: '' }];
+          : [{ screenNumber: 1, ip: '', screenserver: '', checks: makeChecks() }];
 
         cinemaRecords.push({
           id: String(inc.id),
@@ -2912,12 +2983,6 @@
             contactEmail: get(cols, 'contact person email'),
             pos: get(cols, 'pos'),
             screens: [],
-            checks: {
-              macroReady: yes(get(cols, 'macro ready')),
-              unitConnectSP: yes(get(cols, 'unit connect to s&p')),
-              internetConnect: yes(get(cols, 'internet connect')),
-              portsOpen: yes(get(cols, 'ports open'))
-            },
             notes: colIndex('technical notes') >= 0 ? cols[colIndex('technical notes')] || '' : ''
           });
         }
@@ -2926,7 +2991,13 @@
         groupedById.get(id).screens.push({
           screenNumber: screenNum,
           ip: get(cols, 'ip address / range'),
-          screenserver: get(cols, 'screenserver')
+          screenserver: get(cols, 'screenserver'),
+          checks: makeChecks({
+            macroReady: yes(get(cols, 'macro ready')),
+            unitConnectSP: yes(get(cols, 'unit connect to s&p')),
+            internetConnect: yes(get(cols, 'internet connect')),
+            portsOpen: yes(get(cols, 'ports open'))
+          })
         });
       }
 
@@ -2951,10 +3022,10 @@
           cinema.screens = inc.screens.map((s, idx) => ({
             screenNumber: idx + 1,
             ip: s.ip,
-            screenserver: s.screenserver
+            screenserver: s.screenserver,
+            checks: s.checks
           }));
         }
-        cinema.checks = inc.checks;
         cinema.notes = inc.notes;
         updatedCount++;
       });
@@ -2976,9 +3047,9 @@
           pos: inc.pos || '',
           isCustom: true,
           screens: inc.screens.length > 0
-            ? inc.screens.map((s, idx) => ({ screenNumber: idx + 1, ip: s.ip, screenserver: s.screenserver }))
-            : [{ screenNumber: 1, ip: '', screenserver: '' }],
-          checks: inc.checks,
+            ? inc.screens.map((s, idx) => ({ screenNumber: idx + 1, ip: s.ip, screenserver: s.screenserver, checks: s.checks }))
+            : [{ screenNumber: 1, ip: '', screenserver: '', checks: makeChecks() }],
+          checks: makeChecks(),
           notes: inc.notes
         });
         existingIds.add(id);
@@ -3067,7 +3138,7 @@
 
           const statusSummaryHtml = isComplete
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-mint/10 text-brand-mint border border-brand-mint/30 whitespace-nowrap">
-                Complete (${metrics.totalScreens}/${metrics.totalScreens} IPs • 4/4 checks)
+                Complete (${metrics.totalScreens}/${metrics.totalScreens} IPs • all checks)
               </span>`
             : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-brand-pink/10 text-brand-pink border border-brand-pink/30">
                 Missing: ${escapeHtml(metrics.missingItems.join(', '))}
