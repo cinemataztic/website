@@ -1369,6 +1369,32 @@
       document.getElementById('saveBarInfo').textContent = info;
     }
 
+    // Three-way merge: what this browser changed (mine) since the version both started from (base) is laid on top of
+    // the newest version (theirs), field by field: auditoriums by number, checks one by one. Only when two people changed
+    // the very same field does the latest save win. The sheet script does the same (merge3_).
+    function merge3(base, theirs, mine) {
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      if (same(mine, base)) return theirs === undefined ? mine : theirs;
+      if (theirs === undefined || same(theirs, base)) return mine;
+      const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+      if (Array.isArray(mine) && Array.isArray(theirs)) {
+        const b = Array.isArray(base) ? base : [];
+        const len = mine.length !== b.length ? mine.length : theirs.length;   // a changed number of auditoriums wins
+        return Array.from({ length: len }, (_, i) =>
+          i >= mine.length ? theirs[i] : i >= theirs.length ? mine[i] : merge3(b[i], theirs[i], mine[i]));
+      }
+      if (isObj(mine) && isObj(theirs)) {
+        const b = isObj(base) ? base : {};
+        const out = {};
+        [...new Set([...Object.keys(mine), ...Object.keys(theirs)])].forEach((k) => {
+          const v = merge3(b[k], theirs[k], mine[k]);
+          if (v !== undefined) out[k] = v;
+        });
+        return out;
+      }
+      return mine;
+    }
+
     // --- Google Sheet sync ---
     // Sends only the cinemas that changed since the last sync, so two people editing different cinemas don't overwrite each other.
     // Reads the sheet when the page opens and when you come back to the tab (unless you have unsaved edits or are typing).
@@ -1410,9 +1436,35 @@
             // Remember what is sent now: a change made while the sheet is answering must still count as unsaved,
             // so the next save sends it (the records are the live objects, which may change during the wait)
             const sent = upsert.map((r) => [String(r.id), JSON.stringify(r)]);
-            await call({ upsert, remove });
-            sent.forEach(([id, json]) => synced.set(id, json));
+            // With each record goes the version this browser last had from the sheet, so the sheet can merge
+            // our changes with what others saved meanwhile instead of overwriting them
+            const base = {};
+            sent.forEach(([id]) => { if (synced.has(id)) base[id] = JSON.parse(synced.get(id)); });
+            const records = await call({ upsert: sent.map(([, json]) => JSON.parse(json)), remove, base });
+            // Take the sheet's (merged) version of what we sent, so you also see what others changed in the same cinema.
+            // A cinema you changed again while waiting keeps your version; the next save merges it.
+            const fromSheet = new Map((records || []).map((r) => [String(r.id), r]));
+            let updated = false;
+            sent.forEach(([id, json]) => {
+              const srv = fromSheet.get(id);
+              if (!srv) { synced.set(id, json); return; }
+              const srvJson = JSON.stringify(srv);
+              synced.set(id, srvJson);
+              if (srvJson === json) return;
+              const i = cinemaRecords.findIndex((c) => String(c.id) === id);
+              if (i >= 0 && JSON.stringify(cinemaRecords[i]) === json) {
+                cinemaRecords[i] = srv;
+                syncCinemaChecks(srv);
+                synced.set(id, JSON.stringify(srv));
+                updated = true;
+              }
+            });
             remove.forEach((id) => synced.delete(id));
+            if (updated) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(cinemaRecords));
+              updateDashboardStats();
+              renderCinemaList();
+            }
           }
           if (!again && !timer) setSaveIndicator('saved', 'Saved to Google Sheet');
         } catch (err) {
@@ -1439,7 +1491,8 @@
           const records = await call();
           clearTimeout(retry);
           // What you changed here since the sheet was last read (or since the page opened)
-          const mine = changedSince(synced || baseline);
+          const ref = synced || baseline;
+          const mine = changedSince(ref);
           if (!records.length && !synced) {
             // Empty sheet: fill it with what this browser has
             synced = new Map();
@@ -1457,8 +1510,11 @@
               const c = { id: String(item.id).replace(/^chain:/, ''), label: item.label, subtitle: item.subtitle, color: item.color };
               customChains = customChains.filter((x) => x.id !== c.id).concat(c);
             } else {
+              // Your changes on top of the sheet's version, field by field (so others' changes to the same cinema stay)
               const i = cinemaRecords.findIndex((x) => String(x.id) === String(item.id));
-              if (i >= 0) cinemaRecords[i] = item; else cinemaRecords.push(item);
+              const was = ref.get(String(item.id));
+              const merged = i >= 0 && was ? merge3(JSON.parse(was), JSON.parse(JSON.stringify(cinemaRecords[i])), item) : item;
+              if (i >= 0) cinemaRecords[i] = merged; else cinemaRecords.push(merged);
             }
           });
           mine.remove.forEach((id) => {
