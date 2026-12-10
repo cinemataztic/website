@@ -227,6 +227,13 @@
             </div>
 
   <!-- Toast Notification Banner -->
+  <!-- Save status, always in view at the bottom left of the screen (a copy of the one under the heading); toasts are bottom right -->
+  <div class="fixed bottom-5 left-5 z-50 pointer-events-none rounded-full bg-brand-dark shadow-lg" aria-hidden="true">
+    <span id="saveIndicatorDock" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-mint/15 text-brand-mint border border-brand-mint/60">
+      <span class="w-1.5 h-1.5 rounded-full bg-brand-mint"></span>
+      Saved
+    </span>
+  </div>
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Add / Edit Chain Modal -->
@@ -783,6 +790,8 @@
             </div>
         </div>
     </footer>
+    <!-- Room under the footer, so the fixed save status at the bottom left never covers the last line -->
+    <div class="h-14 bg-black" aria-hidden="true"></div>
 
     <script>
         // --- FIT TEXT TO NARROW SCREENS ---
@@ -1441,11 +1450,14 @@
 
     // --- Save indicator: saved (mint), saving (yellow), error (pink) ---
     function setSaveIndicator(state, text) {
-      const el = document.getElementById('saveIndicator');
-      if (!el) return;
       const colour = { saved: 'brand-mint', saving: 'brand-yellow', error: 'brand-pink' }[state];
-      el.className = `inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-${colour}/15 text-${colour} border border-${colour}/60`;
-      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-${colour}"></span> ${text}`;
+      // The one under the heading and the copy fixed at the bottom of the screen
+      ['saveIndicator', 'saveIndicatorDock'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = `inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-${colour}/15 text-${colour} border border-${colour}/60`;
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-${colour}"></span> ${text}`;
+      });
     }
 
     // --- Google Sheet sync ---
