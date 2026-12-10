@@ -227,14 +227,15 @@
             </div>
 
   <!-- Toast Notification Banner -->
-  <!-- Save status, always in view at the bottom left of the screen (a copy of the one under the heading); toasts are bottom right -->
-  <div class="fixed bottom-5 left-5 z-50 pointer-events-none rounded-full bg-brand-dark shadow-lg" aria-hidden="true">
-    <span id="saveIndicatorDock" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-mint/15 text-brand-mint border border-brand-mint/60">
-      <span class="w-1.5 h-1.5 rounded-full bg-brand-mint"></span>
-      Saved
-    </span>
+  <!-- Save status footer: always in view at the bottom of the screen; its colour and text follow the save status -->
+  <div id="saveBar" class="fixed bottom-0 inset-x-0 z-40 bg-brand-mint text-black transition-colors duration-300" role="status" aria-live="polite">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+      <span id="saveBarIcon" class="fa-solid fa-circle-check" aria-hidden="true"></span>
+      <span id="saveBarText" class="font-bold">Saved</span>
+      <span id="saveBarInfo" class="opacity-75"></span>
+    </div>
   </div>
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toastContainer" class="fixed bottom-16 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Add / Edit Chain Modal -->
   <div id="chainModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" style="z-index:70">
@@ -1343,15 +1344,29 @@
     }
 
     // --- Save indicator: saved (mint), saving (yellow), error (pink) ---
+    let lastSavedAt = '';
     function setSaveIndicator(state, text) {
       const colour = { saved: 'brand-mint', saving: 'brand-yellow', error: 'brand-pink' }[state];
-      // The one under the heading and the copy fixed at the bottom of the screen
-      ['saveIndicator', 'saveIndicatorDock'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
+      const el = document.getElementById('saveIndicator');
+      if (el) {
         el.className = `inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-${colour}/15 text-${colour} border border-${colour}/60`;
         el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-${colour}"></span> ${text}`;
-      });
+      }
+      // The footer: green when saved, yellow while loading or saving, pink when something isn't saved
+      const bar = document.getElementById('saveBar');
+      if (!bar) return;
+      const time = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (state === 'saved') lastSavedAt = time();
+      const loading = /^(Loading|Connecting)/.test(text);
+      const info = state === 'saved'
+        ? (SHEET_URL ? `All changes are in the Google Sheet. Last saved ${lastSavedAt}.` : 'Saved in this browser.')
+        : state === 'saving'
+        ? (loading ? 'Getting the latest data from the Google Sheet.' : 'Keep this page open until it says saved.')
+        : 'Your changes are kept in this browser and sent as soon as the sheet answers. Keep this page open.';
+      bar.className = `fixed bottom-0 inset-x-0 z-40 bg-${colour} text-black transition-colors duration-300`;
+      document.getElementById('saveBarIcon').className = 'fa-solid ' + (state === 'saved' ? 'fa-circle-check' : state === 'saving' ? 'fa-arrows-rotate fa-spin' : 'fa-triangle-exclamation');
+      document.getElementById('saveBarText').textContent = text;
+      document.getElementById('saveBarInfo').textContent = info;
     }
 
     // --- Google Sheet sync ---
