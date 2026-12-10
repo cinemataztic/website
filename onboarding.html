@@ -1486,11 +1486,14 @@
         try {
           if (upsert.length || remove.length) {
             setSaveIndicator('saving', 'Saving…');
+            // Remember what is sent now: a change made while the sheet is answering must still count as unsaved,
+            // so the next save sends it (the records are the live objects, which may change during the wait)
+            const sent = upsert.map((r) => [String(r.id), JSON.stringify(r)]);
             await call({ upsert, remove });
-            upsert.forEach((r) => synced.set(String(r.id), JSON.stringify(r)));
+            sent.forEach(([id, json]) => synced.set(id, json));
             remove.forEach((id) => synced.delete(id));
           }
-          setSaveIndicator('saved', 'Saved to Google Sheet');
+          if (!again && !timer) setSaveIndicator('saved', 'Saved to Google Sheet');
         } catch (err) {
           console.error('Google Sheet save failed:', err);
           setSaveIndicator('error', 'Not saved to sheet – retrying');
