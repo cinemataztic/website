@@ -11,11 +11,9 @@
 const siteBrands = [
     { name: "Coca-Cola", logo: "assets/logos/cocacola.svg", group: "FMCG" },
     { name: "Pepsi", logo: "assets/logos/pepsi.svg", group: "FMCG" },
-    { name: "Carlsberg", logo: "assets/logos/carlsberg.svg", group: "FMCG" },
     { name: "Santander", logo: "assets/logos/santander.svg", group: "Finance & Insurance" },
     { name: "Red Bull", logo: "assets/logos/redbull.svg", group: "FMCG" },
     { name: "McDonald's", logo: "assets/logos/mcdonalds.svg", group: "Restaurants" },
-    { name: "UNICEF", logo: "assets/logos/unicef.svg", group: "Public & NGO" },
     { name: "M&M's", logo: "assets/logos/mms.svg", group: "FMCG" },
     { name: "Subway", logo: "assets/logos/subway.svg", group: "Restaurants" },
     { name: "Fanta", logo: "assets/logos/fanta.svg", badge: true, group: "FMCG" },
