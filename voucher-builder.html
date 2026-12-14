@@ -510,8 +510,9 @@
                             <legend><span>03</span> Prize recipient</legend>
                             <label class="vb-field"><span>Who is the prize for?</span>
                                 <select id="vbRecipient">
-                                    <option value="winner">The winner of the game</option>
-                                    <option value="all">All participants</option>
+                                    <option value="winner">CineGame - The winner of the game</option>
+                                    <option value="all">CineGame - All participants</option>
+                                    <option value="programmatic">Programmatic - All</option>
                                 </select>
                             </label>
                             <p class="vb-note">If you want different prizes for winners and participants, you need to create 2 prizes.</p>
@@ -1202,13 +1203,21 @@
                 saveDraft();
             }
 
+            // Prize recipient: the text in the summary and the end of the ZIP file name
+            const RECIPIENTS = {
+                winner: { label: 'CineGame - The winner of the game', file: 'Winner' },
+                all: { label: 'CineGame - All participants', file: 'All' },
+                programmatic: { label: 'Programmatic - All', file: 'Programmatic' },
+            };
+            const recipient = () => RECIPIENTS[state.recipient] || RECIPIENTS.winner;
+
             // ---------- The texts, for the download ----------
             function summary() {
                 const app = APPS[state.app]; const type = TYPES.find(x => x.id === state.type);
                 const d = expiryDate();
                 return [
                     `App: ${app.name} (${app.market})`,
-                    `Prize recipient: ${state.recipient === 'all' ? 'All participants' : 'The winner of the game'}`,
+                    `Prize recipient: ${recipient().label}`,
                     `Voucher type: ${type.name}`,
                     `Headline: ${state.title.trim() || sampleFor().title}`,
                     `Description: ${state.desc.trim()}`,
@@ -1316,7 +1325,7 @@
                 return out;
             }
             // The ZIP is named after the brand and who gets the prize, e.g. CocaCola_Winner.zip or CocaCola_All.zip
-            const zipName = () => `${(state.brand || '').replace(/[\s\\/:*?"<>|.]+/g, '') || 'Voucher'}_${state.recipient === 'all' ? 'All' : 'Winner'}.zip`;
+            const zipName = () => `${(state.brand || '').replace(/[\s\\/:*?"<>|.]+/g, '') || 'Voucher'}_${recipient().file}.zip`;
             $('#vbDownload').addEventListener('click', async () => {
                 const btn = $('#vbDownload'); const label = $('span', btn);
                 btn.disabled = true; label.textContent = 'Preparing…';
@@ -1357,7 +1366,7 @@
                 check('vbExp', state.expMode); check('vbCodeKind', state.codeKind); check('vbCodeFormat', state.codeFormat);
                 $('#vbDate').value = state.date; $('#vbDays').value = state.days; $('#vbCode').value = state.code;
                 $('#vbBrand').value = state.brand || '';
-                $('#vbRecipient').value = state.recipient === 'all' ? 'all' : 'winner';
+                $('#vbRecipient').value = RECIPIENTS[state.recipient] ? state.recipient : 'winner';
                 $('#vbLinkOn').checked = state.linkOn; $('#vbUrl').value = state.url;
                 $('#vbImgProposal').checked = !!state.imgProposal;
             }
