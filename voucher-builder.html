@@ -186,6 +186,35 @@
         .vb-check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #d1d5db; }
         .vb-check input { width: 18px; height: 18px; accent-color: #3dc0c8; }
         .vb-check--img { margin-top: 16px; }
+        /* Make an image from a logo (drawn in the browser) */
+        .vb-make { margin-top: 4px; padding: 14px; border-radius: 12px; border: 1px solid #2f2f2f; background: #161616; display: flex; flex-direction: column; gap: 12px; }
+        .vb-make__head { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #fff; cursor: pointer; list-style: none; }
+        .vb-make__head::-webkit-details-marker { display: none; }
+        .vb-make__head small { font-weight: 500; font-size: 12px; color: #9ca3af; }
+        .vb-make__head .fa-chevron-down { margin-left: auto; font-size: 12px; color: #9ca3af; transition: transform .2s; }
+        details[open] > .vb-make__head .fa-chevron-down { transform: rotate(180deg); }
+        .vb-make__body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+        .vb-make__pick { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 8px 14px; border-radius: 8px; background: #3dc0c8; color: #111; font-size: 13px; font-weight: 700; cursor: pointer; position: relative; }
+        .vb-make__pick:hover { filter: brightness(1.08); }
+        .vb-make__pick:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+        .vb-make__pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .vb-make__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .vb-make__label { font-size: 12px; font-weight: 600; color: #d1d5db; min-width: 82px; }
+        .vb-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #3a3a3a; cursor: pointer; padding: 0; }
+        .vb-swatch.is-on { border-color: #fff; box-shadow: 0 0 0 2px #3dc0c8; }
+        .vb-make__color { width: 36px; height: 28px; border: 1px solid #3a3a3a; border-radius: 8px; background: #1a1a1a; padding: 2px; cursor: pointer; }
+        .vb-make__seg { display: inline-flex; border: 1px solid #3a3a3a; border-radius: 8px; overflow: hidden; }
+        .vb-make__seg button { padding: 6px 12px; font-size: 12px; color: #9ca3af; background: #1a1a1a; }
+        .vb-make__seg button.is-on { background: rgba(61, 192, 200, .18); color: #fff; }
+        .vb-make__row input[type=range] { flex: 1; min-width: 140px; accent-color: #3dc0c8; }
+        .vb-make canvas { width: 100%; max-width: 420px; aspect-ratio: 1024 / 660; border-radius: 8px; background: #333; display: block; cursor: grab; touch-action: none; }
+        .vb-make canvas.is-drag { cursor: grabbing; }
+        .vb-make__bgpick { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; border: 1px solid #3a3a3a; background: #1a1a1a; color: #d1d5db; font-size: 12px; cursor: pointer; position: relative; }
+        .vb-make__bgpick:hover { border-color: #6b7280; color: #fff; }
+        .vb-make__bgpick:focus-within { outline: 2px solid #3dc0c8; outline-offset: 2px; }
+        .vb-make__bgpick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .vb-make__hint { font-size: 12px; color: #9ca3af; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+        .vb-make [hidden] { display: none !important; }
         .vb-uploads.is-off { opacity: 0.35; filter: grayscale(1); pointer-events: none; transition: opacity 200ms; }
         .vb-check--img input { flex: none; }
 
@@ -532,6 +561,36 @@
                                     <span class="vb-upload__thumb vb-upload__thumb--prize"><img id="vbPrizeThumb" alt=""></span>
                                     <span class="vb-upload__text"><b>Prize image</b><small>1024 × 660 px. Other sizes are scaled and cropped to fit. Used everywhere in the app: on the prize, on the home screen and in the wallet.</small><span class="vb-upload__btn"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Upload image</span><span class="vb-upload__or">or paste an image (Ctrl/⌘ + V), or drop it here</span><em id="vbPrizeMsg"></em></span>
                                 </label>
+                                <!-- No image? Put a logo or product photo on a coloured background, in the right size (drawn in the browser) -->
+                                <details class="vb-make" id="vbMake">
+                                    <summary class="vb-make__head"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> No image? Make one from your logo <small>in the right size</small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                    <div class="vb-make__body">
+                                        <label class="vb-make__pick"><input type="file" accept="image/*" id="vbLogoFile"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> <span id="vbLogoPickText">Choose your logo or product photo</span></label>
+                                        <p class="vb-note">A PNG with a transparent background works best. The image is made here in your browser and used as your prize image.</p>
+                                        <div id="vbLogoControls" hidden>
+                                            <div class="vb-make__row" style="margin-bottom:10px">
+                                                <span class="vb-make__label">Background</span>
+                                                <span class="vb-make__row" id="vbLogoSwatches"></span>
+                                                <input type="color" class="vb-make__color" id="vbLogoColor" value="#ffffff" aria-label="Your own background colour">
+                                            </div>
+                                            <div class="vb-make__row" style="margin-bottom:10px">
+                                                <span class="vb-make__label">Or a photo</span>
+                                                <label class="vb-make__bgpick"><input type="file" accept="image/*" id="vbBgFile"><i class="fa-solid fa-image" aria-hidden="true"></i> <span id="vbBgPickText">Upload a background image</span></label>
+                                                <button type="button" class="vb-link" id="vbBgRemove" hidden>Remove background image</button>
+                                            </div>
+                                            <div class="vb-make__row" style="margin-bottom:10px" id="vbLogoStyleRow">
+                                                <span class="vb-make__label">Style</span>
+                                                <span class="vb-make__seg" id="vbLogoStyle"><button type="button" data-style="plain" class="is-on">Plain</button><button type="button" data-style="gradient">Gradient</button><button type="button" data-style="glow">Spotlight</button></span>
+                                            </div>
+                                            <div class="vb-make__row" style="margin-bottom:12px">
+                                                <label class="vb-make__label" for="vbLogoSize">Size</label>
+                                                <input type="range" id="vbLogoSize" min="25" max="95" value="60">
+                                            </div>
+                                            <canvas id="vbLogoCanvas" width="1024" height="660" aria-label="Preview of the image made from your logo. Drag the logo to move it."></canvas>
+                                            <p class="vb-make__hint"><span><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Drag the logo to move it.</span><button type="button" class="vb-link" id="vbLogoCenter">Center the logo</button></p>
+                                        </div>
+                                    </div>
+                                </details>
                             </div>
                             <button type="button" class="vb-link" id="vbResetImgs" hidden>Use the example image again</button>
                             <!-- Ticked: the ZIP tells us to make a proposal for the prize image -->
@@ -1030,6 +1089,123 @@
                 render();
             });
 
+            // ---------- Form: make an image from a logo (drawn in the browser, nothing is sent anywhere) ----------
+            const LOGO_BG = ['#ffffff', '#111111', '#e30613', '#f869b9', '#fea917', '#fece00', '#6ceec4', '#3dc0c8', '#1e3a8a'];
+            const maker = { img: null, name: '', bg: '#ffffff', style: 'plain', size: 60, x: 0.5, y: 0.5, photo: null };   // x, y: the logo's centre, 0-1 of the image
+            const logoCanvas = $('#vbLogoCanvas');
+            $('#vbLogoSwatches').innerHTML = LOGO_BG.map(c => `<button type="button" class="vb-swatch" data-bg="${c}" style="background:${c}" aria-label="Background ${c}"></button>`).join('');
+            // A lighter and a darker shade of the background, for the gradient and the spotlight
+            const shade = (hex, amt) => {
+                const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v + (amt > 0 ? (255 - v) : v) * amt)));
+                return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
+            };
+            function drawLogo() {
+                const [W, H] = WANT, g = logoCanvas.getContext('2d');
+                g.clearRect(0, 0, W, H);
+                if (maker.photo) {
+                    // A background photo fills the image (scaled and cropped from the middle)
+                    const pw = maker.photo.naturalWidth, ph = maker.photo.naturalHeight, ps = Math.max(W / pw, H / ph);
+                    g.drawImage(maker.photo, (W - pw * ps) / 2, (H - ph * ps) / 2, pw * ps, ph * ps);
+                } else if (maker.style === 'gradient') {
+                    const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, shade(maker.bg, 0.25)); gr.addColorStop(1, shade(maker.bg, -0.35));
+                    g.fillStyle = gr;
+                } else if (maker.style === 'glow') {
+                    const gr = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.62); gr.addColorStop(0, shade(maker.bg, 0.45)); gr.addColorStop(1, shade(maker.bg, -0.45));
+                    g.fillStyle = gr;
+                } else g.fillStyle = maker.bg;
+                if (!maker.photo) g.fillRect(0, 0, W, H);
+                if (!maker.img) return;
+                const k = maker.size / 100, iw = maker.img.naturalWidth, ih = maker.img.naturalHeight;
+                const s = Math.min((W * k) / iw, (H * k) / ih);
+                const dw = iw * s, dh = ih * s;
+                // Keep the logo inside the image
+                maker.x = Math.min(1 - dw / W / 2, Math.max(dw / W / 2, maker.x));
+                maker.y = Math.min(1 - dh / H / 2, Math.max(dh / H / 2, maker.y));
+                maker.box = [maker.x * W - dw / 2, maker.y * H - dh / 2, dw, dh];
+                g.drawImage(maker.img, ...maker.box);
+            }
+            // Every change is used as the prize image straight away (shortly after, so a dragged slider doesn't redo it all the time)
+            let makerTimer = null;
+            function useLogoImage() {
+                drawLogo();
+                clearTimeout(makerTimer);
+                makerTimer = setTimeout(() => logoCanvas.toBlob(b => {
+                    if (!b) return;
+                    const base = (state.brand || '').replace(/[\s\\/:*?"<>|.]+/g, '') || 'logo';
+                    const msg = $('#vbPrizeMsg'); msg.className = 'ok'; msg.textContent = 'Made from your logo: 1024 × 660. Fits.'; msg.dataset.keep = '1';
+                    setImage(b, `${base}-prize-image.png`, true);
+                }, 'image/png'), 250);
+            }
+            function markLogoControls() {
+                $$('#vbLogoSwatches .vb-swatch').forEach(b => b.classList.toggle('is-on', b.dataset.bg === maker.bg));
+                $('#vbLogoColor').value = maker.bg;
+                $$('#vbLogoStyle button').forEach(b => b.classList.toggle('is-on', b.dataset.style === maker.style));
+                // With a background photo, the colours and styles aren't used
+                $('#vbLogoStyleRow').style.opacity = maker.photo ? 0.4 : '';
+                $('#vbLogoSwatches').style.opacity = maker.photo ? 0.4 : '';
+                $('#vbBgRemove').hidden = !maker.photo;
+                $('#vbBgPickText').textContent = maker.photo ? 'Choose another background image' : 'Upload a background image';
+            }
+            // Drag the logo with the mouse or a finger
+            let drag = null;
+            const canvasPoint = e => { const r = logoCanvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+            logoCanvas.addEventListener('pointerdown', e => {
+                if (!maker.img) return;
+                const [px, py] = canvasPoint(e);
+                drag = { dx: px - maker.x, dy: py - maker.y };
+                logoCanvas.setPointerCapture(e.pointerId); logoCanvas.classList.add('is-drag');
+                // A press next to the logo moves it there
+                const [bx, by, bw, bh] = maker.box || [0, 0, 0, 0], [W, H] = WANT;
+                if (px * W < bx || px * W > bx + bw || py * H < by || py * H > by + bh) { drag = { dx: 0, dy: 0 }; maker.x = px; maker.y = py; drawLogo(); }
+            });
+            logoCanvas.addEventListener('pointermove', e => {
+                if (!drag) return;
+                const [px, py] = canvasPoint(e);
+                maker.x = px - drag.dx; maker.y = py - drag.dy; drawLogo();
+            });
+            const endLogoDrag = () => { if (!drag) return; drag = null; logoCanvas.classList.remove('is-drag'); useLogoImage(); };
+            logoCanvas.addEventListener('pointerup', endLogoDrag);
+            logoCanvas.addEventListener('pointercancel', endLogoDrag);
+            $('#vbLogoCenter').addEventListener('click', () => { maker.x = maker.y = 0.5; useLogoImage(); });
+            $('#vbBgFile').addEventListener('change', e => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const url = URL.createObjectURL(file), img = new Image();
+                img.onload = () => { if (maker.photo) URL.revokeObjectURL(maker.photo.src); maker.photo = img; markLogoControls(); useLogoImage(); };
+                img.onerror = () => { URL.revokeObjectURL(url); const msg = $('#vbPrizeMsg'); msg.className = 'warn'; msg.textContent = 'That background could not be read as an image.'; };
+                img.src = url;
+                e.target.value = '';
+            });
+            $('#vbBgRemove').addEventListener('click', () => { if (maker.photo) URL.revokeObjectURL(maker.photo.src); maker.photo = null; markLogoControls(); useLogoImage(); });
+            $('#vbLogoFile').addEventListener('change', e => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const url = URL.createObjectURL(file), img = new Image();
+                img.onload = () => {
+                    if (maker.img) URL.revokeObjectURL(maker.img.src);
+                    maker.img = img; maker.name = file.name; maker.x = maker.y = 0.5;
+                    // Start on a background the logo stands out on: dark for a light logo, white for a dark one
+                    const c = document.createElement('canvas'); c.width = c.height = 32;
+                    const g = c.getContext('2d'); g.drawImage(img, 0, 0, 32, 32);
+                    const d = g.getImageData(0, 0, 32, 32).data; let sum = 0, n = 0;
+                    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+                    const transparent = n < 32 * 32 * 0.9;
+                    if (transparent) maker.bg = n && sum / n > 170 ? '#111111' : '#ffffff';
+                    $('#vbLogoControls').hidden = false;
+                    $('#vbLogoPickText').textContent = 'Choose another logo or photo';
+                    markLogoControls();
+                    useLogoImage();
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); const msg = $('#vbPrizeMsg'); msg.className = 'warn'; msg.textContent = 'That logo could not be read as an image.'; };
+                img.src = url;
+            });
+            // Picking a colour or style goes back from a background photo to a colour
+            const toColour = () => { if (maker.photo) { URL.revokeObjectURL(maker.photo.src); maker.photo = null; } };
+            $('#vbLogoSwatches').addEventListener('click', e => { const b = e.target.closest('.vb-swatch'); if (!b) return; toColour(); maker.bg = b.dataset.bg; markLogoControls(); useLogoImage(); });
+            $('#vbLogoColor').addEventListener('input', e => { toColour(); maker.bg = e.target.value; markLogoControls(); useLogoImage(); });
+            $('#vbLogoStyle').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; toColour(); maker.style = b.dataset.style; markLogoControls(); useLogoImage(); });
+            $('#vbLogoSize').addEventListener('input', e => { maker.size = +e.target.value; useLogoImage(); });
+
             // ---------- Phone: screens ----------
             function showScreen(name) {
                 state.screen = name;
@@ -1178,6 +1354,8 @@
                 // Cinemataztic makes the image proposal: the upload is greyed out
                 $('.vb-uploads').classList.toggle('is-off', !!state.imgProposal);
                 $('#vbPrizeFile').disabled = !!state.imgProposal;
+                $('#vbLogoFile').disabled = !!state.imgProposal;
+                $('#vbBgFile').disabled = !!state.imgProposal;
 
                 // Buttons at the bottom of the prize
                 $('.js-link-btn', phone).hidden = !state.linkOn;
